@@ -53,6 +53,13 @@ resolving before this repo goes public.
 The marketplace also ships its own `game-feel`. **It was not installed and must not be** — ours is
 the house skill above, and `Tools/check-game-feel.mjs` gates against it.
 
+`.claude/skills/hallmark` + `.claude/skills/unslop` were installed 2026-12-02 at the user's request
+(nutlope/hallmark and 0design/unslop-skill, both MIT, see each folder's `PROVENANCE.md`). They are two
+anti-slop auditors for frontend code. **Use them as read-only linters, not as designers.** DESIGN.md
+outranks both. Their first run against `Lab/` found a shipped invisible-text bug (the milestone marks on
+screen 14) and 34 colour literals outside `tokens.json`, which the Definition of Done forbids but no gate
+checks. Hallmark auto-triggers on "build something new", and its pre-flight defers to DESIGN.md.
+
 ### Reference-only skills (not house skills — do not use for Ordføreren work)
 `.claude/skills/reference-game-developer` (Unity/Unreal, MIT) and `.claude/skills/reference-shader-techniques` (HLSL/GLSL) were installed 2026-07-26 from the [Snyk game-dev skills roundup](https://snyk.io/articles/top-claude-skills-3d-modeling-game-dev-shader-programming/) at the user's request, as background reading. **Neither applies to this stack** — we have no game engine, no physics engine, no WebGL and no shader stage. Their auto-triggers were removed for exactly that reason: upstream they fire on "game development", "game optimization", "visual effects" and "rendering optimization", which would have loaded Unity object-pooling advice into CSS work. Each carries a `PROVENANCE.md` with the fetch record, the licence position, and the original frontmatter. For anything they sound like they cover, use **game-feel**.
 
