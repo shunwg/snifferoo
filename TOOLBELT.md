@@ -60,6 +60,14 @@ outranks both. Their first run against `Lab/` found a shipped invisible-text bug
 screen 14) and 34 colour literals outside `tokens.json`, which the Definition of Done forbids but no gate
 checks. Hallmark auto-triggers on "build something new", and its pre-flight defers to DESIGN.md.
 
+`.claude/skills/lead-designer` (ours, 2026-12-06) coordinates all of the above as one team. The lead
+runs in the main thread (a subagent cannot start subagents) and starts six specialists whose briefs
+are in its `agents/` folder: slop-auditor (unslop + hallmark), craft-critic (impeccable + hallmark
+gates + awwwards + copy), access-feel-auditor (impeccable audit + DESIGN.md §9 + game-feel),
+pattern-scout (astryx patterns, never the library), implementer (git worktree), verifier. It rules
+every finding against DESIGN.md before anything is built. In this repo it is a design pass *under*
+game-director: token changes still write `.design/<slug>/tokens-delta.md`.
+
 ### Reference-only skills (not house skills — do not use for Ordføreren work)
 `.claude/skills/reference-game-developer` (Unity/Unreal, MIT) and `.claude/skills/reference-shader-techniques` (HLSL/GLSL) were installed 2026-07-26 from the [Snyk game-dev skills roundup](https://snyk.io/articles/top-claude-skills-3d-modeling-game-dev-shader-programming/) at the user's request, as background reading. **Neither applies to this stack** — we have no game engine, no physics engine, no WebGL and no shader stage. Their auto-triggers were removed for exactly that reason: upstream they fire on "game development", "game optimization", "visual effects" and "rendering optimization", which would have loaded Unity object-pooling advice into CSS work. Each carries a `PROVENANCE.md` with the fetch record, the licence position, and the original frontmatter. For anything they sound like they cover, use **game-feel**.
 
