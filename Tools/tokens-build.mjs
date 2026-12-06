@@ -584,6 +584,147 @@ function buildMarkdown() {
 }
 
 /* ================================================================
+ * Skins — opt-in looks, emitted AFTER the classic output
+ * ================================================================
+ * tokens.json → skins.<name> becomes `:root[data-skin="<name>"] { … }` appended
+ * to tokens.css, and a section appended to DESIGN-TOKENS.md. APPENDED, never
+ * interleaved: the classic block above is byte-identical with or without any
+ * skin, so adding a skin can never move a classic value.
+ *
+ * A skin's own tokens carry its prefix (meta.prefix, e.g. --pk-*). The only base
+ * family a skin overrides is the player palette (--color-player-N), because the
+ * Lab reaches every identity colour through AVA = var(--color-player-N).
+ * Semantic tokens are deliberately left alone — the board reads them, and board
+ * art belongs to the theme seam, not to a skin. */
+
+const skinEntries = () =>
+  Object.entries(tokens.skins ?? {}).filter(([k]) => !isMeta(k));
+
+// Motion keys carry their unit in the name (durationMs, risePx, rotateFromDeg).
+function skinMotionValue(key, v) {
+  if (typeof v !== "number") return String(v);
+  if (/Ms$/.test(key)) return `${v}ms`;
+  if (/Px$/.test(key)) return `${v}px`;
+  if (/Deg$/.test(key)) return `${v}deg`;
+  return String(v);
+}
+const skinMotionName = (key) => kebab(key.replace(/(Ms|Px|Deg)$/, ""));
+
+function skinHex(skin, name) {
+  const m = name.match(/^player(\d)$/);
+  if (m) return skin.player[Number(m[1]) - 1];
+  const v = skin.palette[name];
+  if (!v) throw new Error(`skin contrast pair names unknown colour: ${name}`);
+  return v;
+}
+
+function buildSkinCss() {
+  const L = [];
+  for (const [name, skin] of skinEntries()) {
+    const px = skin.meta.prefix;
+    L.push(`/* ---- skin: ${name} — opt-in, applied by <html data-skin="${name}">. ${skin.meta.source} ---- */`);
+    L.push(`:root[data-skin="${name}"] {`);
+    L.push(`  /* palette */`);
+    for (const [k, v] of Object.entries(skin.palette)) {
+      if (isMeta(k)) continue;
+      L.push(`  --${px}-${kebab(k)}: ${v};`);
+    }
+    L.push(`  /* player tinctures — override the base palette, reached through AVA */`);
+    skin.player.forEach((hex, i) => L.push(`  --color-player-${i + 1}: ${hex};`));
+    L.push(`  /* type */`);
+    L.push(`  --${px}-font-display: ${skin.type.display.cssStack};`);
+    L.push(`  --${px}-font-body: ${skin.type.body.cssStack};`);
+    for (const [k, spec] of Object.entries(skin.type.scale)) {
+      if (isMeta(k)) continue;
+      L.push(`  --${px}-type-${kebab(k)}-size: ${spec.cssClamp ?? `${spec.size}px`};`);
+      if (spec.lineHeight !== undefined) L.push(`  --${px}-type-${kebab(k)}-line-height: ${spec.lineHeight};`);
+      if (spec.weight !== undefined) L.push(`  --${px}-type-${kebab(k)}-weight: ${spec.weight};`);
+    }
+    L.push(`  /* radius + stroke */`);
+    for (const [k, v] of Object.entries(skin.radius)) if (!isMeta(k)) L.push(`  --${px}-radius-${kebab(k)}: ${v}px;`);
+    for (const [k, v] of Object.entries(skin.stroke)) if (!isMeta(k)) L.push(`  --${px}-stroke-${kebab(k)}: ${v}px;`);
+    L.push(`  /* motion */`);
+    for (const [beat, spec] of Object.entries(skin.motion)) {
+      if (isMeta(beat)) continue;
+      for (const [k, v] of Object.entries(spec)) {
+        if (isMeta(k) || k === "note") continue;
+        L.push(`  --${px}-motion-${kebab(beat)}-${skinMotionName(k)}: ${skinMotionValue(k, v)};`);
+      }
+    }
+    L.push("}");
+    L.push("");
+    // Two keys that kebab to the same property (dipMs + dipPx → --…-dip) would
+    // silently let the second win. Refuse to emit rather than ship a lie.
+    const props = L.map((l) => l.match(/^\s+(--[\w-]+):/)?.[1]).filter(Boolean);
+    const dup = props.find((p, i) => props.indexOf(p) !== i);
+    if (dup) throw new Error(`skins.${name}: two tokens emit ${dup} — rename one`);
+  }
+  return L.join("\n");
+}
+
+function buildSkinMarkdown() {
+  const L = [];
+  for (const [name, skin] of skinEntries()) {
+    const px = skin.meta.prefix;
+    L.push(`## Skin: ${skin.meta.label} (\`skins.${name}\`, opt-in)`);
+    L.push("");
+    L.push(`Emitted as \`:root[data-skin="${name}"]\` after the classic block; switched by \`?skin=${name}\` or the Utseende control (screens 18, 19). Tokens carry the \`--${px}-\` prefix. Source: ${skin.meta.source}.`);
+    L.push("");
+    L.push(`> ${skin.meta.idea}`);
+    L.push("");
+    L.push("| Token | Hex | Role |");
+    L.push("|---|---|---|");
+    for (const [k, v] of Object.entries(skin.palette)) {
+      if (isMeta(k)) continue;
+      L.push(`| \`--${px}-${kebab(k)}\` | \`${v}\` | ${skin._paletteRoles?.[k] ?? ""} |`);
+    }
+    L.push("");
+    L.push("| Seat | Tincture | Hex | Partition |");
+    L.push("|---|---|---|---|");
+    skin.player.forEach((hex, i) =>
+      L.push(`| ${i + 1} | ${skin._playerNames?.[i] ?? ""} | \`${hex}\` | ${skin.partition?.[i] ?? ""} |`));
+    L.push("");
+    L.push(`Display: **${skin.type.display.family}** — ${skin.type.display.rule} Body: **${skin.type.body.family}** — ${skin.type.body.rule}`);
+    L.push("");
+    L.push("| Role | Size | Family |");
+    L.push("|---|---|---|");
+    for (const [k, spec] of Object.entries(skin.type.scale)) {
+      if (isMeta(k)) continue;
+      L.push(`| \`${k}\` | ${spec.cssClamp ? `\`${spec.cssClamp}\`` : `${spec.size} px`} | ${spec.family} |`);
+    }
+    L.push("");
+    L.push(`Radius: ${Object.entries(skin.radius).map(([k, v]) => `${k} ${v} px`).join(" · ")}. Stroke: ${Object.entries(skin.stroke).map(([k, v]) => `${k} ${v} px`).join(" · ")}.`);
+    L.push("");
+    L.push("### Contrast (WCAG 2.1, AA text threshold 4.5:1)");
+    L.push("");
+    L.push("| Foreground | Background | Ratio | AA |");
+    L.push("|---|---|---|---|");
+    for (const [fg, bg] of skin.contrast) {
+      const a = skinHex(skin, fg), b = skinHex(skin, bg);
+      const r = contrastRatio(a, b);
+      L.push(`| \`${fg}\` \`${a}\` | \`${bg}\` \`${b}\` | ${r.toFixed(2)} | ${r < 4.5 ? "⚠" : "✓"} |`);
+    }
+    L.push("");
+    L.push(`Non-text: gull on papir measures ${contrastRatio(skin.palette.gull, skin.palette.papir).toFixed(2)}:1, so every gold surface on paper carries a 1.5 px blekk outline.`);
+    L.push("");
+    L.push("### Motion");
+    L.push("");
+    L.push(skin.motion._rule);
+    L.push("");
+    L.push("| Beat | Values | Note |");
+    L.push("|---|---|---|");
+    for (const [beat, spec] of Object.entries(skin.motion)) {
+      if (isMeta(beat)) continue;
+      const vals = Object.entries(spec).filter(([k]) => !isMeta(k) && k !== "note")
+        .map(([k, v]) => `${skinMotionName(k)} ${skinMotionValue(k, v)}`).join(", ");
+      L.push(`| \`${beat}\` | ${vals} | ${spec.note ?? ""} |`);
+    }
+    L.push("");
+  }
+  return L.join("\n");
+}
+
+/* ================================================================
  * Main — write or --check
  * ================================================================ */
 
@@ -601,8 +742,9 @@ for (const [event, file] of Object.entries(tokens.sound.grammar)) {
 // buildSwift() is kept below, unreferenced, so restoring the iOS bridge is one
 // line here rather than a rewrite — see MAC_RUNBOOK.md.
 const outputs = [
-  { rel: "Lab/css/tokens.css", content: buildCss() },
-  { rel: "DesignSystem/DESIGN-TOKENS.md", content: buildMarkdown() },
+  // Skins are appended, never interleaved, so a skin cannot move a classic byte.
+  { rel: "Lab/css/tokens.css", content: buildCss() + buildSkinCss() },
+  { rel: "DesignSystem/DESIGN-TOKENS.md", content: buildMarkdown() + buildSkinMarkdown() },
 ];
 
 const checkMode = process.argv.includes("--check");

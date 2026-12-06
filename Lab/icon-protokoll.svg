@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">Ordføreren — Protokoll: kommunevåpen med ø-en som kjedeledd og klubbe</title>
+  <!-- App icon for the opt-in Protokoll skin. Literal hexes, deliberately, like
+       Lab/icon.svg: an OS renders an icon outside any stylesheet. Values are
+       skins.protokoll.palette in DesignSystem/tokens.json (eik, asur, gull).
+       The default app icon stays the classic one while the skin is opt-in. -->
+  <rect width="512" height="512" rx="112" fill="#2A1C14"/>
+  <g transform="translate(106 58) scale(3)">
+    <path d="M10 8H90V62C90 90 72 105 50 113C28 105 10 90 10 62Z" fill="#23408E" stroke="#D9A93C" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="50" cy="59" r="20.5" fill="none" stroke="#D9A93C" stroke-width="9"/>
+    <g transform="translate(50 59) rotate(-50)" fill="#D9A93C" stroke="#23408E" stroke-width="3.2" paint-order="stroke">
+      <rect x="-37" y="-4.5" width="58" height="9" rx="4.5"/>
+      <rect x="18" y="-13.5" width="15" height="27" rx="3.5"/>
+    </g>
+  </g>
+</svg>

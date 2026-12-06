@@ -144,6 +144,15 @@ export const STR = {
     joinConnectingTo: (c) => `Kobler til rom ${c}…`,
     backToLobby: "← Tilbake til lobbyen",
     setupForRoom: "Du er vert. Dette gjelder hele rommet.",
+    // Protokoll — the opt-in skin (.design/remake-01/spec.md §Copy). The council
+    // is a farce everyone is in on: bluffs are struck, the truth is carried.
+    skinLabel: "Utseende", skinClassic: "Klassisk", skinProtokoll: "Protokoll",
+    verdictStruck: "Forkastet", verdictCarried: "Vedtatt",
+    fooled: (n) => `lurte ${n}`, foundIt: "fant den",
+    privateMeeting: "Lukket møte",
+    urneSlips: (n) => `${n} lapper i urna`,
+    ownProposal: "Ditt forslag",
+    aboutCreditsSkin: "Skrifter og lyder: Fredoka, Gloock og Atkinson Hyperlegible (OFL), lottie-web (MIT), Kenney (CC0).",
   },
   en: {
     // NOT a translation of "Ordføreren" — a sibling pun that does the same work.
@@ -289,6 +298,13 @@ export const STR = {
     joinConnectingTo: (c) => `Connecting to room ${c}…`,
     backToLobby: "← Back to the lobby",
     setupForRoom: "You're the host. This applies to the whole room.",
+    skinLabel: "Look", skinClassic: "Classic", skinProtokoll: "Minutes",
+    verdictStruck: "Struck", verdictCarried: "Carried",
+    fooled: (n) => `fooled ${n}`, foundIt: "found it",
+    privateMeeting: "Closed session",
+    urneSlips: (n) => `${n} slips in the box`,
+    ownProposal: "Your proposal",
+    aboutCreditsSkin: "Fonts and audio: Fredoka, Gloock and Atkinson Hyperlegible (OFL), lottie-web (MIT), Kenney (CC0).",
   },
 };
 

@@ -33,6 +33,9 @@ import {
   preloadCelebrations, playCelebration, mountLottie, clearCelebrations, reduceMotion, LANDMARK_FOR,
 } from "./lottie.js";
 import { getFixture, FX_NOW } from "./fixtures.js";
+import {
+  mkIcon, mkLogo, mkShield, mkSeal, mkRoundel, mkKryss, mkGavel, mkLink, mkCrown, mkCheck, mkSeatOf,
+} from "./marks.js";
 
 /* ---------- state ---------- */
 let U = freshUi();       // screen flow (Lane B)
@@ -112,7 +115,30 @@ const markRosette = (h = 11) =>
 const markCrown = (h = 11) =>
   `<svg viewBox="0 0 24 18" height="${h}" width="${(h * 1.33).toFixed(0)}" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M2 15.5 0.6 4.2c-.1-.9 1-1.5 1.7-.9L7 7 10.9.9c.5-.8 1.7-.8 2.2 0L17 7l4.7-3.7c.7-.6 1.8 0 1.7.9L22 15.5a1 1 0 0 1-1 .9H3a1 1 0 0 1-1-.9Z"/></svg>`;
 
+/* ---------- skin (opt-in Protokoll — .design/remake-01/spec.md §Switch) ----------
+   A device preference, so it rides in PROFILE next to `muted` (still one
+   localStorage key). Applied as <html data-skin="protokoll">; the classic skin
+   is the ABSENCE of the attribute, so a classic render touches nothing new.
+   Every Protokoll branch below is `skinOn() ? … : <the classic markup, verbatim>`. */
+const SKINS = ["classic", "protokoll"];
+const skinOn = () => document.documentElement.dataset.skin === "protokoll";
+function skinSet(name, { persist = true } = {}) {
+  const s = SKINS.includes(name) ? name : "classic";
+  if (s === "protokoll") document.documentElement.dataset.skin = s;
+  else delete document.documentElement.dataset.skin;
+  if (persist && PROFILE) { PROFILE = { ...PROFILE, skin: s }; ratingSave(PROFILE); }
+}
+// GM marker vs winner marker. Classic draws the crown for both; Protokoll gives
+// the chair its gavel and keeps the crown for the winner (spec §Marks).
+const markGm = (h = 11) => (skinOn() ? mkGavel(h + 5, "pk-mark") : markCrown(h));
+const markWin = (h = 11) => (skinOn() ? mkCrown(h + 5, "pk-mark") : markCrown(h));
+const markBacking = (h = 11) => (skinOn() ? mkIcon("slip", h + 5, "pk-mark") : markRosette(h));
+const tick = () => (skinOn() ? mkCheck(16, "pk-tick") : "✓");
+
 const dot = (color, name = "", cls = "") => {
+  // Protokoll: the heraldic shield (tincture + partition + initial). The seat is
+  // read back from the AVA colour, so every call site keeps its signature.
+  if (skinOn()) return `<span class="dot pk-tok${cls ? " " + cls : ""}">${mkShield({ seat: mkSeatOf(color), name })}</span>`;
   const ch = String(name).trim().charAt(0).toUpperCase();
   return `<span class="dot${cls ? " " + cls : ""}" style="background:${color}">${ch ? esc(ch) : ""}</span>`;
 };
@@ -149,6 +175,7 @@ const app = document.getElementById("app");
    wrecked by offset copies filling the gaps between its own limbs. A rosette has
    no limbs, but the rule stands. */
 const LOGO = (sz = 26) => {
+  if (skinOn()) return mkLogo(Math.round(sz * 1.1), "logo");   // the kommunevåpen (marks.js)
   const tails = '<path d="M40 60 L26 96 L37 91 L45 99 L53 63 Z M60 60 L74 96 L63 91 L55 99 L47 63 Z"/>';
   const disc = '<path d="M50 12A7.25 7.25 0 0 1 64 15.8A7.25 7.25 0 0 1 74.2 26A7.25 7.25 0 0 1 78 40'
     + 'A7.25 7.25 0 0 1 74.2 54A7.25 7.25 0 0 1 64 64.2A7.25 7.25 0 0 1 50 68A7.25 7.25 0 0 1 36 64.2'
@@ -163,10 +190,76 @@ const LOGO = (sz = 26) => {
 // had already drifted (no mouth at all) — so the geometry now lives in exactly
 // one place: components.css scales all of it off --fs. `notch` is the vote count
 // the Nose is bragging about; the width formula is CSS's, not ours.
-const badge = ({ color, size = 34, notch = 0, tone = "", grow = false, bob = false }) =>
-  `<span class="badge ${tone === "gold" ? "top " : ""}${bob ? "bob" : ""}" style="--fs:${size}px;--notch:${notch};--pc:${color}">
+const badge = ({ color, size = 34, notch = 0, tone = "", grow = false, bob = false, name = "" }) =>
+  skinOn() ? pkBadge({ color, size, notch, tone, name }) : `<span class="badge ${tone === "gold" ? "top " : ""}${bob ? "bob" : ""}" style="--fs:${size}px;--notch:${notch};--pc:${color}">
      <i class="sash ${tone === "gm" ? "gm" : ""}${grow ? " grow" : ""}"></i><i class="rose"></i>
    </span>`;
+
+// Protokoll's avatar: the shield token at size, the chair's gavel pinned on, and
+// oppslutning as a counted slip rather than a growing sash.
+function pkBadge({ color, size, notch, tone, name }) {
+  return `<span class="pk-badge${tone === "gm" ? " gm" : ""}${tone === "gold" ? " top" : ""}" style="--fs:${size}px">`
+    + mkShield({ seat: mkSeatOf(color), name, size })
+    + (tone === "gm" ? `<span class="pk-badge-gm">${mkGavel(Math.max(14, Math.round(size * .34)))}</span>` : "")
+    + (notch ? `<span class="pk-badge-n">${mkIcon("slip", 13)}${notch}</span>` : "")
+    + `</span>`;
+}
+
+/* The holder band (spec §Components, donated from alt-b): on a screen where one
+   person must act on a passed phone, a full-width band in that player's tincture
+   and partition says whose turn it is before anyone reads a word. gullLys when
+   the screen is your own device and it is you. */
+function holderBand(seat, line, eyebrow = "") {
+  const p = G.players[seat];
+  const me = ownScreen() && !seatless() && seat === mySeat();
+  return `<div class="pk-band${me ? " me" : ""}" style="--tc:${p.color}" role="status">
+     <span class="pk-band-tok">${mkShield({ seat: mkSeatOf(p.color), name: p.name, size: 44 })}</span>
+     <span class="pk-band-txt">${eyebrow ? `<small>${eyebrow}</small>` : ""}<b>${line}</b></span></div>`;
+}
+
+// wired to Lab/js/hairline.js after merge — the valgurne figure (spec §Hairline).
+// Until then the stage keeps its CSS still-life (skin-protokoll.css .urne-stage:empty).
+function mountUrne(el, value) { void el; void value; return { set() {}, destroy() {} }; }
+
+/* Opptelling (spec §Motion): a tally counts up as tabular numerals while its bar
+   grows by scaleX. Only a count that CHANGED animates, from where it was, so a
+   re-render on the next vote does not replay the whole table; zeros land
+   together with no count. Keyed per round + option. */
+const pkTallyPrev = new Map();
+// "1 stemme" / "2 stemmer", or on a struck bluff "lurte 2" — zero always reads as votes.
+const pkCount = (fmt, n) => (fmt === "fooled" && n > 0 ? t("fooled", n) : t("votes", n));
+function pkTally(key, n, max, order, { fmt = "votes", extra = "" } = {}) {
+  const prev = pkTallyPrev.get(key) ?? 0;
+  pkTallyPrev.set(key, n);
+  if (pkTallyPrev.size > 400) pkTallyPrev.clear();
+  const m = Math.max(1, max);
+  const run = n !== prev && n > 0;
+  return `<div class="pk-tally${run ? " run" : ""}" style="--from:${(prev / m).toFixed(3)};--to:${(n / m).toFixed(3)};--i:${order}">
+     <span class="pk-bar"><i></i></span>
+     <span class="pk-num" data-fmt="${fmt}"${run ? ` data-from="${prev}" data-to="${n}"` : ""}>${pkCount(fmt, n)}</span>${extra}</div>`;
+}
+// The numerals. Text, not layout, so a rAF tween is cheap; Reduced Motion skips
+// straight to the final value (it is already in the markup).
+function pkRunCounts() {
+  if (reduceMotion()) return;
+  const dur = msToken("--pk-motion-opptelling-duration", 620);
+  const gap = msToken("--pk-motion-opptelling-stagger", 110);
+  app.querySelectorAll(".pk-num[data-to]").forEach((el) => {
+    const from = Number(el.dataset.from), to = Number(el.dataset.to);
+    const k = Number(el.parentElement?.style.getPropertyValue("--i")) || 0;
+    const t0 = performance.now() + k * gap;
+    const fmt = el.dataset.fmt;
+    el.textContent = pkCount(fmt, from);
+    const step = (now) => {
+      if (!el.isConnected) return;
+      const f = Math.min(1, Math.max(0, (now - t0) / dur));
+      const e = 1 - Math.pow(1 - f, 3);
+      el.textContent = pkCount(fmt, Math.round(from + (to - from) * e));
+      if (f < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
 
 /* ---------- content loading (inlined bundle → http real decks → embedded mini) ---------- */
 async function loadContent(lang) {
@@ -549,18 +642,21 @@ function shell(inner, { gm = false } = {}) {
   app.innerHTML = `
    <div class="topbar">
      <span class="topbar-brand" style="display:flex;align-items:center;gap:8px;min-width:0">
-       ${canBack ? `<button class="iconbtn backbtn" id="backbtn" aria-label="${t("back")}">←</button>` : ""}
+       ${canBack ? `<button class="iconbtn backbtn" id="backbtn" aria-label="${t("back")}">${skinOn() ? mkIcon("back", 20) : "←"}</button>` : ""}
        <span class="brand">${LOGO(22)}<span>${t("title")} <span class="small">· ${t("demo")}</span></span></span>
      </span>
      <span class="topbar-actions">
        ${NO_HELP_BTN.includes(U.screen) ? "" : `<button class="iconbtn" id="helpbtn" aria-label="${t("rulesTitle")}">?</button>`}
-       ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn" aria-label="${t("themeBtn")}"><span aria-hidden="true">🎨</span></button>`}
-       <button class="iconbtn" id="mutebtn" aria-label="${t("soundBtn")}" aria-pressed="${!isMuted()}"><span aria-hidden="true">${isMuted() ? "🔇" : "🔊"}</span></button>
+       ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn" aria-label="${t("themeBtn")}">${skinOn() ? mkIcon("board", 20) : `<span aria-hidden="true">🎨</span>`}</button>`}
+       <button class="iconbtn" id="mutebtn" aria-label="${t("soundBtn")}" aria-pressed="${!isMuted()}">${skinOn() ? mkIcon(isMuted() ? "speakerOff" : "speaker", 20) : `<span aria-hidden="true">${isMuted() ? "🔇" : "🔊"}</span>`}</button>
      </span>
    </div>
    ${lateNoteHtml()}
    <div class="${fadeClass}" style="flex:1;display:flex;flex-direction:column;">${inner}</div>`;
-  app.style.boxShadow = gm ? "inset 0 0 0 4px var(--color-accent-gm)" : "none";
+  // Protokoll marks a chair's screen with an asur rule (skin-protokoll.css), not
+  // the classic inset frame. The attribute only ever exists under the skin.
+  app.style.boxShadow = gm && !skinOn() ? "inset 0 0 0 4px var(--color-accent-gm)" : "none";
+  app.toggleAttribute("data-pk-gm", skinOn() && gm);
   const tb = document.getElementById("themebtn");
   if (tb) tb.onclick = () => { U.theme = nextTheme(U.theme); play("toggle"); render(); };
   const help = document.getElementById("helpbtn");
@@ -586,7 +682,10 @@ function shell(inner, { gm = false } = {}) {
 const SCREENS = {};
 export function render() {
   document.body.className = THEMES[U.theme].cssClass;
+  if (skinOn()) document.body.dataset.pkScreen = U.screen;
+  else delete document.body.dataset.pkScreen;
   SCREENS[U.screen]();
+  if (skinOn()) pkRunCounts();
 }
 
 /* ---------- front of house ---------- */
@@ -596,6 +695,14 @@ SCREENS.HOME = () => {
      <button class="${U.lang === "nb" ? "on" : ""}" data-lang="nb" aria-pressed="${U.lang === "nb"}">Norsk</button>
      <button class="${U.lang === "en" ? "on" : ""}" data-lang="en" aria-pressed="${U.lang === "en"}">English</button>
    </div>
+${skinOn() ? `
+   <div class="urne-stage" data-urne-value="3" aria-hidden="true"></div>
+   <div class="hero pk-hero">
+     <h1 class="hero-title">${mkLogo(46, "pk-hero-mark")}<span>${t("title")}</span></h1>
+     <p class="pk-tagline">${t("tagline")}</p>
+     <p class="sub" style="margin:0">${t("homePitch")}</p>
+   </div>
+   <div style="flex:1"></div>` : `
    <div style="flex:1"></div>
    <div class="hero">
      <div class="home-badge bob">${LOGO(92)}</div>
@@ -603,7 +710,7 @@ SCREENS.HOME = () => {
      <h1 class="hero-title">${t("title")}</h1>
      <p class="sub" style="margin:0">${t("homePitch")}</p>
    </div>
-   <div style="flex:1.15"></div>
+   <div style="flex:1.15"></div>`}
    <button class="btn" id="hnew">${t("homeNewGame")}</button>
    <button class="btn secondary" id="hrules">${t("homeHowTo")}</button>
    <button class="linkbtn" id="hprofile">${t("homeProfile")}${(PROFILE.games ?? 0) > 0 ? ` ${ratingPill()}` : ""}</button>
@@ -612,6 +719,7 @@ SCREENS.HOME = () => {
     if (U.lang === b.dataset.lang) return;
     U.lang = b.dataset.lang; play("toggle"); render();
   });
+  if (skinOn()) mountUrne(app.querySelector(".urne-stage"), 3);
   document.getElementById("hnew").onclick = () => { play("confirm"); loadContent(U.lang); U.screen = "MODE"; render(); };
   document.getElementById("hrules").onclick = () => { U.rulesReturn = "HOME"; play("confirm"); U.screen = "RULES"; render(); };
   document.getElementById("hprofile").onclick = () => { U.rulesReturn = "HOME"; play("confirm"); U.screen = "PROFILE"; render(); };
@@ -628,7 +736,7 @@ SCREENS.RULES = () => {
        <span class="step-b"><b>${t("rulesStep" + n + "t")}</b><small>${t("rulesStep" + n + "b")}</small></span>
      </div>`).join("")}
    <div class="badge-demo" aria-hidden="true">
-     ${[1, 2, 3].map((n) => badge({ color: "var(--color-player-2)", notch: n })).join("")}
+     ${[1, 2, 3].map((n) => badge({ color: "var(--color-player-2)", notch: n, name: "M" })).join("")}
    </div>
    <p class="small" style="text-align:center;margin-top:0">${t("rulesBacking")}</p>
    <div class="card">
@@ -647,12 +755,29 @@ SCREENS.ABOUT = () => {
   shell(`
    <div class="hero"><div class="home-badge bob">${LOGO(72)}</div><h1>${t("aboutTitle")}</h1></div>
    <div class="card"><p style="margin:0 0 10px">${t("aboutBlurb")}</p>
-     <p class="small" style="margin:0 0 6px">${t("aboutCredits")}</p>
+     <p class="small" style="margin:0 0 6px">${skinOn() ? t("aboutCreditsSkin") : t("aboutCredits")}</p>
      <p class="small" style="margin:0"><b>${t("aboutPrivacy")}</b></p></div>
+   ${skinPickHtml()}
    <div style="flex:1"></div>
    <button class="btn secondary" id="aback">← ${t("rulesBack")}</button>`);
+  bindSkinPick();
   document.getElementById("aback").onclick = () => { play("confirm"); U.screen = U.rulesReturn || "HOME"; render(); };
 };
+
+/* The "Utseende" switch, on 18 and 19 in BOTH skins — otherwise there is no way
+   back from one to the other. A segmented control like every other choice here. */
+function skinPickHtml() {
+  const cur = skinOn() ? "protokoll" : "classic";
+  return `<span class="fieldlabel" id="skinlbl">${t("skinLabel")}</span>
+   <div class="seg skinpick" role="group" aria-labelledby="skinlbl">${SKINS.map((s) => `
+     <button class="${cur === s ? "on" : ""}" data-skinpick="${s}" aria-pressed="${cur === s}">${t(s === "classic" ? "skinClassic" : "skinProtokoll")}</button>`).join("")}</div>`;
+}
+function bindSkinPick() {
+  app.querySelectorAll("[data-skinpick]").forEach((b) => b.onclick = () => {
+    if ((skinOn() ? "protokoll" : "classic") === b.dataset.skinpick) return;
+    skinSet(b.dataset.skinpick); play("toggle"); render();
+  });
+}
 
 /* ---------- setup screens ---------- */
 SCREENS.LANG = () => {
@@ -984,7 +1109,7 @@ SCREENS.GM_INTRO = () => {
      <h1 style="color:var(--color-text-on-bg)">${ownScreen() && userIsGm() ? t("youAreGm") : t("gmIs", esc(gm.name))}</h1>
      <p class="sub">${t("tagline")}</p>
      <div style="display:flex;justify-content:center;margin:16px 0;">
-       ${badge({ color: gm.color, size: 68, tone: "gm", bob: true })}</div>
+       ${badge({ color: gm.color, size: 68, tone: "gm", bob: true, name: gm.name })}</div>
    </div>
    ${ownScreen() && !userIsGm()
     ? `<p class="small" style="text-align:center">…</p>`
@@ -1020,7 +1145,7 @@ function scheduleBotBluffs() {
 function botTickUI(i) {
   const chip = document.getElementById("chip" + i);
   // Replace the whole "tenker…" token FIRST, else "…"→"✓" strands the word "tenker".
-  if (chip) { chip.classList.add("done"); chip.innerHTML = chip.innerHTML.replace(t("thinkingDots"), "✓").replace("…", "✓"); }
+  if (chip) { chip.classList.add("done"); chip.innerHTML = chip.innerHTML.replace(t("thinkingDots"), tick()).replace("…", tick()); }
   if (U.screen === "WAIT") render();          // waiting room has no inputs → full render is safe
   if (U.screen === "GM_DASH") refreshGmAction(); // dash has inputs → surgical update only
 }
@@ -1061,7 +1186,7 @@ function refreshGmAction() {
   const waiting = bluffOrder().filter((i) => G.bluffs[i] === undefined).map((i) => G.players[i].name);
   el.innerHTML = allIn
     ? `<div class="banner ok">${t("allIn")}</div>
-       <button class="btn pulse" id="openvote">🎉 ${t("openVote")}</button>`
+       <button class="btn pulse" id="openvote">${skinOn() ? "" : "🎉 "}${t("openVote")}</button>`
     : `<p class="small">${t("waitingFor")}: ${waiting.map(esc).join(", ")}</p>
        ${ownScreen() ? "" : `<button class="btn gm" id="passbtn">${t("passOn")} →</button>`}`;
   const ov = document.getElementById("openvote");
@@ -1071,11 +1196,11 @@ function refreshGmAction() {
 }
 
 SCREENS.GM_DASH = () => {
-  shell(`
+  shell(`${skinOn() ? holderBand(G.gm, ownScreen() && userIsGm() ? t("youAreGm") : t("gmIs", esc(G.players[G.gm].name)), t("privateMeeting")) : ""}
    <p class="small">${t("gmHint")}</p>
    <div class="card"><span class="eyebrow">${t("theWord")}</span><div class="word">${esc(G.card.prompt)}</div></div>
    <div class="card secret" id="secret">
-     <b style="color:var(--color-text-secondary-on-surface)">🔒 ${t("secret")}</b>
+     <b style="color:var(--color-text-secondary-on-surface)">${skinOn() ? mkIcon("lock", 18) : "🔒"} ${t("secret")}</b>
      <div id="truthtxt" style="margin-top:6px;filter:blur(7px);transition:filter .2s;">${esc(G.card.truth)}</div>
      <div class="small">${t("peek")}</div></div>
    ${clockHtml("clockDecoy")}
@@ -1085,7 +1210,7 @@ SCREENS.GM_DASH = () => {
    <div class="chiprow" style="margin-top:14px;">
      ${bluffOrder().map((i) => {
        const p = G.players[i]; const done = G.bluffs[i] !== undefined;
-       return `<span class="pchip ${done ? "done" : ""}" id="chip${i}">${dot(p.color, p.name)}${esc(p.name)} ${done ? "✓" : (ownScreen() ? `<span class="thinking">${t("thinkingDots")}</span>` : "…")}</span>`;
+       return `<span class="pchip ${done ? "done" : ""}" id="chip${i}">${dot(p.color, p.name)}${esc(p.name)} ${done ? tick() : (ownScreen() ? `<span class="thinking">${t("thinkingDots")}</span>` : "…")}</span>`;
      }).join("")}
    </div>
    <div id="gmaction"></div>`, { gm: true });
@@ -1120,7 +1245,7 @@ function hand(name, after) {
   U.afterHand = after;
   const d = document.createElement("div");
   d.className = "handover"; d.id = "hand";
-  d.innerHTML = `<h1>📱</h1><h2>${t("giveTo", esc(name))}</h2><p class="sub">${t("noPeek")}</p>
+  d.innerHTML = `<h1>${skinOn() ? mkIcon("phone", 64) : "📱"}</h1><h2>${t("giveTo", esc(name))}</h2><p class="sub">${t("noPeek")}</p>
     <button class="holdbtn" id="hb"><span class="inner">${t("hold")} 1s</span></button>`;
   document.body.appendChild(d);
   const hb = d.querySelector("#hb");
@@ -1157,7 +1282,7 @@ function enterBluffing() {
 SCREENS.BLUFF = () => {
   const p = G.players[U.cur];
   shell(`
-   <div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">${esc(p.name)}</div>
+   ${skinOn() ? holderBand(U.cur, esc(p.name), t("roundN", G.round)) : `<div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">${esc(p.name)}</div>`}
    <div class="card"><div class="word" style="font-size:36px">${esc(G.card.prompt)}</div></div>
    <p>${t("yourBluff", esc(G.card.prompt))}</p>
    ${clockHtml("clockBluff")}
@@ -1194,24 +1319,32 @@ SCREENS.BLUFF = () => {
 SCREENS.WAIT = () => {
   const gm = G.players[G.gm];
   const watching = benched();
+  // The valgurne's value follows the tick-ins (spec §Hairline: 10 WAIT).
+  const slipsIn = Math.min(8, bluffOrder().filter((i) => G.bluffs[i] !== undefined).length);
   shell(`
    <h2>${t("roundN", G.round)}</h2>
    <div class="card"><div class="word" style="font-size:34px">${esc(G.card.prompt)}</div>
-     ${watching ? watchingBanner("margin:10px 0 0") : `<div class="banner ok" style="margin:10px 0 0">✓</div>`}</div>
+     ${watching ? watchingBanner("margin:10px 0 0") : `<div class="banner ok" style="margin:10px 0 0">${tick()}</div>`}</div>
    ${clockHtml("clockWait")}
    <div class="card">
      <div class="chiprow">
        ${bluffOrder().map((i) => {
          const p = G.players[i]; const done = G.bluffs[i] !== undefined;
-         return `<span class="pchip ${done ? "done" : ""}" id="chip${i}">${dot(p.color, p.name)}${esc(p.name)} ${done ? "✓" : `<span class="thinking">${t("thinkingDots")}</span>`}</span>`;
+         return `<span class="pchip ${done ? "done" : ""}" id="chip${i}">${dot(p.color, p.name)}${esc(p.name)} ${done ? tick() : `<span class="thinking">${t("thinkingDots")}</span>`}</span>`;
        }).join("")}
-       <span class="pchip">${dot(gm.color, gm.name)}${markCrown(11)} <span class="thinking">${t("gmComposing", esc(gm.name))}</span></span>
+       <span class="pchip">${dot(gm.color, gm.name)}${markGm(11)} <span class="thinking">${t("gmComposing", esc(gm.name))}</span></span>
      </div>
      <p class="small" style="margin:8px 0 0">${t("shuffling")}</p>
    </div>
+   ${skinOn() ? `
+   <div class="pk-urne-wrap">
+     <div class="urne-stage" data-urne-value="${slipsIn}" aria-hidden="true"></div>
+     <p class="small pk-urne-cap">${t("urneSlips", slipsIn)}</p>
+   </div>` : `
    <div style="flex:1;display:flex;align-items:center;justify-content:center;">
      ${badge({ color: myColor(), size: 60, bob: true })}
-   </div>`);
+   </div>`}`);
+  if (skinOn()) mountUrne(app.querySelector(".urne-stage"), slipsIn);
 };
 
 /* ---------- voting ---------- */
@@ -1256,19 +1389,60 @@ SCREENS.VOTE = () => {
   const p = G.players[voter];
   const visible = visibleOptionsFor(G.options, voter);
   shell(`
-   <div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">
-     ${ownScreen() ? t("yourVote") : t("votingTime", esc(p.name))}</div>
+   ${skinOn() ? holderBand(voter, ownScreen() ? t("yourVote") : t("votingTime", esc(p.name)), ownScreen() ? esc(p.name) : "") : `<div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">
+     ${ownScreen() ? t("yourVote") : t("votingTime", esc(p.name))}</div>`}
    ${wordChip()}
    <p class="small">${t("cantOwn")}</p>
    ${clockHtml("clockVote")}
-   ${G.options.map((o, i) => !visible.includes(o) ? "" : `
+   ${skinOn() ? pkBallot(voter, visible) : G.options.map((o, i) => !visible.includes(o) ? "" : `
      <div class="opt stagger" style="animation-delay:${i * 70}ms" data-opt="${o.id}">
        <div class="letter">${o.letter}</div><div>${esc(o.text)}</div></div>`).join("")}`);
+  if (skinOn()) { pkBindBallot(voter); return; }
   app.querySelectorAll("[data-opt]").forEach((el) => el.onclick = () => castVote(voter, el.dataset.opt));
 };
 
-function castVote(voter, optionId) {
-  play("voteCast");
+/* The ballot (spec §Components, 11). Same options, same order, same tap-to-vote —
+   but your own proposal stays on the paper as a dashed, unmarkable row instead
+   of vanishing, so the letters still read A, B, C, D down the slip. Its text is
+   NOT shown: the row says whose it is, not what it says. */
+function pkBallot(voter, visible) {
+  return G.options.map((o, i) => {
+    if (!visible.includes(o)) {
+      if (!o.authors.includes(voter)) return "";
+      return `
+     <div class="opt pk-ballot own" aria-disabled="true">
+       <span class="pk-box" aria-hidden="true"></span><div class="letter">${o.letter}</div>
+       <div class="pk-ballot-txt"><b>${t("ownProposal")}</b></div></div>`;
+    }
+    return `
+     <div class="opt pk-ballot stagger" style="animation-delay:${i * 70}ms" data-opt="${o.id}" role="button" tabindex="0">
+       <span class="pk-box" aria-hidden="true">${mkKryss(30)}</span><div class="letter">${o.letter}</div>
+       <div class="pk-ballot-txt">${esc(o.text)}</div></div>`;
+  }).join("");
+}
+
+/* Krysset: the cross is drawn in the box, THEN the vote is cast — so the mark
+   you made is the last thing you see on this screen. Still one tap, no confirm
+   step (PRD flow unchanged). The sound fires on the tap, not after the draw, so
+   the input answers at once. `later` so a phase change cancels a pending cast. */
+function pkBindBallot(voter) {
+  const pick = (el) => {
+    if (app.querySelector(".pk-ballot.sel")) return;          // one cross per slip
+    el.classList.add("sel");
+    play("voteCast");
+    const hold = reduceMotion()
+      ? msToken("--pk-motion-reduced-duration", 200)
+      : msToken("--pk-motion-krysset-duration", 160) * 2 + msToken("--pk-motion-krysset-offset", 140);
+    later(() => { if (U.screen === "VOTE") castVote(voter, el.dataset.opt, true); }, hold);
+  };
+  app.querySelectorAll("[data-opt]").forEach((el) => {
+    el.onclick = () => pick(el);
+    el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(el); } };
+  });
+}
+
+function castVote(voter, optionId, quiet = false) {
+  if (!quiet) play("voteCast");     // Protokoll's ballot already played it on the tap
   if (!isHost()) {                     // intent, judged by the host (see above)
     NET.send({ t: "vote", pid: U.myPid, option: optionId });
     U.screen = "VOTEWAIT"; render();
@@ -1291,8 +1465,11 @@ SCREENS.VOTEWAIT = () => {
    ${wordChip()}
    ${userIsGm() ? "" : (benched() ? watchingBanner() : `<div class="banner ok">${t("youVoted")}</div>`)}
    ${clockHtml("clockVote")}
-   ${G.options.map((o) => {
+   ${G.options.map((o, oi) => {
      const c = netTally(G, o.id);
+     if (skinOn()) return `<div class="opt pk-tallyrow" style="cursor:default">
+       <div class="letter">${o.letter}</div>
+       <div style="flex:1">${esc(o.text)}${pkTally(`${G.round}:${G.inOmkamp ? "o" : ""}:w:${o.id}`, c, total, oi)}</div></div>`;
      return `<div class="opt" style="cursor:default">
        <div class="letter">${o.letter}</div>
        <div style="flex:1">${esc(o.text)}
@@ -1331,7 +1508,7 @@ SCREENS.REVEAL = () => {
    ${done ? "" : clockHtml("clockReveal")}
    <div class="reveal ${done ? "truth-shown" : ""}">
    ${G.doubles.map((i) => `<div class="banner ok">${t("doubleHit", esc(G.players[i].name))}</div>`).join("")}
-   ${shown.map((o, si) => {
+   ${skinOn() ? shown.map((o, si) => pkEntry(o, si === shown.length - 1, si)).join("") : shown.map((o, si) => {
      const voters = Object.entries(G.votes).filter(([, id]) => id === o.id).map(([v]) => G.players[+v]);
      const isT = o.kind === "truth";
      const isLast = si === shown.length - 1;
@@ -1359,7 +1536,7 @@ SCREENS.REVEAL = () => {
        </div></div>`;
    }).join("")}
    </div>
-   ${done && G.gmStole ? `<div class="banner gm">😈 ${t("gmSteal")}</div>` : ""}
+   ${done && G.gmStole ? `<div class="banner gm">${skinOn() ? mkGavel(18, "pk-mark") : "😈"} ${t("gmSteal")}</div>` : ""}
    <div style="flex:1"></div>
    ${!isHost()
     // Online: only the game master paces the ceremony. Giving a client its own
@@ -1380,6 +1557,41 @@ SCREENS.REVEAL = () => {
     if (ownScreen() && !userIsGm() && G.revealIdx < revealSeq().length) later(autoReveal, TUNING.REVEAL_BEAT_MS);
   };
 };
+
+/* Protokoll's minutes entry (spec §Components, 13). A bluff's LETTER is struck
+   (Strykningen) and "Forkastet" is set by its author; the proposal itself stays
+   unstruck so the lie can still be re-read in the argument. The decoy is dashed
+   asur with the gavel. The truth is the only entry in Gloock, inside a double
+   segl rule, and the seal lands on it (Klubbeslaget). Only the entry that just
+   arrived animates; the rest are resting markup. */
+function pkEntry(o, isLast, order) {
+  const voters = Object.entries(G.votes).filter(([, id]) => id === o.id).map(([v]) => G.players[+v]);
+  const isT = o.kind === "truth";
+  const gmA = !isT && o.authors.includes(G.gm);
+  const kind = isT ? "truth" : (o.kind === "decoy" || gmA ? "decoy" : "bluff");
+  const n = voters.length;
+  const toks = voters.map((v) => dot(v.color, v.name)).join("");
+  const label = esc(t("votersLabel", voters.map((v) => v.name).join(", ")));
+  const who = o.authors.map((a) => {
+    const pl = G.players[a];
+    return `<span class="pk-who">${kind === "decoy" ? "" : `${t("by")} `}${dot(pl.color, pl.name)}${a === mySeat() && ownScreen() ? t("you") : esc(pl.name)}</span>`;
+  }).join("");
+  const verdict = isT
+    ? `<span class="pk-verdict truth">${t("verdictCarried")}</span>`
+    : kind === "decoy"
+      ? `<span class="pk-verdict gm">${mkGavel(16)}${t("gmDecoy")}</span>`
+      : `<span class="pk-verdict">${t("verdictStruck")}</span>`;
+  const backers = n === 0 ? "" : `${isT ? `<span class="pk-vlabel">${t("foundIt")}</span>` : ""}<span class="pk-vtoks" role="group" aria-label="${label}">${toks}</span>`;
+  return `<div class="pk-ent ${kind}${isLast ? " enter" : ""}">
+     ${isT ? `<span class="pk-seal">${mkSeal(t("verdictCarried"), 76)}</span>` : ""}
+     <span class="pk-ltr">${mkRoundel(o.letter, { struck: !isT })}</span>
+     <div class="pk-ent-body">
+       <p class="pk-ent-txt">${esc(o.text)}</p>
+       <div class="pk-meta">${verdict}${isT ? "" : who}</div>
+       ${pkTally(`${G.round}:${G.inOmkamp ? "o" : ""}:r:${o.id}`, n, Math.max(1, voteOrder().length), isLast ? 0 : order,
+         { fmt: isT ? "votes" : "fooled", extra: backers })}
+     </div></div>`;
+}
 
 /* The reveal, for a screen reader. Each beat is a visual event only, so it is
    spoken once through a polite .sr-live region that lives on <body>: shell()
@@ -1478,8 +1690,8 @@ SCREENS.BOARD = () => {
    <div class="boardwrap"><svg class="track-path" id="trackpath" preserveAspectRatio="none"></svg><div class="board">${cells}</div><div id="pawns"></div></div>
    <div style="margin-top:10px">
      ${G.players.map((p, i) => `<div class="scoreline">
-        <span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${p.color}"></span>
-        ${esc(p.name)} ${i === G.gm ? markCrown(11) : ""} <span class="small">${markRosette(10)} ${p.backing}</span>
+        <span>${skinOn() ? dot(p.color, p.name) : `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${p.color}"></span>`}
+        ${esc(p.name)} ${i === G.gm ? markGm(11) : ""} <span class="small">${markBacking(10)} ${p.backing}</span>
         ${G.deltas?.[i] ? `<b>+${G.deltas[i]}</b>` : ""}</span>
         <span id="sc${i}">${p.score} ${t("pts")}</span></div>`).join("")}
    </div>
@@ -1694,10 +1906,10 @@ SCREENS.OMKAMP = () => {
   const names = G.omkampParticipants.map((i) => G.players[i].name).join(" & ");
   shell(`
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
-     <div class="banner gm">⚔️ ${t("omkamp")}</div>
+     <div class="banner gm">${skinOn() ? mkGavel(18, "pk-mark") : "⚔️"} ${t("omkamp")}</div>
      <h1>${esc(names)}</h1>
      <p class="sub">${t("omkampSub", esc(names))}</p>
-     <p class="small">${markCrown(11)} ${esc(G.players[G.gm].name)}</p>
+     <p class="small">${markGm(11)} ${esc(G.players[G.gm].name)}</p>
    </div>
    <button class="btn gm" id="startomkamp">${t("next")}</button>`);
   document.getElementById("startomkamp").onclick = () => newRound();
@@ -1709,11 +1921,11 @@ SCREENS.WINNER = () => {
   const liar = [...G.players].sort((a, b) => b.backing - a.backing)[0];
   shell(`
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
-     <div style="display:flex;justify-content:center;margin-bottom:4px">${markRosette(38)}</div>
+     <div style="display:flex;justify-content:center;margin-bottom:4px">${skinOn() ? mkCrown(44, "pk-win-crown") : markRosette(38)}</div>
      <h1 class="hero-title">${G.shared ? t("shared") : t("winner", esc(winners[0]?.name ?? ""))}</h1>
      <p class="sub">${t("restOfYou")}</p>
      ${liar.backing > 0 ? `<div class="card backing-card award">
-       ${badge({ color: liar.color, size: 48, notch: liar.backing, grow: true, tone: "gold" })}
+       ${badge({ color: liar.color, size: 48, notch: liar.backing, grow: true, tone: "gold", name: liar.name })}
        <span class="award-text">
          <span class="eyebrow">${t("topBackingTitle")}</span>
          <span class="award-name">${esc(liar.name)}</span>
@@ -1723,7 +1935,7 @@ SCREENS.WINNER = () => {
      <ol class="standings" aria-label="${t("standingsLabel")}">${G.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.score - a.p.score).map(({ p, i }) => {
         const won = (G.winnersIdx ?? []).includes(i);
         return `
-        <li class="scoreline${won ? " win" : ""}"><span>${dot(p.color, p.name)} ${esc(p.name)}${won ? ` ${markCrown(12)}` : ""}</span><span>${p.score} ${t("pts")}</span></li>`;
+        <li class="scoreline${won ? " win" : ""}"><span>${dot(p.color, p.name)} ${esc(p.name)}${won ? ` ${markWin(12)}` : ""}</span><span>${p.score} ${t("pts")}</span></li>`;
       }).join("")}</ol>
      ${G.ratingMine === undefined ? "" : `<p class="small" style="margin-top:10px">${t("ratingDelta", G.ratingMine)} → ${PROFILE.rating} · ${esc(ratingTier(PROFILE.rating, U.lang))}</p>`}
    </div>
@@ -2045,7 +2257,7 @@ SCREENS.HOST_LOBBY = () => {
    <input type="text" id="hostname" maxlength="14" placeholder="${t("namePh")}" value="${esc(U.uname ?? "")}">
    <h2>${t("lobbyBots")}</h2>
    <div class="seg">${[0, 1, 2, 3].map((n) => `
-     <button class="${U.botCount === n ? "on" : ""}" data-bots="${n}">${n} 🤖</button>`).join("")}</div>
+     <button class="${U.botCount === n ? "on" : ""}" data-bots="${n}">${skinOn() ? n : `${n} 🤖`}</button>`).join("")}</div>
    ${need ? `<p class="small">${t("lobbyNeed", need)}</p>` : ""}
    <div style="flex:1"></div>
    <p class="small" style="text-align:center;margin:0 0 8px">${t("lobbyLateWindow")}</p>
@@ -2090,7 +2302,7 @@ SCREENS.LOBBY_WAIT = () => {
      <p class="small" style="margin:8px 0 0">${t("lobbyWaitingSub")}</p>
    </div>
    <div style="flex:1;display:flex;align-items:center;justify-content:center;">
-     ${badge({ color: AVA[0], size: 60, bob: true })}
+     ${badge({ color: AVA[0], size: 60, bob: true, name: lobbyRoster()[0]?.name ?? "" })}
    </div>`);
 };
 
@@ -2406,14 +2618,16 @@ SCREENS.PROFILE = () => {
    <dl class="card stats">
      <div class="scoreline"><dt>${t("profileGames")}</dt><dd>${p.games ?? 0}</dd></div>
      <div class="scoreline"><dt>${t("profileWins")}</dt><dd>${p.wins ?? 0}</dd></div>
-     <div class="scoreline"><dt>${t("profileBacking")}</dt><dd>${markRosette(14)} ${p.backing ?? 0}</dd></div>
+     <div class="scoreline"><dt>${t("profileBacking")}</dt><dd>${markBacking(14)} ${p.backing ?? 0}</dd></div>
    </dl>
    ${last.length ? `<div class="card"><b>${t("profileLast")}</b>
      <div class="chiprow" style="margin-top:8px">${last.map((h) => `
        <span class="pchip ${h.d >= 0 ? "done" : ""}">${h.d >= 0 ? "+" : ""}${h.d}</span>`).join("")}</div></div>` : ""}
    <p class="small">${AUTH.status === "signed-in" ? `${t("signinPrivacy")} ${t("profileErase")}` : t("profilePrivacy")}</p>
+   ${skinPickHtml()}
    <div style="flex:1"></div>
    <button class="linkbtn" id="wipeprofile">${t("profileWipe")}</button>`);
+  bindSkinPick();
   document.getElementById("wipeprofile").onclick = () => {
     // Deliberately destructive and deliberately one tap: the moment we persist
     // an identifier, an easy way to erase it stops being a nicety (PRD §10).
@@ -2477,6 +2691,19 @@ if (PROFILE.name) U.uname = PROFILE.name;
 // unknown fields through, so this persists without touching the schema version.
 setMuted(!!PROFILE.muted);
 hapticsBindMute(isMuted);
+
+// The skin, the same way: PROFILE.skin, and ?skin=protokoll|classic to set it.
+// A posed fixture never writes it back (the gallery is a still life) and
+// defaults to classic so snap-screens stays reproducible on any machine.
+{
+  const qs = new URLSearchParams(location.search);
+  const want = qs.get("skin");
+  if (SKINS.includes(want)) skinSet(want, { persist: !bootFx });
+  else skinSet(bootFx ? "classic" : (PROFILE.skin ?? "classic"), { persist: false });
+  // Fixtures are posed in bokmål; ?lang=en shows the same pose in English, so
+  // both languages of a screen can be looked at, not just tested.
+  if (bootFx && qs.get("lang") === "en") U.lang = "en";
+}
 
 // Autoplay policy starts the AudioContext suspended, and iOS re-suspends it every
 // time the tab loses focus WITHOUT resuming on return — which is why the game used

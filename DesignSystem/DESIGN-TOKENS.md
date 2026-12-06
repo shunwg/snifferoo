@@ -243,3 +243,109 @@ All audio ducks under, never over, the room. One-shots ≤ 1.5 s. CC0/OFL only, 
 | `gmSting` | `TODO:original` — Violet sting for GM steal / new-GM fanfare tail; chuckle tasteful, ≤ 0.8 s | 🔴 needs original |
 | `chuckle` | `TODO:original` | 🔴 needs original |
 | `overtakeWobble` | `TODO:original` | 🔴 needs original |
+## Skin: Protokoll (`skins.protokoll`, opt-in)
+
+Emitted as `:root[data-skin="protokoll"]` after the classic block; switched by `?skin=protokoll` or the Utseende control (screens 18, 19). Tokens carry the `--pk-` prefix. Source: .design/remake-01/spec.md (director's cut of remake-01, spine alt-a Kommunestyresalen).
+
+> Every round is a council meeting everyone knows is a farce: proposals go on a ballot, bluffs are struck from the minutes, the truth is sealed 'vedtatt' as the gavel falls.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#F4EFE3` | Play ground (the minutes) |
+| `--pk-papir-lys` | `#FBF6EA` | Entries, ballot rows, inputs |
+| `--pk-papir-linje` | `#E9E1CF` | Rules, sunken fills, disabled plates |
+| `--pk-blekk` | `#1D1F2B` | Text, strikes, outlines |
+| `--pk-blekk2` | `#55525A` | Secondary text (>= 5.89:1 on every paper) |
+| `--pk-eik` | `#2A1C14` | Home ground, secret card, handover ('Lukket møte') |
+| `--pk-eik2` | `#3A2A20` | Raised surface on oak |
+| `--pk-eik-dempet` | `#C9B9A0` | Secondary text on oak |
+| `--pk-gull` | `#D9A93C` | Your turn / primary fill. Never text on paper; on paper always with a 1.5 px blekk outline |
+| `--pk-gull-hover` | `#E4B852` | Primary hover |
+| `--pk-gull-trykk` | `#C29530` | Primary pressed |
+| `--pk-gull-lys` | `#F5E9C8` | Holder band when it is you, selected ballot |
+| `--pk-segl` | `#9C2A22` | The truth |
+| `--pk-segl-lys` | `#F8E9E2` | Truth row |
+| `--pk-asur` | `#23408E` | Game master, GM decoy, focus ring |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | asur | `#23408E` | helt |
+| 2 | vert | `#2F5F3E` | kløvd |
+| 3 | purpur | `#5E3B6E` | delt |
+| 4 | tenné | `#8A4B1E` | skrådelt |
+| 5 | blekk | `#1D1F2B` | skråkløvd |
+| 6 | sobel | `#4A4A52` | kvadrert |
+| 7 | okker | `#7A5A12` | sparre |
+| 8 | teal | `#1F5A60` | ginnet |
+
+Display: **Gloock** — Title, the word, ballot letters, the truth, headings. Never below 20 px; always weight 400. Body: **Atkinson Hyperlegible** — Everything read. 16–18 px body; labels sentence case, never tracked capitals.
+
+| Role | Size | Family |
+|---|---|---|
+| `hero` | `clamp(42px, 13vw, 58px)` | display |
+| `h1` | `clamp(30px, 8.5vw, 38px)` | display |
+| `h2` | 26 px | display |
+| `word` | `clamp(38px, 11vw, 50px)` | display |
+| `band` | 22 px | display |
+| `letter` | 22 px | display |
+| `truth` | 21 px | display |
+| `body` | 17 px | body |
+| `button` | 17 px | body |
+| `small` | 14 px | body |
+| `label` | 15 px | body |
+
+Radius: plate 6 px · button 10 px · chip 999 px. Stroke: hair 1 px · gold 1.5 px · icon 1.75 px · focus 3 px · focusOffset 3 px.
+
+### Contrast (WCAG 2.1, AA text threshold 4.5:1)
+
+| Foreground | Background | Ratio | AA |
+|---|---|---|---|
+| `blekk` `#1D1F2B` | `papir` `#F4EFE3` | 14.26 | ✓ |
+| `blekk` `#1D1F2B` | `papirLys` `#FBF6EA` | 15.18 | ✓ |
+| `blekk` `#1D1F2B` | `papirLinje` `#E9E1CF` | 12.58 | ✓ |
+| `blekk` `#1D1F2B` | `gullLys` `#F5E9C8` | 13.54 | ✓ |
+| `blekk` `#1D1F2B` | `seglLys` `#F8E9E2` | 13.83 | ✓ |
+| `blekk2` `#55525A` | `papir` `#F4EFE3` | 6.68 | ✓ |
+| `blekk2` `#55525A` | `papirLys` `#FBF6EA` | 7.10 | ✓ |
+| `blekk2` `#55525A` | `papirLinje` `#E9E1CF` | 5.89 | ✓ |
+| `blekk2` `#55525A` | `gullLys` `#F5E9C8` | 6.34 | ✓ |
+| `blekk2` `#55525A` | `seglLys` `#F8E9E2` | 6.47 | ✓ |
+| `blekk` `#1D1F2B` | `gull` `#D9A93C` | 7.55 | ✓ |
+| `blekk` `#1D1F2B` | `gullHover` `#E4B852` | 8.79 | ✓ |
+| `blekk` `#1D1F2B` | `gullTrykk` `#C29530` | 5.95 | ✓ |
+| `segl` `#9C2A22` | `papir` `#F4EFE3` | 6.61 | ✓ |
+| `segl` `#9C2A22` | `papirLys` `#FBF6EA` | 7.04 | ✓ |
+| `segl` `#9C2A22` | `seglLys` `#F8E9E2` | 6.41 | ✓ |
+| `asur` `#23408E` | `papir` `#F4EFE3` | 8.34 | ✓ |
+| `asur` `#23408E` | `papirLys` `#FBF6EA` | 8.87 | ✓ |
+| `asur` `#23408E` | `gullLys` `#F5E9C8` | 7.91 | ✓ |
+| `papir` `#F4EFE3` | `eik` `#2A1C14` | 14.36 | ✓ |
+| `eikDempet` `#C9B9A0` | `eik` `#2A1C14` | 8.58 | ✓ |
+| `gull` `#D9A93C` | `eik` `#2A1C14` | 7.60 | ✓ |
+| `papir` `#F4EFE3` | `eik2` `#3A2A20` | 11.95 | ✓ |
+| `eikDempet` `#C9B9A0` | `eik2` `#3A2A20` | 7.14 | ✓ |
+| `papirLys` `#FBF6EA` | `player1` `#23408E` | 8.87 | ✓ |
+| `papirLys` `#FBF6EA` | `player2` `#2F5F3E` | 6.89 | ✓ |
+| `papirLys` `#FBF6EA` | `player3` `#5E3B6E` | 8.37 | ✓ |
+| `papirLys` `#FBF6EA` | `player4` `#8A4B1E` | 6.27 | ✓ |
+| `papirLys` `#FBF6EA` | `player5` `#1D1F2B` | 15.18 | ✓ |
+| `papirLys` `#FBF6EA` | `player6` `#4A4A52` | 8.14 | ✓ |
+| `papirLys` `#FBF6EA` | `player7` `#7A5A12` | 5.90 | ✓ |
+| `papirLys` `#FBF6EA` | `player8` `#1F5A60` | 7.24 | ✓ |
+
+Non-text: gull on papir measures 1.89:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Only transform, opacity, clip-path and stroke-dashoffset animate. Reduced Motion: every beat becomes an opacity crossfade of at most reduced.durationMs; final states are the resting markup.
+
+| Beat | Values | Note |
+|---|---|---|
+| `bytte` | duration 280ms, ease cubic-bezier(.16,1,.3,1), rise 16px | Holder band on 08/09/11 slides down and fades in |
+| `krysset` | duration 160ms, offset 140ms, ease cubic-bezier(.16,1,.3,1) | Two ink strokes draw in the ballot box (11) |
+| `strykningen` | duration 360ms, ease cubic-bezier(.16,1,.3,1) | Ink strike across the letter roundel; verdict fades in (13) |
+| `opptelling` | duration 620ms, ease cubic-bezier(.22,1,.36,1), stagger 110ms | Tabular numeral counts up, bar scaleX 0→n; zeros land together (12, 13) |
+| `klubbeslaget` | duration 260ms, ease cubic-bezier(.3,1.6,.5,1), dip-duration 140ms, dip-depth 2px, scale-from 1.7, rotate-from -16deg, rotate-to -9deg | The truth's seal lands — the only overshoot in the skin (13) |
+| `trykket` | duration 90ms, color-duration 140ms, translate 2px | Every button sinks 2 px, gold darkens |
+| `sideskift` | duration 200ms, fade-duration 120ms, rise 8px, ease ease-out | Screen change: crossfade + rise of the main column |
+| `reduced` | duration 200ms | Reduced Motion ceiling: opacity crossfade only |
