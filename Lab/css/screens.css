@@ -129,6 +129,17 @@
   padding: 1px 9px; 
 }
 
+/* ---------- Winner (16) ---------- */
+/* The standings are a real list (screen readers announce "list, 4 items"), drawn
+   as the same scorelines. The winner's row is bold and crowned. */
+.standings { list-style: none; padding: 0; margin: 14px 0 0; text-align: left; }
+.standings .scoreline.win { font-weight: 700; }
+/* The award, title / name / detail, left-aligned against its badge. It sits
+   below the winner in weight: the h1 is the moment, this is the footnote. */
+.award { position: relative; display: flex; gap: 14px; align-items: center; text-align: left; }
+.award-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.award-name { font-size: var(--type-h2-size); font-weight: var(--type-hero-weight); letter-spacing: var(--type-h2-tracking); overflow-wrap: anywhere; }
+
 /* ---------- Home (front of house) ---------- */
 .home-lang { max-width: 230px; margin: 2px auto 0; }
 /* The app icon, on screen. The mark inherits currentColor, so the badge has to

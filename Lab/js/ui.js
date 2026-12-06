@@ -1710,14 +1710,21 @@ SCREENS.WINNER = () => {
   shell(`
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
      <div style="display:flex;justify-content:center;margin-bottom:4px">${markRosette(38)}</div>
-     <h1>${G.shared ? t("shared") : t("winner", esc(winners[0]?.name ?? ""))}</h1>
+     <h1 class="hero-title">${G.shared ? t("shared") : t("winner", esc(winners[0]?.name ?? ""))}</h1>
      <p class="sub">${t("restOfYou")}</p>
-     <div class="card backing-card" style="position:relative;display:flex;gap:12px;align-items:center;justify-content:center;">
+     ${liar.backing > 0 ? `<div class="card backing-card award">
        ${badge({ color: liar.color, size: 48, notch: liar.backing, grow: true, tone: "gold" })}
-       <b>${t("topBacking", esc(liar.name))} (${markRosette(12)} ${liar.backing})</b>
-       <span class="backing-fx" id="backingfx"></span></div>
-     <div style="margin-top:14px">${[...G.players].sort((a, b) => b.score - a.score).map((p) => `
-        <div class="scoreline"><span>${dot(p.color, p.name)} ${esc(p.name)}</span><span>${p.score} ${t("pts")}</span></div>`).join("")}</div>
+       <span class="award-text">
+         <span class="eyebrow">${t("topBackingTitle")}</span>
+         <span class="award-name">${esc(liar.name)}</span>
+         <span class="small">${t("topBackingDetail", esc(liar.name), liar.backing)}</span>
+       </span>
+       <span class="backing-fx" id="backingfx"></span></div>` : ""}
+     <ol class="standings" aria-label="${t("standingsLabel")}">${G.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.score - a.p.score).map(({ p, i }) => {
+        const won = (G.winnersIdx ?? []).includes(i);
+        return `
+        <li class="scoreline${won ? " win" : ""}"><span>${dot(p.color, p.name)} ${esc(p.name)}${won ? ` ${markCrown(12)}` : ""}</span><span>${p.score} ${t("pts")}</span></li>`;
+      }).join("")}</ol>
      ${G.ratingMine === undefined ? "" : `<p class="small" style="margin-top:10px">${t("ratingDelta", G.ratingMine)} → ${PROFILE.rating} · ${esc(ratingTier(PROFILE.rating, U.lang))}</p>`}
    </div>
    ${onlineAgainHtml()}`);
