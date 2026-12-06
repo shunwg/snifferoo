@@ -548,11 +548,11 @@ function shell(inner, { gm = false } = {}) {
   const canBack = !!backTarget();
   app.innerHTML = `
    <div class="topbar">
-     <span style="display:flex;align-items:center;gap:8px;min-width:0">
+     <span class="topbar-brand" style="display:flex;align-items:center;gap:8px;min-width:0">
        ${canBack ? `<button class="iconbtn backbtn" id="backbtn" aria-label="${t("back")}">←</button>` : ""}
        <span class="brand">${LOGO(22)}<span>${t("title")} <span class="small">· ${t("demo")}</span></span></span>
      </span>
-     <span>
+     <span class="topbar-actions">
        ${NO_HELP_BTN.includes(U.screen) ? "" : `<button class="iconbtn" id="helpbtn" aria-label="${t("rulesTitle")}">?</button>`}
        ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn">🎨</button>`}
        <button class="iconbtn" id="mutebtn">${isMuted() ? "🔇" : "🔊"}</button>

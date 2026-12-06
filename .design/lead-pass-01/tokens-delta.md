@@ -10,7 +10,6 @@ Source: `DesignSystem/tokens.json` → `node Tools/tokens-build.mjs` → `Lab/cs
 | `color.semantic.shade.3` | `--color-shade-3` | `#00000008` | `#00000008`, base.css `.btn.secondary:active` |
 | `color.semantic.shade.9` | `--color-shade-9` | `#00000018` | `#00000018`, components.css `.holdbtn` conic track; screens.css `.scoreline`, `.step`, `.scorerow` dashed rules |
 | `color.semantic.shade.10` | `--color-shade-10` | `#0000001A` | `rgba(0,0,0,.10)`, components.css `.clockbar` track |
-| `color.semantic.shade.18` | `--color-shade-18` | `#0000002E` | `rgba(0,0,0,.18)`, components.css `.holdbtn` shadow |
 | `color.semantic.shade.20` | `--color-shade-20` | `#00000033` | `#00000033`, components.css `.votedots .dot` ring |
 | `color.semantic.shade.30` | `--color-shade-30` | `#0000004D` | `rgba(0,0,0,.30)`, screens.css `.pawn` shadow |
 | `color.semantic.paper.0` | `--color-paper-0` | `#FFFFFF00` | `#FFFFFF00`, screens.css `@keyframes goalglow` |
@@ -38,6 +37,10 @@ off-white text colour; an `ink` alpha family that is black would read backwards.
 |---|---|---|---|---|
 | `type.scale.hero` | `--type-hero-size`, `--type-hero-weight` | `clamp(40px, 12vw, 54px)`, 700 | inline `style="font-size:clamp(40px,12vw,54px)"` on Home h1 (ui.js) | `.hero-title` |
 | `type.scale.stat` | `--type-stat-size`, `--type-stat-weight` | `44px`, 700 | inline `style="font-size:44px"` on the Profile rating (ui.js) | `.stat-num` |
+
+## Removed in G2
+
+- `rgba(0,0,0,.18)` on `.holdbtn` was briefly `--color-shade-18`; R22 deleted the shadow, so the token went with it.
 
 ## Not tokenised in G1
 

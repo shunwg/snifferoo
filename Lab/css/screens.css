@@ -119,6 +119,10 @@
   display: flex; justify-content: space-between; font-weight: 600; padding: 7px 2px;
   border-bottom: 1.5px dashed var(--color-shade-9); align-items: center; font-variant-numeric: tabular-nums;
 }
+/* Text wraps inside the row instead of spilling out of the card at 200 % zoom
+   (WCAG 1.4.10). */
+.scoreline { flex-wrap: wrap; gap: 4px 10px; }
+.scoreline > span, .scoreline > dt, .scoreline > dd { min-width: 0; overflow-wrap: anywhere; }
 .scoreline b {                               /* the +delta — a turnYellow chip you win */
   background: var(--color-accent-turn); color: var(--color-text-on-surface);
   border: 2px solid var(--color-border); border-radius: var(--radius-chip);

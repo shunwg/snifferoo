@@ -102,7 +102,6 @@
               background var(--spring-chip-flip-duration), box-shadow var(--spring-chip-flip-duration);
   color: var(--color-text-on-bg);
 }
-.card .pchip { color: var(--color-text-on-surface); background: transparent; border-color: #00000022; }
 /* The identity token. Eight greys alone would be a guessing game at 14 px, so the
    player INITIAL is drawn inside — the mark carries the identity and the value
    only reinforces it (DESIGN.md §9, DESIGN-DIRECTION.md §7). */
@@ -115,6 +114,11 @@
 .pchip.done {
   background: var(--color-accent-truth); color: var(--color-text-on-surface); border-color: var(--color-accent-truth);
   transform: rotateX(360deg) scale(1.04);
+}
+/* In a card the black `done` plate vanished into the black card (~1.1:1). The
+   win state flips to the light plate there instead, so it still reads. */
+.card .pchip.done {
+  background: var(--color-text-on-surface); color: var(--color-text-on-bg); border-color: var(--color-text-on-surface);
 }
 
 .seg { display: flex; gap: 8px; margin: 8px 0; }
@@ -185,7 +189,7 @@
 .votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-shade-20); }
 .votedots .dot.land { animation: dotPop var(--spring-tally-pop-duration) var(--spring-tally-pop-ease) both; }
 @keyframes dotPop { 0% { transform: scale(.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-.author { display: flex; align-items: center; gap: 9px; margin-top: 9px; font-weight: 600; font-size: 14px; }
+.author { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 9px; font-weight: 600; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
 
 /* THE BADGE + THE SASH — the signature, replacing the Monk's face and Nose.
 
@@ -300,7 +304,6 @@
   background: conic-gradient(var(--color-accent-turn) calc(var(--p, 0) * 1%), var(--color-shade-9) 0);
   display: flex; align-items: center; justify-content: center;
   user-select: none; -webkit-user-select: none; touch-action: none;
-  box-shadow: 0 6px 0 var(--color-shade-18);
 }
 .holdbtn .inner {
   width: 122px; height: 122px; border-radius: 50%; background: var(--color-accent-turn);
@@ -330,20 +333,21 @@
 
 /* The word, kept present through voting and the reveal (ui.js wordChip()).
    A card, not a banner: it is the same object the GM and the bluffers saw, just
-   quieter — same paper, same ink border, one line. The eyebrow keeps it from
+   quieter — same plane, no outline, no offset shadow (DESIGN §2). The eyebrow keeps it from
    reading as one of the answer options. */
 .wordchip {
   display: flex; align-items: baseline; gap: 10px;
   background: var(--color-surface); color: var(--color-text-on-surface);
-  border: 2.5px solid var(--color-border); border-radius: var(--radius-button);
-  box-shadow: var(--shadow-hard);
+  border-radius: var(--radius-button);
   padding: 8px 14px; margin-bottom: 10px;
   min-width: 0;
 }
 .wordchip .eyebrow { flex: none; }
 .wordchip .w {
   font-weight: 700; font-size: 22px; letter-spacing: -.01em;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  /* Wraps, never truncates: a long compound is the whole point of the round
+     and must survive Dynamic Type XL (DESIGN §9). */
+  white-space: normal; overflow-wrap: anywhere; min-width: 0;
 }
 /* At Dynamic Type XL the eyebrow and a long compound word cannot share a line. */
 @media (max-width: 380px) {

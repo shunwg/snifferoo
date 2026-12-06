@@ -85,7 +85,6 @@ Edit this file only. Regenerate: node Tools/tokens-build.mjs · Gate: node Tools
 | `shade.3` | *(literal)* | `#00000008` |
 | `shade.9` | *(literal)* | `#00000018` |
 | `shade.10` | *(literal)* | `#0000001A` |
-| `shade.18` | *(literal)* | `#0000002E` |
 | `shade.20` | *(literal)* | `#00000033` |
 | `shade.30` | *(literal)* | `#0000004D` |
 | `paper.0` | *(literal)* | `#FFFFFF00` |
