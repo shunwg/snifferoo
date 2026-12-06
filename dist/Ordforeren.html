@@ -92,6 +92,19 @@
   --color-bg-layers-glow-primary: #0000000A;
   --color-bg-layers-glow-secondary: #00000006;
   --color-bg-layers-dot-grid: #0000000D;
+  --color-bg-layers-handover-glow: #2D2D32;
+  --color-shade-0: #00000000;
+  --color-shade-3: #00000008;
+  --color-shade-9: #00000018;
+  --color-shade-10: #0000001A;
+  --color-shade-20: #00000033;
+  --color-shade-30: #0000004D;
+  --color-paper-0: #FFFFFF00;
+  --color-paper-6: #FFFFFF10;
+  --color-paper-15: #FFFFFF26;
+  --color-paper-18: #FFFFFF2E;
+  --color-paper-27: #FFFFFF44;
+  --color-paper-33: #FFFFFF55;
 
   /* ---- color.themes — background-layer overrides only (DESIGN.md §3) ---- */
   --color-theme-salongen-board-base: #f9f9ff;
@@ -126,6 +139,8 @@
   --type-card-word-weight: 700;
   --type-card-word-tracking: -0.5px;
   --type-card-word-line-height: 1.02;
+  --type-hero-size: clamp(40px, 12vw, 54px);
+  --type-hero-weight: 700;
   --type-h1-size: clamp(30px, 8.5vw, 38px);
   --type-h1-weight: 700;
   --type-h1-tracking: -0.4px;
@@ -139,6 +154,8 @@
   --type-eyebrow-size: 12px;
   --type-eyebrow-weight: 700;
   --type-eyebrow-tracking: 0.14em;
+  --type-stat-size: 44px;
+  --type-stat-weight: 700;
 
   /* ---- motion.durations (Reduced Motion: see tokens.json motion.durations._reducedMotion) ---- */
   --motion-dur-button-press: 80ms;
@@ -261,12 +278,12 @@
 /* A secondary button inside a card is a card citizen: light text, light rule. */
 .card .btn.secondary, .opt .btn.secondary {
   color: var(--color-text-on-surface);
-  box-shadow: inset 0 0 0 1px #ffffff2e;
+  box-shadow: inset 0 0 0 1px var(--color-paper-18);
 }
-.card .btn.secondary:active, .opt .btn.secondary:active { background: #ffffff10; }
+.card .btn.secondary:active, .opt .btn.secondary:active { background: var(--color-paper-6); }
 /* Chips and pills likewise. */
 .card .pchip, .card .ratingpill, .opt .ratingpill {
-  color: var(--color-text-secondary-on-surface); border-color: #ffffff2e;
+  color: var(--color-text-secondary-on-surface); border-color: var(--color-paper-18);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -306,6 +323,10 @@ body {
    three icon buttons never shrink; they are 44 px touch targets (DESIGN §9). */
 @media (max-width: 400px) { .brand .small { display: none; } }
 @media (max-width: 390px) { .brand > span { display: none; } }
+/* The brand side yields; the icon cluster never wraps or shrinks — at 200 % zoom
+   a wrapped cluster used to drop onto the content (WCAG 1.4.10). */
+.topbar > .topbar-brand { flex: 1 1 auto; min-width: 0; }
+.topbar-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; }
 /* No drop-shadow: LOGO() draws its own hard offset shadow so the mark is
    self-contained wherever it appears (topbar, hero, standalone bundle). */
 .brand .small { font-weight: 500; }
@@ -356,6 +377,10 @@ h2 { font-weight: var(--type-h2-weight); font-size: var(--type-h2-size); margin:
   font-weight: var(--type-card-word-weight); line-height: var(--type-card-word-line-height);
   word-break: break-word; color: var(--color-text-on-surface); letter-spacing: var(--type-card-word-tracking);
 }
+/* Two display sizes above h1, from tokens (type.hero, type.stat): the title on
+   Home and the Winner screen, and a single headline number (Profile rating). */
+.hero-title { font-size: var(--type-hero-size); font-weight: var(--type-hero-weight); }
+.stat-num { font-size: var(--type-stat-size); font-weight: var(--type-stat-weight); }
 
 /* The primary action is simply the BRIGHTEST thing on the screen. In monochrome
    that is the entire hierarchy — there is no "yellow means go" left, so value
@@ -372,12 +397,17 @@ h2 { font-weight: var(--type-h2-weight); font-size: var(--type-h2-size); margin:
               background var(--motion-dur-button-press);
 }
 .btn:active:not(:disabled) { transform: translateY(2px); opacity: .88; }
-.btn:disabled { opacity: .28; cursor: default; }
+/* Unavailable, not faded: a faded primary still reads as the primary. An
+   outline in the quiet text colour says "not now" at full legibility. */
+.btn:disabled, .btn.secondary:disabled, .btn.gm:disabled {
+  opacity: 1; background: transparent; color: var(--color-text-secondary);
+  box-shadow: inset 0 0 0 1px var(--color-hairline); cursor: default; transform: none;
+}
 .btn.secondary {
   background: transparent; color: var(--color-text-on-bg);
   box-shadow: inset 0 0 0 1px var(--color-hairline); font-weight: 500;
 }
-.btn.secondary:active { background: #00000008; }
+.btn.secondary:active { background: var(--color-shade-3); }
 .btn.gm { background: var(--color-accent-gm); color: var(--color-text-on-surface); }
 .btn.pulse:not(:disabled) { animation: pulse var(--motion-dur-armed-pulse) ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
@@ -405,7 +435,13 @@ input:focus, textarea:focus { outline: 2px solid var(--color-accent-turn); outli
   /* Elements whose ONLY path to visibility is an animation must be shown outright,
      or Reduced-Motion players never see them (e.g. the vote options). */
   .stagger, .opt.stagger { opacity: 1 !important; }
+  /* Pops become crossfades, not hard cuts (DESIGN §9). Opacity only, no
+     transform; the extra specificity + !important beats the blanket rule. */
+  .opt.pop, .opt.truth-enter, #app .pop, #app .truth-enter {
+    animation: rmFade var(--motion-dur-fade-in) ease-out both !important;
+  }
 }
+@keyframes rmFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- numbers that change ----------
    Proportional digits re-flow the line every tick, so a counting score visibly
@@ -460,7 +496,7 @@ html, body { overscroll-behavior-y: contain; }
   display: flex; gap: 16px; align-items: center; margin-top: 10px;
   transition: background var(--motion-dur-button-press), transform var(--motion-dur-button-press);
 }
-.modebtn:active { transform: translateY(2px); background: #0000000a; }
+.modebtn:active { transform: translateY(2px); background: var(--color-bg-layers-glow-primary); }
 .modebtn small { display: block; font-weight: 400; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.45; }
 .modebtn b { font-size: 17px; font-weight: 600; }
 .phones { flex: none; display: flex; gap: 4px; align-items: flex-end; }
@@ -492,7 +528,7 @@ html, body { overscroll-behavior-y: contain; }
    own the drama (DESIGN.md §5 boldness budget). */
 .ratingpill {
   display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px;
-  background: rgba(0,0,0,.04); border: 1px solid var(--color-text-secondary);
+  background: var(--color-bg-layers-glow-primary); border: 1px solid var(--color-text-secondary);
   color: var(--color-text-secondary); font-size: 13px; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -527,7 +563,7 @@ html, body { overscroll-behavior-y: contain; }
 .clockbar {
   --clockcol: var(--color-timer-calm);
   height: 8px; border-radius: 999px; overflow: hidden;
-  background: rgba(0,0,0,.10);
+  background: var(--color-shade-10);
   transition: height var(--motion-dur-timer-tick) linear;
 }
 .clockbar .clockfill {
@@ -554,7 +590,6 @@ html, body { overscroll-behavior-y: contain; }
               background var(--spring-chip-flip-duration), box-shadow var(--spring-chip-flip-duration);
   color: var(--color-text-on-bg);
 }
-.card .pchip { color: var(--color-text-on-surface); background: transparent; border-color: #00000022; }
 /* The identity token. Eight greys alone would be a guessing game at 14 px, so the
    player INITIAL is drawn inside — the mark carries the identity and the value
    only reinforces it (DESIGN.md §9, DESIGN-DIRECTION.md §7). */
@@ -567,6 +602,11 @@ html, body { overscroll-behavior-y: contain; }
 .pchip.done {
   background: var(--color-accent-truth); color: var(--color-text-on-surface); border-color: var(--color-accent-truth);
   transform: rotateX(360deg) scale(1.04);
+}
+/* In a card the black `done` plate vanished into the black card (~1.1:1). The
+   win state flips to the light plate there instead, so it still reads. */
+.card .pchip.done {
+  background: var(--color-text-on-surface); color: var(--color-text-on-bg); border-color: var(--color-text-on-surface);
 }
 
 .seg { display: flex; gap: 8px; margin: 8px 0; }
@@ -612,8 +652,11 @@ html, body { overscroll-behavior-y: contain; }
   box-shadow: inset 0 0 0 2.5px var(--color-text-on-surface);
 }
 .opt.truth .letter { background: var(--color-text-on-surface); color: var(--color-accent-truth); box-shadow: none; }
-.opt.bluff { background: var(--color-surface-sunk); opacity: .62; }
-.opt.decoy { background: var(--color-surface-sunk); opacity: .78; box-shadow: inset 0 0 0 1.5px var(--color-text-on-surface); }
+/* Opaque plates: the plate sinks, the text never fades (DESIGN §2, §9 4.5:1).
+   Bluff vs decoy is carried by the dashed edge, not by opacity. */
+.opt.bluff { background: var(--color-surface-sunk); }
+.opt.decoy { background: var(--color-surface-sunk); box-shadow: inset 0 0 0 1.5px var(--color-text-on-surface); }
+.truth-label { color: var(--color-text-on-surface); }
 .opt.decoy .letter { box-shadow: none; border: 1.5px dashed var(--color-text-on-surface); }
 
 .pop { animation: pop var(--spring-reveal-pop-duration) var(--spring-reveal-pop-ease); }
@@ -621,8 +664,10 @@ html, body { overscroll-behavior-y: contain; }
 .stagger { opacity: 0; animation: rise var(--motion-dur-option-rise) var(--spring-option-stagger-ease) forwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* Truth's dramatic entrance: dim + blur the losers, then the truth settles 1.06→1.0 (DESIGN §7) */
-.reveal.truth-shown .opt:not(.truth) { opacity: .45; filter: blur(1.5px); transition: opacity .3s ease, filter .3s ease; }
+/* Truth's entrance: it settles 1.06→1.0 (DESIGN §7). The losers are no longer
+   dimmed or blurred: blur erased the authors mid-argument and the fade broke
+   4.5:1. The truth already wins by its ring, its label and this settle beat.
+   (lead-pass-01 R5, Lab/DIVERGENCE.md.) */
 .opt.truth-enter { animation: truthSettle var(--spring-truth-reveal-duration) var(--spring-truth-reveal-ease) both; }
 @keyframes truthSettle { 0% { transform: scale(1.06); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
 
@@ -634,10 +679,10 @@ html, body { overscroll-behavior-y: contain; }
 @keyframes gmTint { 0% { opacity: 0; } 45% { opacity: .5; } 100% { opacity: 0; } }
 
 .votedots { display: flex; gap: 4px; margin-top: 7px; flex-wrap: wrap; align-items: center; }
-.votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #00000033; }
+.votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-shade-20); }
 .votedots .dot.land { animation: dotPop var(--spring-tally-pop-duration) var(--spring-tally-pop-ease) both; }
 @keyframes dotPop { 0% { transform: scale(.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-.author { display: flex; align-items: center; gap: 9px; margin-top: 9px; font-weight: 600; font-size: 14px; }
+.author { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 9px; font-weight: 600; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
 
 /* THE BADGE + THE SASH — the signature, replacing the Monk's face and Nose.
 
@@ -744,15 +789,14 @@ html, body { overscroll-behavior-y: contain; }
 .handover {
   position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 24px; z-index: 50;
-  background: radial-gradient(500px 400px at 50% 30%, #2d2d32, var(--color-bg) 75%);
+  background: radial-gradient(500px 400px at 50% 30%, var(--color-bg-layers-handover-glow), var(--color-bg) 75%);
 }
 .holdbtn {
   width: 156px; height: 156px; border-radius: 50%; border: none; cursor: pointer; margin-top: 28px;
   font: inherit; font-weight: 700; font-size: 16px; color: var(--color-text-on-surface);
-  background: conic-gradient(var(--color-accent-turn) calc(var(--p, 0) * 1%), #00000018 0);
+  background: conic-gradient(var(--color-accent-turn) calc(var(--p, 0) * 1%), var(--color-shade-9) 0);
   display: flex; align-items: center; justify-content: center;
   user-select: none; -webkit-user-select: none; touch-action: none;
-  box-shadow: 0 6px 0 rgba(0,0,0,.18);
 }
 .holdbtn .inner {
   width: 122px; height: 122px; border-radius: 50%; background: var(--color-accent-turn);
@@ -782,20 +826,21 @@ html, body { overscroll-behavior-y: contain; }
 
 /* The word, kept present through voting and the reveal (ui.js wordChip()).
    A card, not a banner: it is the same object the GM and the bluffers saw, just
-   quieter — same paper, same ink border, one line. The eyebrow keeps it from
+   quieter — same plane, no outline, no offset shadow (DESIGN §2). The eyebrow keeps it from
    reading as one of the answer options. */
 .wordchip {
   display: flex; align-items: baseline; gap: 10px;
   background: var(--color-surface); color: var(--color-text-on-surface);
-  border: 2.5px solid var(--color-border); border-radius: var(--radius-button);
-  box-shadow: var(--shadow-hard);
+  border-radius: var(--radius-button);
   padding: 8px 14px; margin-bottom: 10px;
   min-width: 0;
 }
 .wordchip .eyebrow { flex: none; }
 .wordchip .w {
   font-weight: 700; font-size: 22px; letter-spacing: -.01em;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  /* Wraps, never truncates: a long compound is the whole point of the round
+     and must survive Dynamic Type XL (DESIGN §9). */
+  white-space: normal; overflow-wrap: anywhere; min-width: 0;
 }
 /* At Dynamic Type XL the eyebrow and a long compound word cannot share a line. */
 @media (max-width: 380px) {
@@ -931,8 +976,8 @@ html, body { overscroll-behavior-y: contain; }
           mask: var(--mark-gavel) center / 62% no-repeat;
 }
 @keyframes goalglow {
-  0%, 100% { box-shadow: 0 0 0 0 #FFFFFF00, inset 0 0 0 2px #FFFFFF55; }
-  50%      { box-shadow: 0 0 0 9px #FFFFFF26, 0 0 20px 5px #FFFFFF44, inset 0 0 0 2px #ffffff; }
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-paper-0), inset 0 0 0 2px var(--color-paper-33); }
+  50%      { box-shadow: 0 0 0 9px var(--color-paper-15), 0 0 20px 5px var(--color-paper-27), inset 0 0 0 2px var(--color-bg); }
 }
 
 /* ---------- pawns: domed physical pieces ---------- */
@@ -947,7 +992,7 @@ html, body { overscroll-behavior-y: contain; }
   border: 0; z-index: 5;
   transition: left var(--spring-pawn-hop-duration) var(--spring-pawn-hop-ease),
               top var(--spring-pawn-hop-duration) var(--spring-pawn-hop-ease);
-  box-shadow: 0 1px 3px rgba(0,0,0,.30);
+  box-shadow: 0 1px 3px var(--color-shade-30);
 }
 /* THE LEADER WEARS THE RAT. This is the one place on the board the animal
    appears, which is exactly the dose DESIGN-DIRECTION.md §3 asks for: a rat
@@ -970,16 +1015,44 @@ html, body { overscroll-behavior-y: contain; }
 /* ---------- scoreboard ---------- */
 .scoreline {
   display: flex; justify-content: space-between; font-weight: 600; padding: 7px 2px;
-  border-bottom: 1.5px dashed #00000018; align-items: center; font-variant-numeric: tabular-nums;
+  border-bottom: 1.5px dashed var(--color-shade-9); align-items: center; font-variant-numeric: tabular-nums;
 }
+/* Text wraps inside the row instead of spilling out of the card at 200 % zoom
+   (WCAG 1.4.10). */
+.scoreline { flex-wrap: wrap; gap: 4px 10px; }
+.scoreline > span, .scoreline > dt, .scoreline > dd { min-width: 0; overflow-wrap: anywhere; }
 .scoreline b {                               /* the +delta — a turnYellow chip you win */
   background: var(--color-accent-turn); color: var(--color-text-on-surface);
   border: 2px solid var(--color-border); border-radius: var(--radius-chip);
   padding: 1px 9px; 
 }
 
+/* ---------- Winner (16) ---------- */
+/* The standings are a real list (screen readers announce "list, 4 items"), drawn
+   as the same scorelines. The winner's row is bold and crowned. */
+.standings { list-style: none; padding: 0; margin: 14px 0 0; text-align: left; }
+.standings .scoreline.win { font-weight: 700; }
+/* The award, title / name / detail, left-aligned against its badge. It sits
+   below the winner in weight: the h1 is the moment, this is the footnote. */
+.award { position: relative; display: flex; gap: 14px; align-items: center; text-align: left; }
+.award-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.award-name { font-size: var(--type-h2-size); font-weight: var(--type-hero-weight); letter-spacing: var(--type-h2-tracking); overflow-wrap: anywhere; }
+
+/* ---------- Profile (19) ---------- */
+/* Stats are a <dl>: label/value pairs a screen reader can pair up. Same
+   scoreline look; only the browser's dl/dd indents are reset. */
+.stats { margin: 0 0 14px; }
+.stats dt, .stats dd { margin: 0; }
+
 /* ---------- Home (front of house) ---------- */
 .home-lang { max-width: 230px; margin: 2px auto 0; }
+/* On Home the language toggle must not compete with "Nytt spill", the one
+   filled plate on the screen (DESIGN §2). Selected = an ink hairline + bold
+   text instead of a fill. Scoped here so other segment controls keep theirs. */
+.home-lang button.on {
+  background: transparent; color: var(--color-text-on-bg);
+  border-color: var(--color-text-on-bg); font-weight: 700;
+}
 /* The app icon, on screen. The mark inherits currentColor, so the badge has to
    SET a colour — inheriting the page's light-on-dark text into a near-white
    plate rendered the logo invisible, which is exactly the failure a
@@ -1004,7 +1077,7 @@ html, body { overscroll-behavior-y: contain; }
 .linkbtn:focus-visible { outline: 3px solid var(--color-accent-turn); outline-offset: 2px; }
 
 /* ---------- Regler (how-to) ---------- */
-.step { display: flex; gap: 14px; align-items: flex-start; padding: 13px 2px; border-bottom: 1.5px dashed #00000018; }
+.step { display: flex; gap: 14px; align-items: flex-start; padding: 13px 2px; border-bottom: 1.5px dashed var(--color-shade-9); }
 .step:last-of-type { border-bottom: none; }
 .step-n {
   flex: none; width: 36px; height: 36px; border-radius: 50%;
@@ -1016,7 +1089,7 @@ html, body { overscroll-behavior-y: contain; }
 .step-b b { display: block; font-size: 16px; margin-bottom: 2px; color: var(--color-text-on-bg); }
 .step-b small { color: var(--color-text-secondary); font-size: 14px; line-height: 1.4; }
 .badge-demo { display: flex; align-items: center; justify-content: center; gap: 30px; margin: 18px 0 8px; }
-.scorerow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1.5px dashed #00000018; }
+.scorerow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1.5px dashed var(--color-shade-9); }
 .scorerow:last-child { border-bottom: none; }
 .pt {
   flex: none; min-width: 44px; text-align: center; padding: 4px 8px; border-radius: var(--radius-chip);
@@ -1036,9 +1109,9 @@ html, body { overscroll-behavior-y: contain; }
 .space.landmark { animation: landmarkFlare var(--spring-reveal-pop-duration) var(--spring-reveal-pop-ease) both; }
 .space.landmark .mark { animation: landmarkMark var(--motion-dur-overtake-wobble) var(--spring-tally-pop-ease) both; }
 @keyframes landmarkFlare {
-  0%   { box-shadow: 0 0 0 0 var(--color-accent-turn), inset 0 0 0 rgba(0,0,0,0); }
+  0%   { box-shadow: 0 0 0 0 var(--color-accent-turn), inset 0 0 0 var(--color-shade-0); }
   45%  { box-shadow: 0 0 16px 5px var(--color-accent-turn), inset 0 0 12px rgba(255,197,61,.55); }
-  100% { box-shadow: 0 0 0 0 rgba(0,0,0,0), inset 0 0 0 rgba(0,0,0,0); }
+  100% { box-shadow: 0 0 0 0 var(--color-shade-0), inset 0 0 0 var(--color-shade-0); }
 }
 @keyframes landmarkMark {
   0%   { transform: scale(1) rotate(0deg); }
@@ -1195,12 +1268,17 @@ const STR = {
     votingTime: (n) => `${n}, hva er sannheten?`, yourVote: "Hva er sannheten?", cantOwn: "(ditt eget svar er skjult)",
     votesIn: "Stemmene tikker inn", youVoted: "Din stemme er levert.",
     revealTitle: "Avsløringen",
-    tapReveal: "Trykk for å avsløre neste", skip: "Neste ▸", votes: "stemmer", by: "skrevet av", theTruth: "SANNHETEN",
+    tapReveal: "Trykk for å avsløre neste", skip: "Neste ▸", votes: (n) => (n === 1 ? "1 stemme" : `${n} stemmer`), by: "skrevet av", theTruth: "SANNHETEN",
+    votersLabel: (names) => (names ? `Stemte på dette: ${names}` : "Ingen stemmer"),
+    revealSr: (letter, authors, votes) => `${letter}: skrevet av ${authors}. ${votes}.`,
+    revealSrTruth: (letter, text, votes) => `✓ Sannheten: ${letter}, ${text}. ${votes}.`,
     you: "deg", gmDecoy: "ordstyrerens falske svar", gmSteal: "Ingen fant sannheten. Ordstyreren tar +2.",
     doubleHit: (n) => `${n} skrev sannheten uten å vite det. +3`, toBoard: "Til brettet!",
     board: "Brettet", boardSub: (t) => `Først til ${t}. Sjekkes når alle har vært ordstyrer.`,
     nextRound: "Neste runde", winner: (n) => `${n} vant!`, shared: "Delt seier!",
-    restOfYou: "Resten av dere: godt forsøk.", topBacking: (n) => `Størst oppslutning: ${n}. Rommet trodde på deg.`,
+    restOfYou: "Resten av dere: godt forsøk.", topBackingTitle: "Størst oppslutning",
+    topBackingDetail: (name, n) => `Rommet trodde på ${name} ${n === 1 ? "én gang" : `${n} ganger`}.`,
+    standingsLabel: "Resultat",
     playAgain: "Spill igjen", pts: "p",
     rules: "+2 riktig svar · +1 oppslutning per stemme på ditt forslag · +2 til ordstyreren hvis ingen fant fasiten",
     omkamp: "Omkamp!", omkampSub: (ns) => `${ns} står likt forbi mål. Én ekstra runde, og alle stemmer.`,
@@ -1234,6 +1312,10 @@ const STR = {
     profileBest: (n) => `Toppnotering: ${n}`,
     profileWipe: "Slett profilen", back: "Tilbake",
     profilePrivacy: "Alt dette ligger bare på denne enheten. Sletter du det, er det borte. Vi har ingen kopi.",
+    profileErase: "Du kan slette alt når du vil.",
+    themeBtn: "Bytt brett", soundBtn: "Lyd",
+    profileRating: "Rating",
+    profileHint: "Ratingen starter på 1000 og flytter seg etter hvert spill.",
     ratingDelta: (n) => `${n >= 0 ? "+" : ""}${n} rating`,
     // Nett-rom (PRD §2.1)
     modeFriends: "Spill med venner", modeFriendsSub: "Del en kode. Alle spiller fra sin egen telefon.",
@@ -1317,7 +1399,7 @@ const STR = {
     length: "Game length", theme: "Board", kort: "Short · to 8", std: "Standard · to 15", mara: "Marathon · to 25",
     salongen: "The Parlor", fjellet: "The Mountain", rom: "Outer Space", begin: "Start the game",
     gmIs: (n) => `${n} is the Chair`, youAreGm: "You are the Chair", tagline: "Read the chamber.", roundN: (r) => `Round ${r}`,
-    gmHint: "Only the the Chair sees this screen.",
+    gmHint: "Only the Chair sees this screen.",
     theWord: "The word is", secret: "Secret truth", peek: "Hold to see the truth",
     decoys: "Your false answers (0–2, one is enough)", decoyPh: (i) => `False answer ${i}…`,
     passOn: "Pass the phone on", giveTo: (n) => `Give the phone to ${n}`, noPeek: "No peeking.", hold: "Hold",
@@ -1332,23 +1414,28 @@ const STR = {
     timerBluffLabel: "Time to write a lie", timerVoteLabel: "Time to vote",
     timerHint: "Miss the deadline and the round moves on without your answer. You're back in next round.",
     allIn: "All lies accounted for.", waitingFor: "Waiting for", thinkingDots: "thinking…", openVote: "Open the vote",
-    gmComposing: (n) => `${n} is composing decoys`, shuffling: "The the Chair shuffles the cards…",
+    gmComposing: (n) => `${n} is composing decoys`, shuffling: "The Chair shuffles the cards…",
     votingTime: (n) => `${n}, what's the truth?`, yourVote: "What's the truth?", cantOwn: "(your own answer is hidden)",
     votesIn: "Votes are coming in", youVoted: "Your vote is in.",
     revealTitle: "The Reveal",
-    tapReveal: "Tap to reveal the next one", skip: "Next ▸", votes: "votes", by: "written by", theTruth: "THE TRUTH",
-    you: "you", gmDecoy: "the the Chair's false answer", gmSteal: "Nobody found the truth. The the Chair takes +2.",
+    tapReveal: "Tap to reveal the next one", skip: "Next ▸", votes: (n) => (n === 1 ? "1 vote" : `${n} votes`), by: "written by", theTruth: "THE TRUTH",
+    votersLabel: (names) => (names ? `Voted for this: ${names}` : "No votes"),
+    revealSr: (letter, authors, votes) => `${letter}: written by ${authors}. ${votes}.`,
+    revealSrTruth: (letter, text, votes) => `✓ The truth: ${letter}, ${text}. ${votes}.`,
+    you: "you", gmDecoy: "the Chair's false answer", gmSteal: "Nobody found the truth. The Chair takes +2.",
     doubleHit: (n) => `${n} simply wrote the truth. +3!`, toBoard: "To the board!",
     board: "The board", boardSub: (t) => `First to ${t}. Checked when everyone has been the Chair.`,
     nextRound: "Next round", winner: (n) => `${n} wins!`, shared: "Shared victory!",
-    restOfYou: "The rest of you: nice try.", topBacking: (n) => `Most backing: ${n}. The chamber believed you.`,
+    restOfYou: "The rest of you: nice try.", topBackingTitle: "Most backing",
+    topBackingDetail: (name, n) => `The chamber believed ${name} ${n === 1 ? "once" : `${n} times`}.`,
+    standingsLabel: "Standings",
     playAgain: "Play again", pts: "p",
     rules: "+2 correct vote · +1 backing per vote your motion gets · +2 to the Chair if nobody finds the truth",
     omkamp: "Sudden death!", omkampSub: (ns) => `${ns} are tied past the line. One extra round, and everyone votes.`,
     homePitch: "A political party game about winning the room's backing.",
     homeNewGame: "New game", homeHowTo: "How to play", homeAbout: "About",
     rulesTitle: "How to play", rulesSub: "One round in 30 seconds",
-    rulesStep1t: "The the Chair draws", rulesStep1b: "One obscure word. Only the the Chair sees what it means.",
+    rulesStep1t: "The Chair draws", rulesStep1b: "One obscure word. Only the Chair sees what it means.",
     rulesStep2t: "Everyone else invents", rulesStep2b: "Write a definition so credible it could sit in the dictionary.",
     rulesStep3t: "The master opens the vote", rulesStep3b: "Lies, truth and decoys are shuffled into A, B, C …",
     rulesStep4t: "Everyone votes", rulesStep4b: "Find the real meaning. Your own answer is hidden from you.",
@@ -1372,6 +1459,10 @@ const STR = {
     profileBest: (n) => `Personal best: ${n}`,
     profileWipe: "Delete profile", back: "Back",
     profilePrivacy: "All of this lives on this device only. Delete it and it's gone. We hold no copy.",
+    profileErase: "You can delete all of it whenever you like.",
+    themeBtn: "Change board", soundBtn: "Sound",
+    profileRating: "Rating",
+    profileHint: "Your rating starts at 1000 and moves after every game.",
     ratingDelta: (n) => `${n >= 0 ? "+" : ""}${n} rating`,
     // Online rooms (PRD §2.1)
     modeFriends: "Play with friends", modeFriendsSub: "Share a code. Everyone plays from their own phone.",
@@ -4082,9 +4173,9 @@ const markRosette = (h = 11) =>
 const markCrown = (h = 11) =>
   `<svg viewBox="0 0 24 18" height="${h}" width="${(h * 1.33).toFixed(0)}" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M2 15.5 0.6 4.2c-.1-.9 1-1.5 1.7-.9L7 7 10.9.9c.5-.8 1.7-.8 2.2 0L17 7l4.7-3.7c.7-.6 1.8 0 1.7.9L22 15.5a1 1 0 0 1-1 .9H3a1 1 0 0 1-1-.9Z"/></svg>`;
 
-const dot = (color, name = "") => {
+const dot = (color, name = "", cls = "") => {
   const ch = String(name).trim().charAt(0).toUpperCase();
-  return `<span class="dot" style="background:${color}">${ch ? esc(ch) : ""}</span>`;
+  return `<span class="dot${cls ? " " + cls : ""}" style="background:${color}">${ch ? esc(ch) : ""}</span>`;
 };
 const app = document.getElementById("app");
 
@@ -4518,14 +4609,14 @@ function shell(inner, { gm = false } = {}) {
   const canBack = !!backTarget();
   app.innerHTML = `
    <div class="topbar">
-     <span style="display:flex;align-items:center;gap:8px;min-width:0">
+     <span class="topbar-brand" style="display:flex;align-items:center;gap:8px;min-width:0">
        ${canBack ? `<button class="iconbtn backbtn" id="backbtn" aria-label="${t("back")}">←</button>` : ""}
        <span class="brand">${LOGO(22)}<span>${t("title")} <span class="small">· ${t("demo")}</span></span></span>
      </span>
-     <span>
+     <span class="topbar-actions">
        ${NO_HELP_BTN.includes(U.screen) ? "" : `<button class="iconbtn" id="helpbtn" aria-label="${t("rulesTitle")}">?</button>`}
-       ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn">🎨</button>`}
-       <button class="iconbtn" id="mutebtn">${isMuted() ? "🔇" : "🔊"}</button>
+       ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn" aria-label="${t("themeBtn")}"><span aria-hidden="true">🎨</span></button>`}
+       <button class="iconbtn" id="mutebtn" aria-label="${t("soundBtn")}" aria-pressed="${!isMuted()}"><span aria-hidden="true">${isMuted() ? "🔇" : "🔊"}</span></button>
      </span>
    </div>
    ${lateNoteHtml()}
@@ -4563,20 +4654,20 @@ function render() {
 SCREENS.HOME = () => {
   shell(`
    <div class="home-lang seg" role="group" aria-label="${t("pickLang")}">
-     <button class="${U.lang === "nb" ? "on" : ""}" data-lang="nb">Norsk</button>
-     <button class="${U.lang === "en" ? "on" : ""}" data-lang="en">English</button>
+     <button class="${U.lang === "nb" ? "on" : ""}" data-lang="nb" aria-pressed="${U.lang === "nb"}">Norsk</button>
+     <button class="${U.lang === "en" ? "on" : ""}" data-lang="en" aria-pressed="${U.lang === "en"}">English</button>
    </div>
    <div style="flex:1"></div>
    <div class="hero">
      <div class="home-badge bob">${LOGO(92)}</div>
      <span class="eyebrow">${t("tagline")}</span>
-     <h1 style="font-size:clamp(40px,12vw,54px)">${t("title")}</h1>
+     <h1 class="hero-title">${t("title")}</h1>
      <p class="sub" style="margin:0">${t("homePitch")}</p>
    </div>
    <div style="flex:1.15"></div>
    <button class="btn" id="hnew">${t("homeNewGame")}</button>
    <button class="btn secondary" id="hrules">${t("homeHowTo")}</button>
-   <button class="linkbtn" id="hprofile">${t("homeProfile")} ${ratingPill()}</button>
+   <button class="linkbtn" id="hprofile">${t("homeProfile")}${(PROFILE.games ?? 0) > 0 ? ` ${ratingPill()}` : ""}</button>
    <button class="linkbtn" id="habout">${t("homeAbout")}</button>`);
   app.querySelectorAll("[data-lang]").forEach((b) => b.onclick = () => {
     if (U.lang === b.dataset.lang) return;
@@ -5267,7 +5358,7 @@ SCREENS.VOTEWAIT = () => {
        <div class="letter">${o.letter}</div>
        <div style="flex:1">${esc(o.text)}
          <div class="votedots">${"<span class='dot land' style='background:var(--color-text-secondary)'></span>".repeat(c)}
-           <span class="small">${c}</span></div></div></div>`;
+           <span class="small">${t("votes", c)}</span></div></div></div>`;
    }).join("")}`, { gm: userIsGm() });
 };
 
@@ -5292,6 +5383,9 @@ SCREENS.REVEAL = () => {
   const shown = seq.slice(0, G.revealIdx);
   const done = G.revealIdx >= seq.length;
   const hostIsBot = ownScreen() && !userIsGm();
+  // shell() rebuilds #app, which drops keyboard/Switch focus to <body> on every
+  // beat. Note whether the reveal button had it, and hand it back below.
+  const hadFocus = ["revealnext", "toboard"].includes(document.activeElement?.id);
   shell(`
    <h2>${t("revealTitle")} <span class="small">· ${G.inOmkamp ? t("omkamp") : t("roundN", G.round)}</span></h2>
    ${wordChip()}
@@ -5304,12 +5398,12 @@ SCREENS.REVEAL = () => {
      const isLast = si === shown.length - 1;
      const enter = isLast ? (isT ? "truth-enter" : "pop") : "";
      return `<div class="opt ${o.kind} ${enter}" style="cursor:default">
-       <div class="letter" style="${isT ? "background:var(--color-accent-truth);color:var(--color-text-on-surface)" : ""}">${o.letter}</div>
+       <div class="letter">${o.letter}</div>
        <div style="flex:1">
-         ${isT ? `<b style="color:var(--color-accent-truth)">✓ ${t("theTruth")}</b><br>` : ""}
+         ${isT ? `<b class="truth-label">✓ ${t("theTruth")}</b><br>` : ""}
          ${esc(o.text)}
-         <div class="votedots">${voters.map((v) => `<span class="dot${isLast ? " land" : ""}" title="${esc(v.name)}" style="background:${v.color}"></span>`).join("")}
-           <span class="small">${voters.length} ${t("votes")}</span></div>
+         <div class="votedots" role="group" aria-label="${esc(t("votersLabel", voters.map((v) => v.name).join(", ")))}"><span aria-hidden="true" style="display:contents">${voters.map((v) => dot(v.color, v.name, isLast ? "land" : "")).join("")}</span>
+           <span class="small">${t("votes", voters.length)}</span></div>
          ${!isT ? `<div class="author">
             ${o.authors.map((a) => {
               const pl = G.players[a]; const gmA = a === G.gm;
@@ -5339,12 +5433,46 @@ SCREENS.REVEAL = () => {
   { gm: userIsGm() || !ownScreen() });
   const tb = document.getElementById("toboard");
   if (tb) tb.onclick = goBoard;
+  if (hadFocus) (document.getElementById("revealnext") || tb)?.focus();
+  revealAnnounce(shown, done);
   const rn = document.getElementById("revealnext");
   if (rn) rn.onclick = () => {
     resetTimers(); doRevealStep();   // re-arms the beat clock itself
     if (ownScreen() && !userIsGm() && G.revealIdx < revealSeq().length) later(autoReveal, TUNING.REVEAL_BEAT_MS);
   };
 };
+
+/* The reveal, for a screen reader. Each beat is a visual event only, so it is
+   spoken once through a polite .sr-live region that lives on <body>: shell()
+   replaces #app wholesale, and a live region re-created with its text already
+   inside is not announced. Keyed on round + beat so a re-render of the same
+   beat (a net broadcast, a theme toggle) does not repeat it. */
+let revealSaid = null;
+function revealAnnounce(shown, done) {
+  let el = document.getElementById("revealsr");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "revealsr"; el.className = "sr-live";
+    el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+    document.body.appendChild(el);
+  }
+  const key = `${G.round}:${G.inOmkamp ? "o" : ""}:${shown.length}`;
+  if (!shown.length || key === revealSaid) return;
+  revealSaid = key;
+  const o = shown[shown.length - 1];
+  const n = Object.values(G.votes).filter((id) => id === o.id).length;
+  let line;
+  if (o.kind === "truth") line = t("revealSrTruth", o.letter, o.text.trim().replace(/[.!?…]+$/, ""), t("votes", n));
+  else {
+    const names = o.authors.map((a) => {
+      const who = a === mySeat() && ownScreen() ? t("you") : G.players[a].name;
+      return a === G.gm ? `${who}, ${t("gmDecoy")}` : who;
+    }).join(", ");
+    line = t("revealSr", o.letter, names, t("votes", n));
+  }
+  if (done && G.gmStole) line += ` ${t("gmSteal")}`;
+  el.textContent = line;
+}
 
 function doRevealStep() {
   const seq = revealSeq();
@@ -5643,14 +5771,21 @@ SCREENS.WINNER = () => {
   shell(`
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
      <div style="display:flex;justify-content:center;margin-bottom:4px">${markRosette(38)}</div>
-     <h1>${G.shared ? t("shared") : t("winner", esc(winners[0]?.name ?? ""))}</h1>
+     <h1 class="hero-title">${G.shared ? t("shared") : t("winner", esc(winners[0]?.name ?? ""))}</h1>
      <p class="sub">${t("restOfYou")}</p>
-     <div class="card backing-card" style="position:relative;display:flex;gap:12px;align-items:center;justify-content:center;">
+     ${liar.backing > 0 ? `<div class="card backing-card award">
        ${badge({ color: liar.color, size: 48, notch: liar.backing, grow: true, tone: "gold" })}
-       <b>${t("topBacking", esc(liar.name))} (${markRosette(12)} ${liar.backing})</b>
-       <span class="backing-fx" id="backingfx"></span></div>
-     <div style="margin-top:14px">${[...G.players].sort((a, b) => b.score - a.score).map((p) => `
-        <div class="scoreline"><span>${dot(p.color, p.name)} ${esc(p.name)}</span><span>${p.score} ${t("pts")}</span></div>`).join("")}</div>
+       <span class="award-text">
+         <span class="eyebrow">${t("topBackingTitle")}</span>
+         <span class="award-name">${esc(liar.name)}</span>
+         <span class="small">${t("topBackingDetail", esc(liar.name), liar.backing)}</span>
+       </span>
+       <span class="backing-fx" id="backingfx"></span></div>` : ""}
+     <ol class="standings" aria-label="${t("standingsLabel")}">${G.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.score - a.p.score).map(({ p, i }) => {
+        const won = (G.winnersIdx ?? []).includes(i);
+        return `
+        <li class="scoreline${won ? " win" : ""}"><span>${dot(p.color, p.name)} ${esc(p.name)}${won ? ` ${markCrown(12)}` : ""}</span><span>${p.score} ${t("pts")}</span></li>`;
+      }).join("")}</ol>
      ${G.ratingMine === undefined ? "" : `<p class="small" style="margin-top:10px">${t("ratingDelta", G.ratingMine)} → ${PROFILE.rating} · ${esc(ratingTier(PROFILE.rating, U.lang))}</p>`}
    </div>
    ${onlineAgainHtml()}`);
@@ -6324,22 +6459,22 @@ SCREENS.PROFILE = () => {
   shell(`
    <h2>${t("profileTitle")}</h2>
    <div class="card" style="text-align:center">
-     <div class="word" style="font-size:44px">${p.rating}</div>
-     <p class="sub" style="margin:2px 0 0">${esc(ratingTier(p.rating, U.lang))}</p>
-     <p class="small">${t("profileBest", p.best)}</p>
+     <div class="word stat-num"><span class="sr-live">${t("profileRating")}: </span>${p.rating ?? 1000}</div>
+     <p class="sub" style="margin:2px 0 0">${esc(ratingTier(p.rating ?? 1000, U.lang))}</p>
+     ${p.best > p.rating ? `<p class="small">${t("profileBest", p.best)}</p>` : ""}
+     ${(p.games ?? 0) === 0 ? `<p class="small" style="margin-bottom:0">${t("profileHint")}</p>` : ""}
    </div>
-   <div class="card">
-     <div class="scoreline"><span>${t("profileGames")}</span><span>${p.games}</span></div>
-     <div class="scoreline"><span>${t("profileWins")}</span><span>${p.wins}</span></div>
-     <div class="scoreline"><span>${t("profileBacking")}</span><span>👃 ${p.nose}</span></div>
-   </div>
+   <dl class="card stats">
+     <div class="scoreline"><dt>${t("profileGames")}</dt><dd>${p.games ?? 0}</dd></div>
+     <div class="scoreline"><dt>${t("profileWins")}</dt><dd>${p.wins ?? 0}</dd></div>
+     <div class="scoreline"><dt>${t("profileBacking")}</dt><dd>${markRosette(14)} ${p.backing ?? 0}</dd></div>
+   </dl>
    ${last.length ? `<div class="card"><b>${t("profileLast")}</b>
      <div class="chiprow" style="margin-top:8px">${last.map((h) => `
        <span class="pchip ${h.d >= 0 ? "done" : ""}">${h.d >= 0 ? "+" : ""}${h.d}</span>`).join("")}</div></div>` : ""}
-   <p class="small">${t("profilePrivacy")}</p>
+   <p class="small">${AUTH.status === "signed-in" ? `${t("signinPrivacy")} ${t("profileErase")}` : t("profilePrivacy")}</p>
    <div style="flex:1"></div>
-   <button class="btn secondary" id="wipeprofile">${t("profileWipe")}</button>
-   <button class="linkbtn" id="profback">${t("back")}</button>`);
+   <button class="linkbtn" id="wipeprofile">${t("profileWipe")}</button>`);
   document.getElementById("wipeprofile").onclick = () => {
     // Deliberately destructive and deliberately one tap: the moment we persist
     // an identifier, an easy way to erase it stops being a nicety (PRD §10).
@@ -6347,7 +6482,6 @@ SCREENS.PROFILE = () => {
     U.myPid = PROFILE.pid;
     play("error"); render();
   };
-  document.getElementById("profback").onclick = () => { U.screen = U.rulesReturn; play("back"); render(); };
 };
 
 /* ---------- showmanship helpers (RM-guarded) ---------- */
