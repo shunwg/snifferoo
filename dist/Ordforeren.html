@@ -8790,7 +8790,7 @@ function pkIntro() {
   box.addEventListener("click", end);
   document.addEventListener("keydown", onKey);
   setTimeout(() => { if (v.paused || v.readyState < 2) end(); }, 1500);
-  setTimeout(end, 9000);
+  setTimeout(end, 13500);   // hard cap: the ~12 s film plus slack, so a stalled decoder never traps Home
   v.play?.()?.catch?.(end);
   box.querySelector(".pk-intro-skip").focus({ preventScroll: true });
 }
