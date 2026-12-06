@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordføreren alt B</title>
+<meta name="description" content="Konsept B for Ordføreren: hjem, stemming og avsløring for én telefon rundt bordet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · custom · shape: app screen · posture: committed · hero: thumb-zone primary · nav: none · footer: none · signature: holder band + truth landing */
+/* Hallmark · critique · an Operate surface; the world lends type, palette, the press and the Ø-tick, never the layout */
+/* Hallmark · waive 24b · odd padding steps on cards and rows · a 390 px comp tuned by eye for 1 m legibility; the build snaps to the 4 px scale */
+:root{
+  --sheet:#0D0B09;
+  --ground:#17130F;
+  --surface:#231E19;
+  --surface-2:#2F2822;
+  --line:#736455;
+  --paper:#F5EEE4;
+  --paper-dim:#C4B8A8;
+  --ink:#17130F;
+  --lamp:#FFB443;
+  --lamp-hover:#FFC66E;
+  --lamp-press:#EE9D24;
+  --lamp-shadow:#7A4A0C;
+  --truth:#5FD08F;
+  --bluff:#FF8A73;
+  --gm:#C3AEFF;
+  --p-ase:#FFC2DD;
+  --p-markus:#9FD3FF;
+  --p-ingrid:#F4E38A;
+  --p-jonas:#E9B48A;
+  --disabled-bg:#2F2822;
+  --disabled-fg:#A89C8C;
+  --font-display:"Bricolage Grotesque", Georgia, serif;
+  --font-body:"Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-press:cubic-bezier(.3,0,.5,1);
+  --r-card:18px;
+  --shade:rgba(0,0,0,.7);
+  --shade-deep:rgba(0,0,0,.9);
+  --ink-rule:rgba(23,19,15,.22);
+  --r-btn:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{background:var(--sheet);color:var(--paper);font-family:var(--font-body);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;padding:36px 32px 48px}
+::selection{background:var(--lamp);color:var(--ink)}
+.sheet{display:grid;grid-template-columns:repeat(3,390px) 440px;gap:28px;align-items:start;max-width:1720px;margin:0 auto}
+.cap{font-size:15px;color:var(--paper-dim);margin:0 0 10px 4px}
+.cap b{color:var(--paper);font-weight:700}
+
+/* ---------- phone ---------- */
+.phone{width:390px;height:844px;background:var(--ground);border-radius:44px;outline:1px solid var(--line);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.pad{padding:0 20px}
+
+/* buttons */
+.btn{font:700 20px/1 var(--font-body);display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;width:100%;border-radius:var(--r-btn);border:0;cursor:pointer;
+  transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out),background-color 120ms linear}
+.btn-primary{background:var(--lamp);color:var(--ink);box-shadow:0 5px 0 -1px var(--lamp-shadow),0 10px 18px -8px var(--shade)}
+.btn-primary:hover,.btn-primary.is-hover{background:var(--lamp-hover)}
+.btn-primary:active,.btn-primary.is-press{background:var(--lamp-press);transform:translateY(4px);box-shadow:0 1px 0 0 var(--lamp-shadow),0 3px 6px -4px var(--shade);transition-duration:90ms;transition-timing-function:var(--ease-press)}
+.btn-primary:disabled,.btn-primary.is-disabled{background:var(--disabled-bg);color:var(--disabled-fg);box-shadow:none;cursor:not-allowed}
+.btn:focus-visible,.btn.is-focus{outline:3px solid var(--paper);outline-offset:3px;transition:none}
+.btn-secondary{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 2px var(--line);min-height:56px;font-size:18px}
+.btn-secondary:hover{box-shadow:inset 0 0 0 2px var(--paper-dim)}
+.btn svg{width:22px;height:22px;flex:none}
+.links{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.link{font:500 17px/1 var(--font-body);color:var(--paper);text-decoration:underline;text-decoration-color:var(--paper-dim);text-underline-offset:5px;text-decoration-thickness:1.5px;padding:14px 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:10px}
+.link:hover{text-decoration-color:var(--lamp)}
+.link:focus-visible{outline:3px solid var(--paper);outline-offset:0}
+.iconbtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--surface);color:var(--paper);border:0}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+
+/* segmented language toggle */
+.seg{display:inline-flex;background:var(--surface);border-radius:14px;padding:4px;gap:2px}
+.seg button{font:700 15px/1 var(--font-body);color:var(--paper-dim);background:transparent;border:0;border-radius:10px;padding:0 14px;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--lamp);outline-offset:1px}
+
+/* ---------- identity tokens: colour + shape + initial ---------- */
+.tok{--s:30px;width:var(--s);height:var(--s);display:inline-grid;place-items:center;flex:none;color:var(--ink);font:800 calc(var(--s)*.5)/1 var(--font-display)}
+.tok.ase{background:var(--p-ase);border-radius:50%}
+.tok.markus{background:var(--p-markus);border-radius:calc(var(--s)*.18)}
+.tok.ingrid{background:var(--p-ingrid);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.tok.jonas{background:var(--p-jonas);border-radius:50% 50% calc(var(--s)*.14) calc(var(--s)*.14)}
+.tok.lg{--s:52px}
+.tok.md{--s:36px}
+.who{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+
+/* role icons */
+.ico{width:18px;height:18px;flex:none}
+
+/* ---------- 01 home ---------- */
+.home-top{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 0}
+.home-hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 28px}
+.home-hero .mark{width:104px;height:104px;margin-bottom:28px}
+.wordmark{text-wrap:balance;font:800 58px/1 var(--font-display);letter-spacing:-.03em;font-variation-settings:"opsz" 96}
+.tagline{font:700 24px/1.2 var(--font-display);color:var(--lamp);margin-top:14px}
+.pitch{font-size:19px;line-height:1.45;color:var(--paper-dim);margin-top:10px;max-width:30ch}
+.home-actions{padding:0 20px 26px;display:flex;flex-direction:column;gap:12px}
+
+/* ---------- holder band (signature) ---------- */
+.band{padding:22px 20px 18px;color:var(--ink);display:flex;align-items:center;gap:14px}
+.band.markus{background:var(--p-markus)}
+.band .tok{box-shadow:0 0 0 3px var(--ink)}
+.band h2{text-wrap:balance;font:800 25px/1.12 var(--font-display);letter-spacing:-.01em}
+.band .sub{font:500 16px/1.2 var(--font-body);margin-top:4px;display:flex;gap:6px;align-items:center}
+.band .clock{font-family:var(--font-display);font-variant-numeric:tabular-nums;font-weight:800;font-size:18px}
+
+/* word as hero */
+.word{padding:20px 20px 14px}
+.word .lab{font-size:16px;color:var(--paper-dim)}
+.word .w{font:800 54px/1 var(--font-display);letter-spacing:-.025em;margin-top:4px;font-variation-settings:"opsz" 96;overflow-wrap:break-word;min-width:0}
+.word.sm{padding:14px 20px 10px;display:flex;align-items:baseline;gap:10px}
+.word.sm .w{font-size:34px}
+
+/* ---------- 11 vote options ---------- */
+.opts{list-style:none;display:flex;flex-direction:column;gap:10px;padding:0 20px}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:15px 16px;background:var(--surface);border-radius:var(--r-card);box-shadow:inset 0 0 0 2px transparent;min-height:64px;cursor:pointer;
+  transition:box-shadow 140ms var(--ease-out),background-color 140ms linear}
+.opt:hover{background:var(--surface-2)}
+.opt .l{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;font:800 19px/1 var(--font-display);background:var(--surface-2);color:var(--paper)}
+.opt .t{font-size:19px;line-height:1.32;padding-top:5px}
+.opt[aria-checked="true"]{background:var(--surface-2);box-shadow:inset 0 0 0 3px var(--lamp)}
+.opt[aria-checked="true"] .l{background:var(--lamp);color:var(--ink)}
+.opt .pick{margin-left:auto;align-self:center;width:26px;height:26px;color:var(--lamp);flex:none}
+.opt.own{min-height:0;padding:10px 16px;background:transparent;box-shadow:inset 0 0 0 2px var(--line);cursor:default;align-items:center}
+.opt.own .l{width:28px;height:28px;font-size:15px;background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--paper-dim)}
+.opt.own .t{font-size:16px;color:var(--paper-dim);padding:0}
+.foot{margin-top:auto;padding:14px 20px 26px}
+
+/* ---------- 13 reveal ---------- */
+.rv-head{display:flex;justify-content:space-between;align-items:center;padding:20px 20px 0}
+.rv-head h2{font:800 26px/1 var(--font-display)}
+.rv-head .rnd{font-size:16px;color:var(--paper-dim)}
+.rows{list-style:none;display:flex;flex-direction:column;gap:8px;padding:0 20px}
+.row{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 12px;padding:11px 14px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--bluff-line,transparent)}
+.row .l{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:800 17px/1 var(--font-display);position:relative;grid-row:span 2}
+.row.bluff .l{color:var(--bluff);box-shadow:inset 0 0 0 2px var(--bluff)}
+.row .l b{position:relative;z-index:1;background:var(--surface);padding:1px 2px;line-height:1;border-radius:3px}
+.row.bluff .l::after{content:"";position:absolute;inset:0;z-index:0;border-radius:10px;background:linear-gradient(to top right,transparent calc(50% - 1.5px),var(--bluff) calc(50% - 1.5px),var(--bluff) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.row.decoy{background:transparent;box-shadow:none;outline:2px dashed var(--gm);outline-offset:-2px}
+.row.decoy .l{color:var(--gm);box-shadow:inset 0 0 0 2px var(--gm)}
+.row .t{font-size:16px;line-height:1.3;color:var(--paper)}
+.row .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;color:var(--paper-dim)}
+.row .meta .who{color:var(--paper);font-weight:700;gap:6px}
+.row .meta .tag{display:inline-flex;align-items:center;gap:5px}
+.row.bluff .meta .tag{color:var(--bluff)}
+.row.decoy .meta .tag{color:var(--gm)}
+.voters{display:inline-flex;align-items:center;gap:6px}
+.voters .tok{--s:24px;box-shadow:0 0 0 2px var(--ground)}
+.voters .none{font-size:15px}
+
+.truth{margin:12px 20px 0;border-radius:22px;background:var(--truth);color:var(--ink);padding:18px 18px 16px;position:relative;
+  box-shadow:0 18px 40px -18px var(--shade-deep)}
+.truth .top{display:flex;align-items:center;gap:12px}
+.truth .l{width:48px;height:48px;border-radius:14px;background:var(--ink);color:var(--truth);display:grid;place-items:center;flex:none}
+.truth .l svg{width:30px;height:30px}
+.truth .lab{font:800 30px/1 var(--font-display);letter-spacing:-.01em}
+.truth .letter{font:700 16px/1 var(--font-body);margin-top:3px}
+.truth .t{font:700 25px/1.2 var(--font-display);margin-top:14px;letter-spacing:-.01em}
+.truth .meta{margin-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700;border-top:2px solid var(--ink-rule);padding-top:12px}
+.truth .meta .voters .tok{--s:30px;box-shadow:0 0 0 2.5px var(--ink)}
+.truth .pts{font:800 22px/1 var(--font-display)}
+
+/* ---------- system column ---------- */
+.sys{display:flex;flex-direction:column;gap:22px}
+.blk{background:var(--ground);border-radius:24px;padding:20px;outline:1px solid var(--line)}
+.blk h3{font:800 20px/1.1 var(--font-display);margin-bottom:12px}
+.blk p,.blk li{font-size:15px;color:var(--paper-dim);line-height:1.45}
+.blk p b,.blk li b{color:var(--paper)}
+.logos{display:flex;align-items:flex-end;gap:18px}
+.logos .big{width:236px;height:236px}
+.logos .col{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.logos .lightbed{background:var(--paper);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center}
+.logos .lightbed span{font:800 16px/1 var(--font-display);color:var(--ink)}
+.logos small{font-size:13px;color:var(--paper-dim)}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw div{border-radius:12px;padding:8px;min-height:62px;display:flex;flex-direction:column;justify-content:flex-end;font-size:12px;line-height:1.25;font-weight:700}
+.sw .k{font-weight:500}
+.typepair .d{font:800 40px/1 var(--font-display);letter-spacing:-.02em;color:var(--paper)}
+.typepair .b{font:400 17px/1.4 var(--font-body);color:var(--paper);margin-top:6px}
+.typepair p{margin-top:8px}
+.states{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px}
+.states .btn{min-height:52px;font-size:17px}
+.states figcaption{font-size:13px;color:var(--paper-dim);margin-top:7px}
+.motion ol{padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.demo{display:flex;align-items:center;gap:16px;margin-top:14px;background:var(--surface);border-radius:16px;padding:12px}
+.demo-card{width:200px;flex:none;height:78px;border-radius:14px;position:relative;overflow:hidden;background:var(--surface-2)}
+.demo-card .flood{position:absolute;inset:0;background:var(--truth);clip-path:circle(0% at 22% 50%);animation:flood 2.6s var(--ease-out) infinite}
+.demo-card svg{position:absolute;left:14px;top:21px;width:36px;height:36px;color:var(--ink)}
+.demo-card svg path{stroke-dasharray:60;stroke-dashoffset:60;animation:tick 2.6s var(--ease-out) infinite}
+.demo-card .dl{position:absolute;left:60px;top:28px;font:800 20px/1 var(--font-display);color:var(--ink);opacity:0;animation:lab 2.6s var(--ease-out) infinite}
+@keyframes flood{0%,8%{clip-path:circle(0% at 22% 50%);opacity:1}28%,86%{clip-path:circle(150% at 22% 50%);opacity:1}100%{clip-path:circle(150% at 22% 50%);opacity:0}}
+@keyframes tick{0%,18%{stroke-dashoffset:60}30%,100%{stroke-dashoffset:0}}
+@keyframes lab{0%,24%{opacity:0;transform:translateY(6px)}34%,86%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .demo-card .flood{animation:fade 2.6s linear infinite;clip-path:none}
+  .demo-card svg path{animation:none;stroke-dashoffset:0}
+  .demo-card .dl{animation:fade 2.6s linear infinite;transform:none}
+  .btn,.opt{transition:background-color 120ms linear}
+  .btn-primary:active,.btn-primary.is-press{transform:none}
+}
+@keyframes fade{0%,10%{opacity:0}25%,85%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 100 100">
+      <rect x="2" y="2" width="96" height="96" rx="26" style="fill:var(--lamp);stroke:var(--ink);stroke-opacity:.18" stroke-width="2"/>
+      <circle cx="47" cy="53" r="24" fill="none" style="stroke:var(--ink)" stroke-width="11"/>
+      <path d="M28 55 L42 69 L76 23" fill="none" style="stroke:var(--lamp)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M28 55 L42 69 L76 23" fill="none" style="stroke:var(--ink)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19.5 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-slash" viewBox="0 0 24 24"><path d="M6 18L18 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 17h3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-hidden" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20L20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<main class="sheet">
+
+<!-- ================= 01 HOME ================= -->
+<section>
+  <p class="cap"><b>01 Hjem</b> &nbsp;Én hovedhandling, i tommelsonen</p>
+  <div class="phone">
+    <div class="home-top">
+      <button class="iconbtn" aria-label="Lyd"><svg><use href="#i-sound"/></svg></button>
+      <div class="seg" role="group" aria-label="Velg språk">
+        <button aria-pressed="true">Norsk</button>
+        <button aria-pressed="false" lang="en">English</button>
+      </div>
+    </div>
+    <div class="home-hero">
+      <svg class="mark" role="img" aria-label="Ordføreren"><use href="#logo"/></svg>
+      <h1 class="wordmark">Ordføreren</h1>
+      <p class="tagline">Les rommet.</p>
+      <p class="pitch">Et bløffespill om å vinne rommets oppslutning.</p>
+    </div>
+    <div class="home-actions">
+      <button class="btn btn-primary">Nytt spill <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <button class="btn btn-secondary">Slik spiller du</button>
+      <div class="links"><a class="link" href="#">Profilen din</a><a class="link" href="#">Om</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 11 VOTE ================= -->
+<section>
+  <p class="cap"><b>11 Stem</b> &nbsp;Holderbåndet sier hvem som har telefonen</p>
+  <div class="phone">
+    <header class="band markus">
+      <span class="tok markus lg" aria-hidden="true">M</span>
+      <div>
+        <h2>Markus, hva er sannheten?</h2>
+        <p class="sub"><span class="clock">0:32</span> til å stemme</p>
+      </div>
+    </header>
+    <div class="word">
+      <p class="lab">Ordet er</p>
+      <p class="w">dvergmål</p>
+    </div>
+    <ul class="opts" role="radiogroup" aria-label="Hva er sannheten?">
+      <li class="opt own" aria-disabled="true"><span class="l">A</span><span class="t">Ditt eget svar er skjult</span><svg class="ico" style="margin-left:auto;color:var(--paper-dim)" aria-hidden="true"><use href="#i-hidden"/></svg></li>
+      <li class="opt" role="radio" aria-checked="false" tabindex="-1"><span class="l">B</span><span class="t">Dialektord for tynn morgentåke over vann.</span></li>
+      <li class="opt" role="radio" aria-checked="false" tabindex="-1"><span class="l">C</span><span class="t">Sjømannsuttrykk for slakk i et tau.</span></li>
+      <li class="opt" role="radio" aria-checked="true" tabindex="0"><span class="l">D</span><span class="t">Gammelt og poetisk ord for ekko.</span><svg class="pick" aria-hidden="true"><use href="#i-tick"/></svg></li>
+      <li class="opt" role="radio" aria-checked="false" tabindex="-1"><span class="l">E</span><span class="t">Redskap som ble brukt til å flå ål.</span></li>
+    </ul>
+    <div class="foot">
+      <button class="btn btn-primary">Stem på D</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 13 REVEAL ================= -->
+<section>
+  <p class="cap"><b>13 Avsløringen</b> &nbsp;Sannheten lander, synlig over rommet</p>
+  <div class="phone">
+    <div class="rv-head"><h2>Avsløringen</h2><span class="rnd">Runde 2</span></div>
+    <div class="word sm"><p class="lab" style="font-size:16px;color:var(--paper-dim)">Ordet er</p><p class="w">dvergmål</p></div>
+    <ul class="rows">
+      <li class="row bluff">
+        <span class="l" aria-label="A, bløff"><b>A</b></span>
+        <span class="t">Gammelt mål for ved, omtrent så mye som én mann kan bære.</span>
+        <span class="meta"><span class="who"><span class="tok markus" style="--s:24px">M</span>Markus</span><span class="voters" aria-label="Stemte på dette: Ingrid"><span class="tok ingrid">I</span>1 stemme</span></span>
+      </li>
+      <li class="row bluff">
+        <span class="l" aria-label="B, bløff"><b>B</b></span>
+        <span class="t">Dialektord for tynn morgentåke over vann.</span>
+        <span class="meta"><span class="who"><span class="tok ingrid" style="--s:24px">I</span>Ingrid</span><span class="voters none">Ingen stemmer</span></span>
+      </li>
+      <li class="row decoy">
+        <span class="l" aria-label="C, ordstyrerens falske svar"><b style="background:var(--ground)">C</b></span>
+        <span class="t">Sjømannsuttrykk for slakk i et tau.</span>
+        <span class="meta"><span class="tag"><span class="tok ase" style="--s:24px">Å</span><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg>Ordstyrerens falske svar</span><span class="voters" aria-label="Stemte på dette: Jonas"><span class="tok jonas">J</span>1</span></span>
+      </li>
+      <li class="row bluff">
+        <span class="l" aria-label="E, bløff"><b>E</b></span>
+        <span class="t">Redskap som ble brukt til å flå ål.</span>
+        <span class="meta"><span class="who"><span class="tok jonas" style="--s:24px">J</span>Jonas</span><span class="voters none">Ingen stemmer</span></span>
+      </li>
+    </ul>
+    <article class="truth" aria-live="polite" aria-label="Sannheten: D, Gammelt og poetisk ord for ekko. 1 stemme.">
+      <div class="top">
+        <span class="l" aria-hidden="true"><svg><use href="#i-tick"/></svg></span>
+        <div><p class="lab">Sannheten</p><p class="letter">Svar D</p></div>
+      </div>
+      <p class="t">Gammelt og poetisk ord for ekko.</p>
+      <div class="meta">
+        <span class="voters"><span class="tok markus">M</span>Markus fant den</span>
+        <span class="pts">+2</span>
+      </div>
+    </article>
+    <div class="foot">
+      <button class="btn btn-primary">Til brettet! <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SYSTEM ================= -->
+<aside class="sys">
+  <p class="cap" style="margin-bottom:-12px"><b>System</b> &nbsp;Merke, farger, skrift, knapp, bevegelse</p>
+  <div class="blk">
+    <h3>Ø-haken</h3>
+    <div class="logos">
+      <svg class="big" role="img" aria-label="Ordføreren, 512 px-tegningen vist i 236 px"><use href="#logo"/></svg>
+      <div class="col">
+        <svg width="64" height="64" role="img" aria-label="64 px"><use href="#logo"/></svg>
+        <small>64 px</small>
+        <svg width="22" height="22" role="img" aria-label="22 px"><use href="#logo"/></svg>
+        <small>22 px</small>
+        <div class="lightbed"><svg width="22" height="22" aria-hidden="true"><use href="#logo"/></svg><span>Ordføreren</span></div>
+        <small>På lys bunn</small>
+      </div>
+    </div>
+    <p style="margin-top:12px">Streken i <b>Ø</b> er tegnet som en hake: bokstaven i navnet og stemmen i spillet. Én tegning, gul flis med blekk, holder på lys og mørk bunn. 512 px er samme fil.</p>
+  </div>
+
+  <div class="blk">
+    <h3>Farger og roller</h3>
+    <div class="sw">
+      <div style="background:var(--ground);outline:1px solid var(--line);color:var(--paper)">Grunn<span class="k">#17130F</span></div>
+      <div style="background:var(--surface);color:var(--paper)">Flate<span class="k">#231E19</span></div>
+      <div style="background:var(--paper);color:var(--ink)">Papir<span class="k">#F5EEE4</span></div>
+      <div style="background:var(--paper-dim);color:var(--ink)">Dempet<span class="k">#C4B8A8</span></div>
+      <div style="background:var(--lamp);color:var(--ink)">Din tur<span class="k">#FFB443</span></div>
+      <div style="background:var(--truth);color:var(--ink)">Sannhet<span class="k">#5FD08F</span></div>
+      <div style="background:var(--bluff);color:var(--ink)">Bløff<span class="k">#FF8A73</span></div>
+      <div style="background:var(--gm);color:var(--ink)">Ordstyrer<span class="k">#C3AEFF</span></div>
+      <div style="background:var(--p-ase);color:var(--ink)">Åse, sirkel<span class="k">#FFC2DD</span></div>
+      <div style="background:var(--p-markus);color:var(--ink)">Markus, firkant<span class="k">#9FD3FF</span></div>
+      <div style="background:var(--p-ingrid);color:var(--ink)">Ingrid, sekskant<span class="k">#F4E38A</span></div>
+      <div style="background:var(--p-jonas);color:var(--ink)">Jonas, bue<span class="k">#E9B48A</span></div>
+    </div>
+    <p style="margin-top:10px">Hver rolle har også en form: <b>sannhet</b> = hake, <b>bløff</b> = overstreket bokstav, <b>falskt svar</b> = stiplet ramme og nøkkelhull, <b>din tur</b> = fylt knapp, <b>spiller</b> = form + initial.</p>
+  </div>
+
+  <div class="blk typepair">
+    <h3>Skrift</h3>
+    <p class="d">dvergmål</p>
+    <p class="b">Gammelt og poetisk ord for ekko.</p>
+    <p><b>Bricolage Grotesque</b> 700 til 800 for ordet, navn og tall. <b>Atkinson Hyperlegible Next</b> 400 til 800 for alt som leses. Begge OFL.</p>
+  </div>
+
+  <div class="blk">
+    <h3>Knappen</h3>
+    <div class="states">
+      <figure><button class="btn btn-primary" tabindex="-1">Nytt spill</button><figcaption>Hvile</figcaption></figure>
+      <figure><button class="btn btn-primary is-hover" tabindex="-1">Nytt spill</button><figcaption>Hover, lysere</figcaption></figure>
+      <figure><button class="btn btn-primary is-press" tabindex="-1">Nytt spill</button><figcaption>Trykket, synker 4 px</figcaption></figure>
+      <figure><button class="btn btn-primary is-disabled" disabled tabindex="-1">Nytt spill</button><figcaption>Deaktivert</figcaption></figure>
+      <figure style="grid-column:span 2"><button class="btn btn-primary is-focus" tabindex="-1">Nytt spill</button><figcaption>Fokus: 3 px papirring, 3 px luft, vises med en gang</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="blk motion">
+    <h3>Bevegelse</h3>
+    <ol>
+      <li><b>Bytte</b> 280 ms: holderbåndet glir inn med ny farge og form.</li>
+      <li><b>Trykk</b> 90 ms ned, 160 ms opp: knappen synker 4 px.</li>
+      <li><b>Valg</b> 140 ms: bokstaven fylles, haken tegnes.</li>
+      <li><b>Avsløring</b> 220 ms: bokstaven strekes over, forfatter og stemmer følger.</li>
+      <li><b>Landing</b> 520 ms: sannheten flommer ut fra haken.</li>
+    </ol>
+    <div class="demo">
+      <div class="demo-card" aria-hidden="true"><div class="flood"></div><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19.5 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl">Sannheten</span></div>
+      <p>Landing i loop. Redusert bevegelse: kun overtoning.</p>
+    </div>
+  </div>
+</aside>
+</main>
+</body>
+</html>

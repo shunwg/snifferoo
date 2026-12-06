@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="t">
+  <title id="t">Ordføreren</title>
+  <!-- The Ø-tick: the slash of the Norwegian Ø drawn as a vote tick. Amber tile, ink glyph: reads on light and dark. -->
+  <rect x="2" y="2" width="96" height="96" rx="26" fill="#FFB443" stroke="#17130F" stroke-opacity=".18" stroke-width="2"/>
+  <circle cx="47" cy="53" r="24" fill="none" stroke="#17130F" stroke-width="11"/>
+  <path d="M28 55 L42 69 L76 23" fill="none" stroke="#FFB443" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 55 L42 69 L76 23" fill="none" stroke="#17130F" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
