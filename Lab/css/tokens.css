@@ -204,3 +204,92 @@
     --spring-tally-pop-ease: ease-out;
   }
 }
+/* ---- skin: protokoll — opt-in, applied by <html data-skin="protokoll">. .design/remake-01/spec.md (director's cut of remake-01, spine alt-a Kommunestyresalen) ---- */
+:root[data-skin="protokoll"] {
+  /* palette */
+  --pk-papir: #F4EFE3;
+  --pk-papir-lys: #FBF6EA;
+  --pk-papir-linje: #E9E1CF;
+  --pk-blekk: #1D1F2B;
+  --pk-blekk2: #55525A;
+  --pk-eik: #2A1C14;
+  --pk-eik2: #3A2A20;
+  --pk-eik-dempet: #C9B9A0;
+  --pk-gull: #D9A93C;
+  --pk-gull-hover: #E4B852;
+  --pk-gull-trykk: #C29530;
+  --pk-gull-lys: #F5E9C8;
+  --pk-segl: #9C2A22;
+  --pk-segl-lys: #F8E9E2;
+  --pk-asur: #23408E;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #23408E;
+  --color-player-2: #2F5F3E;
+  --color-player-3: #5E3B6E;
+  --color-player-4: #8A4B1E;
+  --color-player-5: #1D1F2B;
+  --color-player-6: #4A4A52;
+  --color-player-7: #7A5A12;
+  --color-player-8: #1F5A60;
+  /* type */
+  --pk-font-display: 'Gloock', Georgia, 'Times New Roman', serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --pk-type-hero-size: clamp(42px, 13vw, 58px);
+  --pk-type-hero-line-height: 1;
+  --pk-type-h1-size: clamp(30px, 8.5vw, 38px);
+  --pk-type-h1-line-height: 1.08;
+  --pk-type-h2-size: 26px;
+  --pk-type-h2-line-height: 1.12;
+  --pk-type-word-size: clamp(38px, 11vw, 50px);
+  --pk-type-word-line-height: 1.05;
+  --pk-type-band-size: 22px;
+  --pk-type-band-line-height: 1.2;
+  --pk-type-letter-size: 22px;
+  --pk-type-letter-line-height: 1;
+  --pk-type-truth-size: 21px;
+  --pk-type-truth-line-height: 1.25;
+  --pk-type-body-size: 17px;
+  --pk-type-body-line-height: 1.45;
+  --pk-type-button-size: 17px;
+  --pk-type-button-weight: 700;
+  --pk-type-small-size: 14px;
+  --pk-type-small-line-height: 1.4;
+  --pk-type-label-size: 15px;
+  --pk-type-label-weight: 700;
+  /* radius + stroke */
+  --pk-radius-plate: 6px;
+  --pk-radius-button: 10px;
+  --pk-radius-chip: 999px;
+  --pk-stroke-hair: 1px;
+  --pk-stroke-gold: 1.5px;
+  --pk-stroke-icon: 1.75px;
+  --pk-stroke-focus: 3px;
+  --pk-stroke-focus-offset: 3px;
+  /* motion */
+  --pk-motion-bytte-duration: 280ms;
+  --pk-motion-bytte-ease: cubic-bezier(.16,1,.3,1);
+  --pk-motion-bytte-rise: 16px;
+  --pk-motion-krysset-duration: 160ms;
+  --pk-motion-krysset-offset: 140ms;
+  --pk-motion-krysset-ease: cubic-bezier(.16,1,.3,1);
+  --pk-motion-strykningen-duration: 360ms;
+  --pk-motion-strykningen-ease: cubic-bezier(.16,1,.3,1);
+  --pk-motion-opptelling-duration: 620ms;
+  --pk-motion-opptelling-ease: cubic-bezier(.22,1,.36,1);
+  --pk-motion-opptelling-stagger: 110ms;
+  --pk-motion-klubbeslaget-duration: 260ms;
+  --pk-motion-klubbeslaget-ease: cubic-bezier(.3,1.6,.5,1);
+  --pk-motion-klubbeslaget-dip-duration: 140ms;
+  --pk-motion-klubbeslaget-dip-depth: 2px;
+  --pk-motion-klubbeslaget-scale-from: 1.7;
+  --pk-motion-klubbeslaget-rotate-from: -16deg;
+  --pk-motion-klubbeslaget-rotate-to: -9deg;
+  --pk-motion-trykket-duration: 90ms;
+  --pk-motion-trykket-color-duration: 140ms;
+  --pk-motion-trykket-translate: 2px;
+  --pk-motion-sideskift-duration: 200ms;
+  --pk-motion-sideskift-fade-duration: 120ms;
+  --pk-motion-sideskift-rise: 8px;
+  --pk-motion-sideskift-ease: ease-out;
+  --pk-motion-reduced-duration: 200ms;
+}
