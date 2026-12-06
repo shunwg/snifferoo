@@ -608,6 +608,9 @@ html, body { overscroll-behavior-y: contain; }
 .card .pchip.done {
   background: var(--color-text-on-surface); color: var(--color-text-on-bg); border-color: var(--color-text-on-surface);
 }
+/* A rating pill riding a done chip is on that light plate, not on the card:
+   it takes the chip's ink, as it does on the white page (was #A8A8B0, 2.0:1). */
+.card .pchip.done .ratingpill { color: var(--color-text-on-bg); border-color: var(--color-shade-30); }
 
 .seg { display: flex; gap: 8px; margin: 8px 0; }
 .seg button {
@@ -679,7 +682,9 @@ html, body { overscroll-behavior-y: contain; }
 @keyframes gmTint { 0% { opacity: 0; } 45% { opacity: .5; } 100% { opacity: 0; } }
 
 .votedots { display: flex; gap: 4px; margin-top: 7px; flex-wrap: wrap; align-items: center; }
-.votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-shade-20); }
+/* The ring keeps a dark player grey from dissolving into the sunk plate (~1.1:1).
+   box-shadow, not border, so the token keeps its size. */
+.votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-shade-20); box-shadow: 0 0 0 1.5px var(--color-text-on-surface); }
 .votedots .dot.land { animation: dotPop var(--spring-tally-pop-duration) var(--spring-tally-pop-ease) both; }
 @keyframes dotPop { 0% { transform: scale(.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .author { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 9px; font-weight: 600; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
