@@ -554,8 +554,8 @@ function shell(inner, { gm = false } = {}) {
      </span>
      <span class="topbar-actions">
        ${NO_HELP_BTN.includes(U.screen) ? "" : `<button class="iconbtn" id="helpbtn" aria-label="${t("rulesTitle")}">?</button>`}
-       ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn">🎨</button>`}
-       <button class="iconbtn" id="mutebtn">${isMuted() ? "🔇" : "🔊"}</button>
+       ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn" aria-label="${t("themeBtn")}"><span aria-hidden="true">🎨</span></button>`}
+       <button class="iconbtn" id="mutebtn" aria-label="${t("soundBtn")}" aria-pressed="${!isMuted()}"><span aria-hidden="true">${isMuted() ? "🔇" : "🔊"}</span></button>
      </span>
    </div>
    ${lateNoteHtml()}
@@ -593,8 +593,8 @@ export function render() {
 SCREENS.HOME = () => {
   shell(`
    <div class="home-lang seg" role="group" aria-label="${t("pickLang")}">
-     <button class="${U.lang === "nb" ? "on" : ""}" data-lang="nb">Norsk</button>
-     <button class="${U.lang === "en" ? "on" : ""}" data-lang="en">English</button>
+     <button class="${U.lang === "nb" ? "on" : ""}" data-lang="nb" aria-pressed="${U.lang === "nb"}">Norsk</button>
+     <button class="${U.lang === "en" ? "on" : ""}" data-lang="en" aria-pressed="${U.lang === "en"}">English</button>
    </div>
    <div style="flex:1"></div>
    <div class="hero">
@@ -606,7 +606,7 @@ SCREENS.HOME = () => {
    <div style="flex:1.15"></div>
    <button class="btn" id="hnew">${t("homeNewGame")}</button>
    <button class="btn secondary" id="hrules">${t("homeHowTo")}</button>
-   <button class="linkbtn" id="hprofile">${t("homeProfile")} ${ratingPill()}</button>
+   <button class="linkbtn" id="hprofile">${t("homeProfile")}${(PROFILE.games ?? 0) > 0 ? ` ${ratingPill()}` : ""}</button>
    <button class="linkbtn" id="habout">${t("homeAbout")}</button>`);
   app.querySelectorAll("[data-lang]").forEach((b) => b.onclick = () => {
     if (U.lang === b.dataset.lang) return;

@@ -148,6 +148,13 @@
 
 /* ---------- Home (front of house) ---------- */
 .home-lang { max-width: 230px; margin: 2px auto 0; }
+/* On Home the language toggle must not compete with "Nytt spill", the one
+   filled plate on the screen (DESIGN §2). Selected = an ink hairline + bold
+   text instead of a fill. Scoped here so other segment controls keep theirs. */
+.home-lang button.on {
+  background: transparent; color: var(--color-text-on-bg);
+  border-color: var(--color-text-on-bg); font-weight: 700;
+}
 /* The app icon, on screen. The mark inherits currentColor, so the badge has to
    SET a colour — inheriting the page's light-on-dark text into a near-white
    plate rendered the logo invisible, which is exactly the failure a
