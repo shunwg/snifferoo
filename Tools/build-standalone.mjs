@@ -34,9 +34,11 @@ const readJson = async (rel) => JSON.parse(await read(rel));
 // tag early; escaping "</" → "<\/" stays valid JSON and neutralizes it.
 const scriptSafe = (obj) => JSON.stringify(obj).replace(/<\//g, "<\\/");
 
-const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css"];
+// skin-protokoll.css last, as in index.html: every rule in it is scoped under
+// [data-skin="protokoll"], so it is inert unless the opt-in skin is on.
+const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css", "skin-protokoll.css"];
 // Dependency order: leaves first, entry (ui.js, which runs render() at its foot) last.
-const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "net.js", "lottie.js", "fixtures.js", "ui.js"];
+const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "net.js", "lottie.js", "fixtures.js", "marks.js", "ui.js"];
 
 // Turn one ES module into plain top-level code: drop import lines, drop the
 // `export` keyword. All modules then share the single IIFE scope in the bundle.
@@ -50,12 +52,20 @@ function stripModule(src) {
 const LOTTIE = ["confetti_win", "rosette_shimmer", "gm_steal_sting",
                 "celebration_salongen", "celebration_fjellet", "celebration_verdensrommet"];
 
-// Ceiling for the self-contained build. ~650 KB with PeerJS + Fredoka inlined.
-const BUDGET_BYTES = 1024 * 1024;
+// Ceiling for the self-contained build. ~650 KB with PeerJS + Fredoka inlined;
+// ~910 KB once the full decks grew. RAISED DELIBERATELY to 1280 KB on 2026-12-06
+// for the opt-in Protokoll skin: Gloock + Atkinson Hyperlegible (latin +
+// latin-ext, ~125 KB base64) have to be inside the file, or the skin falls back
+// to Georgia/Arial exactly where the bundle's promise is "works on a plane".
+// Still a gate — the next raise needs its own reason written here.
+const BUDGET_BYTES = 1280 * 1024;
 
 async function main() {
   // ---- fonts: Fredoka base64 @font-face (offline brand), then CSS ----
-  const fontCss = await read("Lab/vendor/fredoka.css").catch(() => "");
+  const fontCss = [
+    await read("Lab/vendor/fredoka.css").catch(() => ""),
+    await read("Lab/vendor/protokoll-fonts.css").catch(() => ""),   // opt-in skin faces
+  ].join("\n");
   const css = [fontCss, ...(await Promise.all(CSS_FILES.map((f) => read(`Lab/css/${f}`))))
     .map((c, i) => `/* ${CSS_FILES[i]} */\n${c}`)].join("\n");
 
