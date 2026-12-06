@@ -112,9 +112,9 @@ const markRosette = (h = 11) =>
 const markCrown = (h = 11) =>
   `<svg viewBox="0 0 24 18" height="${h}" width="${(h * 1.33).toFixed(0)}" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M2 15.5 0.6 4.2c-.1-.9 1-1.5 1.7-.9L7 7 10.9.9c.5-.8 1.7-.8 2.2 0L17 7l4.7-3.7c.7-.6 1.8 0 1.7.9L22 15.5a1 1 0 0 1-1 .9H3a1 1 0 0 1-1-.9Z"/></svg>`;
 
-const dot = (color, name = "") => {
+const dot = (color, name = "", cls = "") => {
   const ch = String(name).trim().charAt(0).toUpperCase();
-  return `<span class="dot" style="background:${color}">${ch ? esc(ch) : ""}</span>`;
+  return `<span class="dot${cls ? " " + cls : ""}" style="background:${color}">${ch ? esc(ch) : ""}</span>`;
 };
 const app = document.getElementById("app");
 
@@ -1297,7 +1297,7 @@ SCREENS.VOTEWAIT = () => {
        <div class="letter">${o.letter}</div>
        <div style="flex:1">${esc(o.text)}
          <div class="votedots">${"<span class='dot land' style='background:var(--color-text-secondary)'></span>".repeat(c)}
-           <span class="small">${c}</span></div></div></div>`;
+           <span class="small">${t("votes", c)}</span></div></div></div>`;
    }).join("")}`, { gm: userIsGm() });
 };
 
@@ -1322,6 +1322,9 @@ SCREENS.REVEAL = () => {
   const shown = seq.slice(0, G.revealIdx);
   const done = G.revealIdx >= seq.length;
   const hostIsBot = ownScreen() && !userIsGm();
+  // shell() rebuilds #app, which drops keyboard/Switch focus to <body> on every
+  // beat. Note whether the reveal button had it, and hand it back below.
+  const hadFocus = ["revealnext", "toboard"].includes(document.activeElement?.id);
   shell(`
    <h2>${t("revealTitle")} <span class="small">· ${G.inOmkamp ? t("omkamp") : t("roundN", G.round)}</span></h2>
    ${wordChip()}
@@ -1334,12 +1337,12 @@ SCREENS.REVEAL = () => {
      const isLast = si === shown.length - 1;
      const enter = isLast ? (isT ? "truth-enter" : "pop") : "";
      return `<div class="opt ${o.kind} ${enter}" style="cursor:default">
-       <div class="letter" style="${isT ? "background:var(--color-accent-truth);color:var(--color-text-on-surface)" : ""}">${o.letter}</div>
+       <div class="letter">${o.letter}</div>
        <div style="flex:1">
-         ${isT ? `<b style="color:var(--color-accent-truth)">✓ ${t("theTruth")}</b><br>` : ""}
+         ${isT ? `<b class="truth-label">✓ ${t("theTruth")}</b><br>` : ""}
          ${esc(o.text)}
-         <div class="votedots">${voters.map((v) => `<span class="dot${isLast ? " land" : ""}" title="${esc(v.name)}" style="background:${v.color}"></span>`).join("")}
-           <span class="small">${voters.length} ${t("votes")}</span></div>
+         <div class="votedots" role="group" aria-label="${esc(t("votersLabel", voters.map((v) => v.name).join(", ")))}"><span aria-hidden="true" style="display:contents">${voters.map((v) => dot(v.color, v.name, isLast ? "land" : "")).join("")}</span>
+           <span class="small">${t("votes", voters.length)}</span></div>
          ${!isT ? `<div class="author">
             ${o.authors.map((a) => {
               const pl = G.players[a]; const gmA = a === G.gm;
@@ -1369,12 +1372,46 @@ SCREENS.REVEAL = () => {
   { gm: userIsGm() || !ownScreen() });
   const tb = document.getElementById("toboard");
   if (tb) tb.onclick = goBoard;
+  if (hadFocus) (document.getElementById("revealnext") || tb)?.focus();
+  revealAnnounce(shown, done);
   const rn = document.getElementById("revealnext");
   if (rn) rn.onclick = () => {
     resetTimers(); doRevealStep();   // re-arms the beat clock itself
     if (ownScreen() && !userIsGm() && G.revealIdx < revealSeq().length) later(autoReveal, TUNING.REVEAL_BEAT_MS);
   };
 };
+
+/* The reveal, for a screen reader. Each beat is a visual event only, so it is
+   spoken once through a polite .sr-live region that lives on <body>: shell()
+   replaces #app wholesale, and a live region re-created with its text already
+   inside is not announced. Keyed on round + beat so a re-render of the same
+   beat (a net broadcast, a theme toggle) does not repeat it. */
+let revealSaid = null;
+function revealAnnounce(shown, done) {
+  let el = document.getElementById("revealsr");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "revealsr"; el.className = "sr-live";
+    el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+    document.body.appendChild(el);
+  }
+  const key = `${G.round}:${G.inOmkamp ? "o" : ""}:${shown.length}`;
+  if (!shown.length || key === revealSaid) return;
+  revealSaid = key;
+  const o = shown[shown.length - 1];
+  const n = Object.values(G.votes).filter((id) => id === o.id).length;
+  let line;
+  if (o.kind === "truth") line = t("revealSrTruth", o.letter, o.text.trim().replace(/[.!?…]+$/, ""), t("votes", n));
+  else {
+    const names = o.authors.map((a) => {
+      const who = a === mySeat() && ownScreen() ? t("you") : G.players[a].name;
+      return a === G.gm ? `${who}, ${t("gmDecoy")}` : who;
+    }).join(", ");
+    line = t("revealSr", o.letter, names, t("votes", n));
+  }
+  if (done && G.gmStole) line += ` ${t("gmSteal")}`;
+  el.textContent = line;
+}
 
 function doRevealStep() {
   const seq = revealSeq();

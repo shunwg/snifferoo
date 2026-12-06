@@ -164,8 +164,11 @@
   box-shadow: inset 0 0 0 2.5px var(--color-text-on-surface);
 }
 .opt.truth .letter { background: var(--color-text-on-surface); color: var(--color-accent-truth); box-shadow: none; }
-.opt.bluff { background: var(--color-surface-sunk); opacity: .62; }
-.opt.decoy { background: var(--color-surface-sunk); opacity: .78; box-shadow: inset 0 0 0 1.5px var(--color-text-on-surface); }
+/* Opaque plates: the plate sinks, the text never fades (DESIGN §2, §9 4.5:1).
+   Bluff vs decoy is carried by the dashed edge, not by opacity. */
+.opt.bluff { background: var(--color-surface-sunk); }
+.opt.decoy { background: var(--color-surface-sunk); box-shadow: inset 0 0 0 1.5px var(--color-text-on-surface); }
+.truth-label { color: var(--color-text-on-surface); }
 .opt.decoy .letter { box-shadow: none; border: 1.5px dashed var(--color-text-on-surface); }
 
 .pop { animation: pop var(--spring-reveal-pop-duration) var(--spring-reveal-pop-ease); }
@@ -173,8 +176,10 @@
 .stagger { opacity: 0; animation: rise var(--motion-dur-option-rise) var(--spring-option-stagger-ease) forwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* Truth's dramatic entrance: dim + blur the losers, then the truth settles 1.06→1.0 (DESIGN §7) */
-.reveal.truth-shown .opt:not(.truth) { opacity: .45; filter: blur(1.5px); transition: opacity .3s ease, filter .3s ease; }
+/* Truth's entrance: it settles 1.06→1.0 (DESIGN §7). The losers are no longer
+   dimmed or blurred: blur erased the authors mid-argument and the fade broke
+   4.5:1. The truth already wins by its ring, its label and this settle beat.
+   (lead-pass-01 R5, Lab/DIVERGENCE.md.) */
 .opt.truth-enter { animation: truthSettle var(--spring-truth-reveal-duration) var(--spring-truth-reveal-ease) both; }
 @keyframes truthSettle { 0% { transform: scale(1.06); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
 
