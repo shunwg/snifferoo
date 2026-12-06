@@ -46,6 +46,11 @@ via an explicit PRD/DESIGN amendment. Rules authority for scoring/edge cases is
   whose promise is that it is one file you can double-click. The publishable anon key belongs in the
   repo (RLS governs everything it touches); `service_role` never does.
 
+- **Hairline kernel (MIT)** (2026-12-06): vendored byte-for-byte at `Lab/vendor/hairline-kernel.js`
+  with its notice in `Lab/vendor/hairline-LICENSE.txt`, **browser Lab only**, approved by Shun for the
+  opt-in Protokoll skin. It draws exactly one figure (`Lab/js/figure-valgurne.js`, the ballot box on 01
+  and 10) and is reached only through `Lab/js/hairline.js`. Never edit the kernel; change the figure.
+
 No other packages without asking.
 
 ## Files & ownership
