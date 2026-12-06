@@ -1,0 +1,1251 @@
+{
+  "generated": "2026-12-06T18:12:14.491Z",
+  "project": {
+    "root": "/home/user/snifferoo",
+    "designAuthority": [
+      "DESIGN.md",
+      "PRD.md",
+      "CLAUDE.md"
+    ],
+    "tokenSources": [
+      "DesignSystem/tokens.json"
+    ],
+    "lottie": [
+      "Resources/Lottie/celebration_fjellet.json",
+      "Resources/Lottie/celebration_salongen.json",
+      "Resources/Lottie/celebration_verdensrommet.json",
+      "Resources/Lottie/confetti_win.json",
+      "Resources/Lottie/gm_steal_sting.json",
+      "Resources/Lottie/rosette_shimmer.json"
+    ],
+    "fonts": [],
+    "audio": [],
+    "icons": [
+      "Lab/icon.svg",
+      "Lab/icon-180.png",
+      "Lab/icon-512.png"
+    ],
+    "screenshots": {
+      "dir": "Screens/png",
+      "files": [
+        "Screens/png/01-home.png",
+        "Screens/png/02-lang.png",
+        "Screens/png/03-mode.png",
+        "Screens/png/04-players.png",
+        "Screens/png/05-partysetup.png",
+        "Screens/png/06-setup.png",
+        "Screens/png/07-gm_intro.png",
+        "Screens/png/08-gm_dash.png",
+        "Screens/png/09-bluff.png",
+        "Screens/png/10-wait.png",
+        "Screens/png/11-vote.png",
+        "Screens/png/12-votewait.png",
+        "Screens/png/13-reveal.png",
+        "Screens/png/14-board.png",
+        "Screens/png/15-omkamp.png",
+        "Screens/png/16-winner.png",
+        "Screens/png/17-rules.png",
+        "Screens/png/18-about.png",
+        "Screens/png/19-profile.png",
+        "Screens/png/20-host_lobby.png",
+        "Screens/png/21-join.png",
+        "Screens/png/22-lobby_wait.png",
+        "Screens/png/23-connlost.png",
+        "Screens/png/24-friends.png",
+        "Screens/png/25-signin.png"
+      ]
+    },
+    "assetRegisters": [
+      "ASSETS.md",
+      "Resources/Audio/CREDITS.md",
+      "Screens/SCREENS.md"
+    ]
+  },
+  "skills": [
+    {
+      "id": "asset-wrangler",
+      "origin": "project",
+      "dir": "/home/user/snifferoo/.claude/skills/asset-wrangler",
+      "description": "Find, verify, download, convert, and register art/audio/animation assets for the game. Use this skill whenever the user asks for assets, sprites, sounds, photos, animations, icons, board art, a new theme's visuals, \"make it prettier\", or anything that would add a media file to the project — even if ",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "astryx",
+      "origin": "user",
+      "dir": "/root/.claude/skills/astryx",
+      "description": "Astryx, a design system and UI library, is available on this computer through the astryx command; use it when building or changing UI, choosing components, layout, styling or theming, working with a design system, or in any project that depends on @astryxdesign packages or mentions Astryx.",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "awwwards",
+      "origin": "user",
+      "dir": "/root/.claude/skills/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/awwwards",
+      "description": "Build award-caliber websites from a one-line prompt such as \"make me a portfolio, my name is Ana\". Uses the bar of sites that win Awwwards Site of the Day as a quality standard. Covers concept, art direction, typography, motion choreography, WebGL, page transitions, real content, SEO, accessibility ",
+      "counts": {
+        "references": 15,
+        "scripts": 7,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": [
+        "scripts/audit.mjs",
+        "scripts/browser.mjs",
+        "scripts/font.mjs",
+        "scripts/og.mjs",
+        "scripts/photos.mjs",
+        "scripts/serve.mjs",
+        "scripts/shoot.mjs"
+      ]
+    },
+    {
+      "id": "canvas-design",
+      "origin": "user",
+      "dir": "/root/.claude/skills/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/canvas-design",
+      "description": "",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "design:accessibility-review",
+      "origin": "plugins (plugin design)",
+      "dir": "/root/.claude/plugins/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/design/skills/accessibility-review",
+      "description": "Run a WCAG 2.1 AA accessibility audit on a design or page. Trigger with \"audit accessibility\", \"check a11y\", \"is this accessible?\", or when reviewing a design for color contrast, keyboard navigation, touch target size, or screen reader behavior before handoff.",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "design:design-critique",
+      "origin": "plugins (plugin design)",
+      "dir": "/root/.claude/plugins/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/design/skills/design-critique",
+      "description": "Get structured design feedback on usability, hierarchy, and consistency. Trigger with \"review this design\", \"critique this mockup\", \"what do you think of this screen?\", or when sharing a Figma link or screenshot for feedback at any stage from exploration to final polish.",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "design:design-handoff",
+      "origin": "plugins (plugin design)",
+      "dir": "/root/.claude/plugins/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/design/skills/design-handoff",
+      "description": "Generate developer handoff specs from a design. Use when a design is ready for engineering and needs a spec sheet covering layout, design tokens, component props, interaction states, responsive breakpoints, edge cases, and animation details.",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "design:design-system",
+      "origin": "plugins (plugin design)",
+      "dir": "/root/.claude/plugins/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/design/skills/design-system",
+      "description": "Audit, document, or extend your design system. Use when checking for naming inconsistencies or hardcoded values across components, writing documentation for a component's variants, states, and accessibility notes, or designing a new pattern that fits the existing system.",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "design:ux-copy",
+      "origin": "plugins (plugin design)",
+      "dir": "/root/.claude/plugins/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/design/skills/ux-copy",
+      "description": "Write or review UX copy — microcopy, error messages, empty states, CTAs. Trigger with \"write copy for\", \"what should this button say?\", \"review this error message\", or when naming a CTA, wording a confirmation dialog, filling an empty state, or writing onboarding text.",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "game-design",
+      "origin": "project",
+      "dir": "/home/user/snifferoo/.claude/skills/game-design",
+      "description": "The hub and first pass on any single mechanic: the 5-Component Filter (Clarity, Motivation, Response, Satisfaction, Fit), the plugin-wide Numbers Policy, the state-machine checklist, and a symptom-to-skill debugging table. Use when designing or critiquing one player-facing feature, comparing two imp",
+      "counts": {
+        "references": 7,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "game-feel",
+      "origin": "project",
+      "dir": "/home/user/snifferoo/.claude/skills/game-feel",
+      "description": "The house discipline for how Ordføreren feels to touch — game-state motion, input response, haptics, sound pairing, and pacing. Use when adding or tuning any animation, transition, press state, haptic, timer, reveal beat or board hop; when someone says \"make it feel better\", \"juicier\", \"snappier\", \"",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "hairline-adopt",
+      "origin": "user",
+      "dir": "/root/.claude/skills/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/hairline-adopt",
+      "description": "Use when someone has an SVG (an icon, a logo, an illustration) and wants it as a Hairline figure, or runs /hairline-adopt with a file. Reads the drawing, rebuilds its object as an isometric line figure on the engine of @lucasmarkes/hairline, and gives it a gesture that answers the pointer.",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "hairline-create",
+      "origin": "user",
+      "dir": "/root/.claude/skills/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/hairline-create",
+      "description": "Use when someone asks for a new Hairline figure, or runs /hairline-create with an idea. Draws one isometric line figure that answers the pointer, in the style and on the engine of @lucasmarkes/hairline, and hands it over as a single self-contained HTML file.",
+      "counts": {
+        "references": 4,
+        "scripts": 7,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "hallmark",
+      "origin": "project",
+      "dir": "/home/user/snifferoo/.claude/skills/hallmark",
+      "description": "Design skill for websites and new pages that look designed, not generated. Use when the user asks to build or design something new, or names Hallmark. Never use it on an existing design unless the user names Hallmark, as in `/hallmark redesign <path>`.",
+      "counts": {
+        "references": 101,
+        "scripts": 10,
+        "images": 50,
+        "data": 3
+      },
+      "scripts": [
+        "scripts/capture.mjs",
+        "scripts/imagegen.mjs",
+        "scripts/install-hook.mjs",
+        "scripts/install.mjs",
+        "scripts/lint-hook.mjs",
+        "scripts/picture.mjs",
+        "scripts/refcheck.mjs",
+        "scripts/sloplint-render.mjs",
+        "scripts/sloplint.mjs",
+        "scripts/theme.mjs"
+      ]
+    },
+    {
+      "id": "impeccable",
+      "origin": "user",
+      "dir": "/root/.claude/skills/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/impeccable",
+      "description": "Use to design, redesign, critique, audit, polish or animate a frontend: websites, landing pages, dashboards, app UI, components, native iOS/Android screens, or a design system (DESIGN.md).",
+      "counts": {
+        "references": 50,
+        "scripts": 5,
+        "images": 0,
+        "data": 3
+      },
+      "scripts": [
+        "scripts/live-browser-dom.js",
+        "scripts/live-browser-ignores.js",
+        "scripts/live-browser-session.js",
+        "scripts/live-browser.js",
+        "scripts/modern-screenshot.umd.js"
+      ]
+    },
+    {
+      "id": "lead-designer",
+      "origin": "project",
+      "dir": "/home/user/snifferoo/.claude/skills/lead-designer",
+      "description": "Lead designer that runs a team of design agents over an existing UI and ships an improved version: specialists audit in parallel (slop, craft, accessibility and feel, patterns), the lead rules on every finding against the project's own design authority, one implementer builds the approved change lis",
+      "counts": {
+        "references": 6,
+        "scripts": 1,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": [
+        "scripts/inventory.mjs"
+      ]
+    },
+    {
+      "id": "motion-designer",
+      "origin": "project",
+      "dir": "/home/user/snifferoo/.claude/skills/motion-designer",
+      "description": "Author ORIGINAL Lottie JSON celebration assets for Ordføreren and preview them in the Lab. Use when the user asks for a motion asset, confetti, fanfare, award shimmer, celebration, landmark moment, \"lottie\", or when the game-director motion pass decides an overlay asset is warranted. Not for game-st",
+      "counts": {
+        "references": 0,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "text-to-lottie",
+      "origin": "project",
+      "dir": "/home/user/snifferoo/.claude/skills/text-to-lottie",
+      "description": "Create, edit, or fix Lottie/Bodymovin JSON animations for the local Skia Skottie player. Use for text-to-Lottie, SVG/logo/type animation, loaders/icons, state feedback, UI microinteractions, lower thirds, diagrams, data/stat/chart animations, product promos, scene/camera motion, visual effects, scen",
+      "counts": {
+        "references": 20,
+        "scripts": 0,
+        "images": 0,
+        "data": 3
+      },
+      "scripts": []
+    },
+    {
+      "id": "theme-factory",
+      "origin": "user",
+      "dir": "/root/.claude/skills/synced/50c72605-8298-48a0-afbc-369a7f0c82fa_43bbb492-906e-4558-8e6d-1ad600bc7d06/theme-factory",
+      "description": "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has been creating, or can generate a new theme on-the-fly.",
+      "counts": {
+        "references": 10,
+        "scripts": 0,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": []
+    },
+    {
+      "id": "unslop",
+      "origin": "project",
+      "dir": "/home/user/snifferoo/.claude/skills/unslop",
+      "description": "Audit a project for \"slop\" (the tells of AI-generated or low-craft UI) with the bundled deterministic detector (design-system use, tokens and code, typography, colour, surfaces, layout, motion, copy, imagery, accessibility) and the UNSLOP rule canon read over MCP. Then write self-contained fix plans",
+      "counts": {
+        "references": 2,
+        "scripts": 30,
+        "images": 0,
+        "data": 0
+      },
+      "scripts": [
+        "scripts/canon-route.mjs",
+        "scripts/canon-routed.mjs",
+        "scripts/canon-server.mjs",
+        "scripts/detect.mjs"
+      ]
+    }
+  ],
+  "catalogs": {
+    "hallmarkThemes": [
+      {
+        "slug": "almanac",
+        "line": "The register of a reference book: cool slate stock, blue-black ink, Hanken Grotesk heads over Newsreader prose, figures in mono lined up to the decimal, rules i",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/almanac.jpg"
+      },
+      {
+        "slug": "arcade",
+        "line": "A late-night cabinet: an aubergine ground under a CRT screen, Bungee capitals split in RGB over Chivo, Silkscreen figures, hard offset shadows, two loud inks th",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/arcade.jpg"
+      },
+      {
+        "slug": "atelier",
+        "line": "The register of a maker's catalogue held in still air: limewash paper with a slow, luminous haze moving behind it, deep umber ink, Sentient light in heads and s",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/atelier.jpg"
+      },
+      {
+        "slug": "bloom",
+        "line": "Daylight on a working sheet: warm off-white paper with a faint grain, the medium's own grid (a piano roll, a timeline, a ruler) printed into the ground and fadi",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/bloom.jpg"
+      },
+      {
+        "slug": "blueprint",
+        "line": "A drafting sheet as a material: Prussian-blue paper, a white line for ink, Chakra Petch drafted capitals over IBM Plex Sans, mono measurements with their units,",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/blueprint.jpg"
+      },
+      {
+        "slug": "broadside",
+        "line": "A printer's bill: grained buff stock, near-black ink, Six Caps fitted to the measure over Bevan, Archivo Narrow small print, rules at one point or five, one ver",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/broadside.jpg"
+      },
+      {
+        "slug": "brutal",
+        "line": "A raw, engineered sheet: near-white poster stock, near-black ink that arrives as 3px rules, boxed cells and solid fills, Libre Franklin at its blackest in tight",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/brutal.jpg"
+      },
+      {
+        "slug": "carnival",
+        "line": "A loud, screen-printed register: tinted paper, deep warm ink, Big Shoulders Display capitals over Golos Text, a hard ink shadow and two accents that compete. Ev",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/carnival.jpg"
+      },
+      {
+        "slug": "cobalt",
+        "line": "An exact, technical register: cool near-white paper ruled with hairlines, Familjen Grotesk heads over IBM Plex Sans, and a ground made of characters, a generate",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/cobalt.jpg"
+      },
+      {
+        "slug": "console",
+        "line": "An instrument kept by careful people: a graphite ground stepped in three lightnesses, hairline panels cut from one surface, Host Grotesk for what a person reads",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/console.jpg"
+      },
+      {
+        "slug": "coral",
+        "line": "A warm, plain product voice made physical: fine stationery on a felt desk, seen from above in one daylight from the left. Records are cotton sheets, envelopes a",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/coral.jpg"
+      },
+      {
+        "slug": "darkroom",
+        "line": "A print room with the lights off: a warm black ground a step lighter than a print's own black, so a photograph sits on it as an object; fibre-white ink; hairlin",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/darkroom.jpg"
+      },
+      {
+        "slug": "dose",
+        "line": "Translucent plastic and daylight: warm morning paper with a fine fibre grain, window light falling across it, bands of soft tinted plastic like a pill organiser",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/dose.jpg"
+      },
+      {
+        "slug": "dusk",
+        "line": "Money software at the calm end of the day: a real photograph of land at dusk behind the hero, the head set dark on its palest part, the product beside it in smo",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/dusk.jpg"
+      },
+      {
+        "slug": "editorial",
+        "line": "A contemporary magazine voice: warm white uncoated stock, a printed black with a faint cool tilt that runs through the reading text too, Bricolage Grotesque at ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/editorial.jpg"
+      },
+      {
+        "slug": "formwork",
+        "line": "A site-office voice: warm grey concrete for paper, near-black ink, Oswald 700 capitals over Archivo, square cast edges, hard shadows and one safety orange. It f",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/formwork.jpg"
+      },
+      {
+        "slug": "furrow",
+        "line": "A working records voice drawn on the land itself: warm manila paper, near-black ink, and the place the work happens generated as a survey map (contours, hedges,",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/furrow.jpg"
+      },
+      {
+        "slug": "garden",
+        "line": "A grower's voice: warm oat paper, a near-black green ink, Vollkorn heads and old-style figures over Hanken Grotesk, hairlines, soft moss and clay tints, the pla",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/garden.jpg"
+      },
+      {
+        "slug": "grid",
+        "line": "Swiss international style as it is practised now: a white sheet, a blue-black ink, one neo-grotesque in two optical cuts, and two flat colours with separate job",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/grid.jpg"
+      },
+      {
+        "slug": "halftone",
+        "line": "A loud one-colour print voice: butter-cream stock, brown-black ink, a fat Ultra slab for heads, Chivo for everything else, 3px ink rules and one vermilion that ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/halftone.jpg"
+      },
+      {
+        "slug": "hedgerow",
+        "line": "A dark page that reads as green, not night: a deep leaf-green ground, cream ink, Prata's sharp high-contrast names over a quiet Manrope, plants photographed clo",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/hedgerow.jpg"
+      },
+      {
+        "slug": "hum",
+        "line": "Cut paper made by hand, cheerful without turning childish: cream paper with a visible grain and fibre, sheets torn along their edges so a pale core shows, card ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/hum.jpg"
+      },
+      {
+        "slug": "ink",
+        "line": "A notice printed in plain black: white paper, a black with no hue, Epilogue at 700 for the head and 400 for everything you read, hairline rules, and one teal th",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/ink.jpg"
+      },
+      {
+        "slug": "kiln",
+        "line": "A dark workshop with the kiln door open a crack: a near-black ground, cream ink, Boska's cut high-contrast serif over a plain Geist, and heat only where somethi",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/kiln.jpg"
+      },
+      {
+        "slug": "loom",
+        "line": "A weaving studio speaking quietly: ecru paper, Caslon cut for display with a book's calm over a plain Hanken Grotesk, thin rules, and one deep indigo, the colou",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/loom.jpg"
+      },
+      {
+        "slug": "lumen",
+        "line": "A night console with a literary voice: a violet-black ground, near-white ink, Instrument Serif set all in lowercase and a step large over Geist, hairline wells ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/lumen.jpg"
+      },
+      {
+        "slug": "manifesto",
+        "line": "A declaration printed on a dark sheet: a warm near-black ground, warm off-white ink, Anton capitals set as big as the width allows and leaded tight, a small pla",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/manifesto.jpg"
+      },
+      {
+        "slug": "midnight",
+        "line": "A cold, calm night instrument whose blue is the ground itself: deep midnight blue to every edge, cool white ink, Mona Sans at an expanded 300 for the heads like",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/midnight.jpg"
+      },
+      {
+        "slug": "newsprint",
+        "line": "A broadsheet in a browser: pale newsprint stock, warm black ink, a blunt Zilla Slab head over a calm Spectral book serif, hairlines and column rules for ordinar",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/newsprint.jpg"
+      },
+      {
+        "slug": "overprint",
+        "line": "A two-colour screenprint on cheap stock: grey newsprint, near-black ink, wide heavy Anybody capitals over a plain Archivo body, and two transparent flat inks, t",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/overprint.jpg"
+      },
+      {
+        "slug": "pasteup",
+        "line": "A hand-made flyer: kraft board, near-black toner, League Gothic capitals at poster size over a Newsreader galley, white copy paper on real paper shadows, contro",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/pasteup.jpg"
+      },
+      {
+        "slug": "piste",
+        "line": "A mountain morning in print: snow-white paper, cold near-black ink, Barlow Condensed 800 in capitals for every head and figure, square edges on 2px ink rules, a",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/piste.jpg"
+      },
+      {
+        "slug": "refract",
+        "line": "White plaster in strong sun, with light doing the decorating: a net of water caustics moving across the ground, or a prism throwing a spectrum and its bright cu",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/refract.jpg"
+      },
+      {
+        "slug": "ribbon",
+        "line": "The hour before sleep, set quietly: Instrument Sans at 400, upright and tightly set, for every head, Figtree in a soft grey for reading, hairline rules instead ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/ribbon.jpg"
+      },
+      {
+        "slug": "rim",
+        "line": "An instrument at night: warm black paper, warm off-white ink, Switzer at a medium weight for every head, Geist Mono for every number that measures something, sq",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/rim.jpg"
+      },
+      {
+        "slug": "riso",
+        "line": "A small-press run from two drums and nothing else: bright uncoated stock, a medium blue drum that sets every word and a fluorescent pink drum for the fills, cro",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/riso.jpg"
+      },
+      {
+        "slug": "solstice",
+        "line": "An almanac's warmth: cream paper, warm brown ink, Yeseva One heads, Archivo for the reading and Archivo Narrow for the small print, gold hairlines doing the rul",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/solstice.jpg"
+      },
+      {
+        "slug": "specimen",
+        "line": "A foundry's material: warm oat paper, warm near-black ink, Bodoni Moda 400 pinned at its highest optical size so the hairlines thin to a razor against the stems",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/specimen.jpg"
+      },
+      {
+        "slug": "spore",
+        "line": "A cellar at night: coffee-ground black warmed toward brown, a warm grain on its wells, parchment Young Serif over Instrument Sans, soft pills, photographs lit o",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/spore.jpg"
+      },
+      {
+        "slug": "sport",
+        "line": "A results-sheet material: cool concrete paper, blue-black ink, Saira Condensed 800 in capitals over an Albert Sans body, big condensed figures and JetBrains Mon",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/sport.jpg"
+      },
+      {
+        "slug": "squeeze",
+        "line": "A market stall in colour: a forest-green ground with real chroma, warm white ink, Gabarito's round, heavy heads and figures over a sturdy Manrope, soft tiles a ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/squeeze.jpg"
+      },
+      {
+        "slug": "sticker",
+        "line": "A print shop's material: a warm off-white sheet, warm black ink, Bowlby One SC capitals over Sofia Sans, hot pink and lime fills, every raised surface edged in ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/sticker.jpg"
+      },
+      {
+        "slug": "studio",
+        "line": "A design studio's proof sheet, caught mid-build: cool studio-white paper with an ink dot grid and a fine grain, blue-black ink, Hedvig Letters Serif for the hea",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/studio.jpg"
+      },
+      {
+        "slug": "terminal",
+        "line": "The page is the terminal surface, and its pictures are printed in type. A near-black ground with a green cast, pale phosphor ink, one bright phosphor green and ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/terminal.jpg"
+      },
+      {
+        "slug": "terrazzo",
+        "line": "A materials library's specification voice: off-white paper, near-black ink, wide Syne heads over a plain Onest body, JetBrains Mono for the codes and the millim",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/terrazzo.jpg"
+      },
+      {
+        "slug": "ultraviolet",
+        "line": "A producer's tool in one pigment: a paper tinted the same hue as the ink, one saturated violet in two strengths, Outfit set lowercase on every head and control,",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/ultraviolet.jpg"
+      },
+      {
+        "slug": "vantage",
+        "line": "Reality capture at night: the thing itself, a site, a ridge, an object, rendered as tens of thousands of measured points on a blue-black ground, turning slowly ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/vantage.jpg"
+      },
+      {
+        "slug": "vellum",
+        "line": "An old printing house: a parchment ground, umber ink, Grenze Gotisch for the heads, its roman sibling Grenze for a sentence set large, a plain Hanken Grotesk fo",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/vellum.jpg"
+      },
+      {
+        "slug": "wayfind",
+        "line": "Public signage set as a page: cool grey paper, blue-black ink, every glyph in Chivo Mono (a sober grotesk cut to the fixed cell of a departure board), square 2p",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/wayfind.jpg"
+      },
+      {
+        "slug": "werkstatt",
+        "line": "A design school's printed prospectus: a warm putty ground, near-black ink, heavy Jost capitals over a plain Karla body, square 2px and 3px ink rules, and three ",
+        "preview": "/home/user/snifferoo/.claude/skills/hallmark/references/themes/werkstatt.jpg"
+      }
+    ],
+    "hallmarkShapes": [
+      "bento-grid",
+      "long-document",
+      "marquee-hero",
+      "stat-led",
+      "workbench",
+      "conversational-faq",
+      "manifesto",
+      "photographic",
+      "quote-led",
+      "specimen",
+      "catalogue",
+      "letter",
+      "index-first",
+      "narrative-workflow",
+      "split-studio",
+      "feature-stack",
+      "type-specimen",
+      "portfolio-grid",
+      "map-diagram",
+      "ecosystem-index",
+      "component-playground"
+    ],
+    "hallmarkGenres": [
+      "atmospheric",
+      "editorial",
+      "modern-minimal",
+      "playful"
+    ],
+    "impeccableCommands": [
+      {
+        "cmd": "craft",
+        "group": "Build",
+        "what": "Deprecated alias for an ordinary new-work request"
+      },
+      {
+        "cmd": "shape",
+        "group": "Build",
+        "what": "Plan UX/UI before writing code"
+      },
+      {
+        "cmd": "init",
+        "group": "Build",
+        "what": "Capture durable product context in PRODUCT.md"
+      },
+      {
+        "cmd": "document",
+        "group": "Build",
+        "what": "Generate DESIGN.md from existing project code"
+      },
+      {
+        "cmd": "extract",
+        "group": "Build",
+        "what": "Pull reusable tokens and components into design system"
+      },
+      {
+        "cmd": "critique",
+        "group": "Evaluate",
+        "what": "UX design review with heuristic scoring"
+      },
+      {
+        "cmd": "audit",
+        "group": "Evaluate",
+        "what": "Technical quality checks (a11y, perf, responsive)"
+      },
+      {
+        "cmd": "polish",
+        "group": "Refine",
+        "what": "Final quality pass before shipping"
+      },
+      {
+        "cmd": "bolder",
+        "group": "Refine",
+        "what": "Amplify safe or bland designs"
+      },
+      {
+        "cmd": "quieter",
+        "group": "Refine",
+        "what": "Tone down aggressive or overstimulating designs"
+      },
+      {
+        "cmd": "distill",
+        "group": "Refine",
+        "what": "Strip to essence, remove complexity"
+      },
+      {
+        "cmd": "harden",
+        "group": "Refine",
+        "what": "Production-ready: errors, i18n, edge cases"
+      },
+      {
+        "cmd": "onboard",
+        "group": "Refine",
+        "what": "Design first-run flows, empty states, activation"
+      },
+      {
+        "cmd": "animate",
+        "group": "Enhance",
+        "what": "Add purposeful animations and motion"
+      },
+      {
+        "cmd": "colorize",
+        "group": "Enhance",
+        "what": "Add strategic color to monochromatic UIs"
+      },
+      {
+        "cmd": "typeset",
+        "group": "Enhance",
+        "what": "Improve typography hierarchy and fonts"
+      },
+      {
+        "cmd": "layout",
+        "group": "Enhance",
+        "what": "Fix spacing, rhythm, and visual hierarchy"
+      },
+      {
+        "cmd": "delight",
+        "group": "Enhance",
+        "what": "Add personality and memorable touches"
+      },
+      {
+        "cmd": "overdrive",
+        "group": "Enhance",
+        "what": "Push past conventional limits"
+      },
+      {
+        "cmd": "clarify",
+        "group": "Fix",
+        "what": "Improve UX copy, labels, and error messages"
+      },
+      {
+        "cmd": "adapt",
+        "group": "Fix",
+        "what": "Adapt for different devices and screen sizes"
+      },
+      {
+        "cmd": "optimize",
+        "group": "Fix",
+        "what": "Diagnose and fix UI performance"
+      },
+      {
+        "cmd": "live",
+        "group": "Iterate",
+        "what": "Visual variant mode: pick elements in the browser, iterate on alternatives"
+      },
+      {
+        "cmd": "generate",
+        "group": "Iterate",
+        "what": "Variants, versions, or alternatives of a named element to choose from in the live browser; no manual picking"
+      }
+    ],
+    "awwwardsReferences": [
+      "anatomy",
+      "art-direction",
+      "astro",
+      "concepts",
+      "content",
+      "engine",
+      "layout",
+      "motion",
+      "nextjs",
+      "patterns",
+      "quality-bar",
+      "quality",
+      "ship",
+      "typography",
+      "webgl"
+    ],
+    "unslopRuleSections": [
+      "B",
+      "C",
+      "D",
+      "DS",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J"
+    ],
+    "theme-factoryThemes": [
+      "arctic-frost",
+      "botanical-garden",
+      "desert-rose",
+      "forest-canopy",
+      "golden-hour",
+      "midnight-galaxy",
+      "modern-minimalist",
+      "ocean-depths",
+      "sunset-boulevard",
+      "tech-innovation"
+    ]
+  },
+  "astryx": {
+    "available": true,
+    "themes": [
+      {
+        "slug": "butter",
+        "line": "Warm, creamy yellows with a friendly blue accent. Playful enough for consumer surfaces, soft enough to stay readable."
+      },
+      {
+        "slug": "chocolate",
+        "line": "Warm chocolate theme for Astryx — rich brown palette with Fraunces headings, Albert Sans body, and Lucide icons"
+      },
+      {
+        "slug": "gothic",
+        "line": "Deep blue-grays and a signature display serif. Dramatic and editorial, for surfaces that want to be remembered."
+      },
+      {
+        "slug": "matcha",
+        "line": "Earthy greens with a calm, organic feel. Naturalistic and grounded, great for wellness or content-first apps."
+      },
+      {
+        "slug": "neutral",
+        "line": "Restrained warm grays. Minimal and quiet, so the content stays the focus."
+      },
+      {
+        "slug": "stone",
+        "line": "Warm stone and slate, earthy and understated, with just enough character to feel handcrafted."
+      },
+      {
+        "slug": "y2k",
+        "line": "Hot pinks, lime greens, and Poppins. Bubbly, playful, and unmistakably retro."
+      }
+    ],
+    "pageTemplates": [
+      "AI Chat Conversation",
+      "AI Chat Landing",
+      "Analytics Dashboard",
+      "Basic Login",
+      "Blank",
+      "Canvas Editor",
+      "Card Grid",
+      "Centered Hero",
+      "Checkout Form",
+      "Checkout Wizard",
+      "Classic Gallery",
+      "Collapsible Table",
+      "Comparison Table",
+      "Contact Form",
+      "Course Detail",
+      "Data Dashboard",
+      "Dialog Wizard",
+      "Documentation Catalog",
+      "Documentation Design",
+      "Documentation Technical",
+      "Executive Summary Dashboard",
+      "File Explorer",
+      "Filterable Table",
+      "Form Wizard",
+      "Funnel & Cohort Dashboard",
+      "Gallery Hero",
+      "Grouped Table",
+      "IDE",
+      "Inbox Table",
+      "Incident Console",
+      "Inline Wizard",
+      "Kanban Board",
+      "Login Card",
+      "Login Split",
+      "Login SSO",
+      "Messaging Shell",
+      "Mixed Gallery",
+      "Order Detail",
+      "Page Editor",
+      "Portfolio Dashboard",
+      "Product Detail",
+      "Product Gallery",
+      "Project Status Dashboard",
+      "Searchable Table",
+      "Service Monitoring Dashboard",
+      "Settings Dialog",
+      "Settings Form",
+      "Settings Panels",
+      "Shell Nav",
+      "Side Gallery",
+      "Side Nav",
+      "Simple Table",
+      "Theme Showcase",
+      "Top Nav",
+      "Tree Table",
+      "Two-column Form",
+      "Vertical Wizard",
+      "Work Item Detail"
+    ],
+    "blockTemplates": 733,
+    "componentGroups": {
+      "AppShell": [
+        "AppShell"
+      ],
+      "AspectRatio": [
+        "AspectRatio"
+      ],
+      "Avatar": [
+        "Avatar",
+        "AvatarGroup",
+        "AvatarGroupOverflow",
+        "AvatarStatusDot"
+      ],
+      "Badge": [
+        "Badge"
+      ],
+      "Banner": [
+        "Banner"
+      ],
+      "Blockquote": [
+        "Blockquote"
+      ],
+      "BottomSheet": [
+        "BottomSheet",
+        "BottomSheetSwitcher"
+      ],
+      "Breadcrumbs": [
+        "BreadcrumbItem",
+        "Breadcrumbs"
+      ],
+      "Button": [
+        "Button",
+        "ButtonGroup",
+        "IconButton",
+        "ToggleButton",
+        "ToggleButtonGroup"
+      ],
+      "Calendar": [
+        "Calendar"
+      ],
+      "Card": [
+        "Card",
+        "ClickableCard",
+        "SelectableCard"
+      ],
+      "Carousel": [
+        "Carousel"
+      ],
+      "Chat": [
+        "ChatComposer",
+        "ChatComposerDrawer",
+        "ChatComposerInput",
+        "ChatDictationButton",
+        "ChatLayout",
+        "ChatLayoutScrollButton",
+        "ChatMessage",
+        "ChatMessageBubble",
+        "ChatMessageList",
+        "ChatMessageMetadata",
+        "ChatSendButton",
+        "ChatSystemMessage",
+        "ChatTokenizedText",
+        "ChatToolCalls"
+      ],
+      "Checkbox": [
+        "CheckboxInput",
+        "CheckboxList",
+        "CheckboxListItem"
+      ],
+      "Citation": [
+        "Citation"
+      ],
+      "Code": [
+        "Code"
+      ],
+      "CodeBlock": [
+        "CodeBlock"
+      ],
+      "Collapsible": [
+        "Collapsible",
+        "CollapsibleGroup"
+      ],
+      "CommandPalette": [
+        "CommandPalette",
+        "CommandPaletteEmpty",
+        "CommandPaletteFooter",
+        "CommandPaletteGroup",
+        "CommandPaletteInput",
+        "CommandPaletteItem",
+        "CommandPaletteList"
+      ],
+      "ContextMenu": [
+        "ContextMenu"
+      ],
+      "DateInput": [
+        "DateInput",
+        "DateRangeInput",
+        "DateTimeInput"
+      ],
+      "Dialog": [
+        "AlertDialog",
+        "Dialog",
+        "DialogHeader"
+      ],
+      "Divider": [
+        "Divider"
+      ],
+      "Drawer": [
+        "Drawer",
+        "DrawerHeader"
+      ],
+      "DropdownMenu": [
+        "DropdownMenu",
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuDivider",
+        "DropdownMenuGroup",
+        "DropdownMenuItem",
+        "DropdownMenuRadioGroup",
+        "DropdownMenuRadioItem",
+        "DropdownMenuSubMenu"
+      ],
+      "EmptyState": [
+        "EmptyState"
+      ],
+      "Field": [
+        "Field",
+        "FieldLabel",
+        "FieldStatus",
+        "InputGroup",
+        "InputGroupText"
+      ],
+      "FileInput": [
+        "FileInput"
+      ],
+      "Heading": [
+        "Heading"
+      ],
+      "HoverCard": [
+        "HoverCard"
+      ],
+      "Icon": [
+        "Icon"
+      ],
+      "InfoTip": [
+        "InfoTip"
+      ],
+      "Item": [
+        "Item"
+      ],
+      "Kbd": [
+        "Kbd"
+      ],
+      "Layout": [
+        "Center",
+        "FormLayout",
+        "Grid",
+        "GridSpan",
+        "HStack",
+        "Layout",
+        "LayoutContent",
+        "LayoutFooter",
+        "LayoutHeader",
+        "LayoutPanel",
+        "Section",
+        "Stack",
+        "VStack"
+      ],
+      "Lightbox": [
+        "Lightbox"
+      ],
+      "Link": [
+        "Link"
+      ],
+      "List": [
+        "List",
+        "ListItem"
+      ],
+      "Markdown": [
+        "Markdown"
+      ],
+      "MetadataList": [
+        "MetadataList",
+        "MetadataListItem"
+      ],
+      "MoreMenu": [
+        "MoreMenu"
+      ],
+      "Navigation": [
+        "MobileNav",
+        "NavIcon",
+        "SideNav",
+        "SideNavCollapseButton",
+        "SideNavHeading",
+        "SideNavItem",
+        "SideNavSection",
+        "TopNav",
+        "TopNavHeading",
+        "TopNavItem",
+        "TopNavMegaMenu",
+        "TopNavMegaMenuFeaturedCard",
+        "TopNavMegaMenuItem",
+        "TopNavMenu"
+      ],
+      "NumberInput": [
+        "NumberInput"
+      ],
+      "Outline": [
+        "Outline"
+      ],
+      "OverflowList": [
+        "OverflowList"
+      ],
+      "Overlay": [
+        "Overlay"
+      ],
+      "Pagination": [
+        "Pagination"
+      ],
+      "Popover": [
+        "Popover"
+      ],
+      "PowerSearch": [
+        "PowerSearch"
+      ],
+      "ProgressBar": [
+        "ProgressBar"
+      ],
+      "Radio": [
+        "RadioList",
+        "RadioListItem"
+      ],
+      "ScrollableArea": [
+        "ScrollableArea"
+      ],
+      "SegmentedControl": [
+        "SegmentedControl",
+        "SegmentedControlItem"
+      ],
+      "Selector": [
+        "ComplexSelector",
+        "MultiSelector",
+        "Selector",
+        "SelectorOption"
+      ],
+      "Skeleton": [
+        "Skeleton"
+      ],
+      "Slider": [
+        "Slider"
+      ],
+      "Spinner": [
+        "Spinner"
+      ],
+      "StatusDot": [
+        "StatusDot"
+      ],
+      "Stepper": [
+        "Step",
+        "Stepper"
+      ],
+      "Switch": [
+        "Switch"
+      ],
+      "Table": [
+        "Table",
+        "TableBody",
+        "TableCell",
+        "TableFooter",
+        "TableHeader",
+        "TableHeaderCell",
+        "TableRow",
+        "TableSelectionToolbar"
+      ],
+      "Tabs": [
+        "Tab",
+        "TabList",
+        "TabMenu"
+      ],
+      "Text": [
+        "Text"
+      ],
+      "TextArea": [
+        "TextArea"
+      ],
+      "TextInput": [
+        "TextInput"
+      ],
+      "Thumbnail": [
+        "Thumbnail"
+      ],
+      "TimeInput": [
+        "TimeInput"
+      ],
+      "Timer": [
+        "Timer"
+      ],
+      "Timestamp": [
+        "Timestamp"
+      ],
+      "Toast": [
+        "Toast"
+      ],
+      "Token": [
+        "Token"
+      ],
+      "Tokenizer": [
+        "Tokenizer"
+      ],
+      "Toolbar": [
+        "Toolbar"
+      ],
+      "Tooltip": [
+        "Tooltip"
+      ],
+      "TreeList": [
+        "TreeList"
+      ],
+      "Typeahead": [
+        "BaseTypeahead",
+        "Typeahead",
+        "TypeaheadItem"
+      ],
+      "Utilities": [
+        "InternationalizationProvider",
+        "LinkProvider",
+        "MediaTheme",
+        "Theme"
+      ],
+      "VisuallyHidden": [
+        "VisuallyHidden"
+      ]
+    },
+    "components": 174,
+    "docs": [
+      "author-a-theme",
+      "browser-support",
+      "color",
+      "elevation",
+      "getting-started",
+      "icons",
+      "illustrations",
+      "is-my-code-good",
+      "motion",
+      "principles",
+      "shape",
+      "spacing",
+      "styling-overview",
+      "theme",
+      "use-a-theme",
+      "use-integrations",
+      "working-with-ai"
+    ]
+  },
+  "connectors": "Not discoverable from disk: the lead checks its own tool list for design connectors (Figma, Canva, …) and adds them to the brief."
+}
