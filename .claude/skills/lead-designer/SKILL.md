@@ -49,10 +49,18 @@ toward its own house style.
 - If the project already has an orchestrator or ownership rules (a game-director skill, LANES.md,
   CODEOWNERS), the pass runs under them: follow their artifact and approval rules for the files
   they own, such as token sources.
-- Find the skills: look in `.claude/skills/` and `~/.claude/skills/` (including `synced/*/`) for
-  `hallmark`, `unslop`, `impeccable`, `astryx`, `awwwards`, `game-feel`, and whether the `astryx`
-  command exists. Record each skill's directory as an absolute path. A missing skill means its lens
-  is skipped and the report says so. Never install one mid-run without asking.
+- **Take the inventory first:** `node <this-skill-dir>/scripts/inventory.mjs --project <root> --out
+  .design/<slug>/inventory`. It finds every design skill and plugin wherever it is installed (project,
+  user, synced from claude.ai, plugins), lists what each one holds (hallmark's themes and page shapes,
+  impeccable's commands, awwwards' references, theme-factory's themes, unslop's rule sections), asks
+  the `astryx` CLI for its components, templates, themes and docs, and scans the project's own
+  authority files, tokens, Lottie, fonts, icons, audio and screenshots. It writes `inventory.md` (for
+  agents), `inventory.json`, and `inventory.html` / `inventory.png` (a contact sheet to show people).
+  Read `inventory.md` before staffing: **a finding whose fix already exists as an asset (a project
+  Lottie, a token, an astryx pattern, a hallmark pattern) must use that asset, never a new one.**
+- Then add what no disk scan can see: design connectors in your own tool list (Figma, Canva, …).
+- From the inventory, record each skill's directory as an absolute path for the brief. A missing
+  skill means its lens is skipped and the report says so. Never install one mid-run without asking.
 - Capture the **before** state: full-page screenshots of every screen in scope into
   `.design/<slug>/before/`, and keep the URLs. Everyone works from the same captures.
 
@@ -64,7 +72,8 @@ of scope. If the user named no target, pick the surfaces where an improvement is
 
 ### 2. Audit (Tier 1, parallel)
 Start all four auditors in **one message** so they run concurrently. Each prompt is: the full text
-of its `agents/<name>.md`, then the brief, then the capture paths. Ask each to return its findings
+of its `agents/<name>.md`, then the brief, then the capture paths, then the path of
+`inventory.md`, which every agent reads before proposing a fix. Ask each to return its findings
 as the table its brief defines and nothing else. Auditors never edit files.
 
 ### 3. Rulings (you)
