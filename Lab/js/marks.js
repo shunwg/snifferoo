@@ -29,6 +29,8 @@ const MK_ICON = {
   speakerOff: '<path d="M4 9.5h3.6L12.5 5v14l-4.9-4.5H4z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/>',
   board: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/>',
   phone: '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.2"/><path d="M10.4 18h3.2"/>',
+  phones: '<rect x="2.6" y="5.2" width="8.4" height="14.6" rx="1.8"/><path d="M5.6 17h2.4"/><rect x="13" y="5.2" width="8.4" height="14.6" rx="1.8"/><path d="M16 17h2.4"/><path d="M8.6 2.8c2-1 4.8-1 6.8 0"/>',
+  globe: '<circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6"/><path d="M12 3.2c2.6 2.4 3.9 5.3 3.9 8.8s-1.3 6.4-3.9 8.8c-2.6-2.4-3.9-5.3-3.9-8.8s1.3-6.4 3.9-8.8z"/>',
   slip: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19"/><path d="M9 12.5h7M9 16h5"/>',
   lock: '<path d="M5 4h14v9.5c0 4-3 6.2-7 7.5-4-1.3-7-3.5-7-7.5z"/><circle cx="12" cy="10.6" r="2.1"/><path d="M12 12.7v3"/>',
 };

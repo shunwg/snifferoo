@@ -212,7 +212,8 @@
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 [data-skin="protokoll"] .banner.gm { background: var(--pk-papir-lys); color: var(--pk-asur); border: var(--pk-stroke-gold) dashed var(--pk-asur); }
-[data-skin="protokoll"] .banner.ok { background: var(--pk-papir-lys); color: var(--pk-blekk); border-color: var(--pk-blekk); }
+/* A status line, not a control: no outline, so it never reads as a button. */
+[data-skin="protokoll"] .banner.ok { background: transparent; color: var(--pk-blekk); border-color: transparent; justify-content: flex-start; padding-left: 0; }
 /* Error banners paint a classic token inline; under the skin an error is segl. */
 [data-skin="protokoll"] .banner[style*="--color-timer-urgent"] {
   background: var(--pk-segl-lys) !important; color: var(--pk-segl); border-color: var(--pk-segl);
@@ -600,3 +601,7 @@
   font: 700 15px var(--pk-font-body); cursor: pointer;
 }
 [data-skin="protokoll"] .pk-intro-skip:focus-visible { outline: 3px solid var(--pk-gull); outline-offset: 3px; }
+/* 03 MODE: one drawn glyph per door in a fixed 48 px column so titles align. */
+[data-skin="protokoll"] .pk-modeic { width: 48px; justify-content: center; align-items: center; color: var(--pk-blekk); }
+[data-skin="protokoll"] .modebtn[data-mode="friends"] .pk-modeic,
+[data-skin="protokoll"] .modebtn[data-mode="open"] .pk-modeic { color: var(--pk-asur); }

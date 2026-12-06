@@ -18,8 +18,11 @@ const {
 const X0 = 0, X1 = 76, Y0 = 0, Y1 = 56, H = 26, R = 8, WT = 2.6;
 const D = 58, LT = 2.2, HY = Y0 - 1, LID_REST = 92, LID_MAX = 116, REACH = 70;
 const MAX = 8, TH = 3.4, TENT = 2.6, SU = 15, SV = 10, DROP = H + 46, STEP = 30, STAG = 45;
-const ROT = [-18, 14, -5, 16, -10, 5, -17, 11], OFF = [[-7, -5], [7, -7], [0, 1], [3, 4], [-5, -3], [6, 1], [-4, 4], [1, -2]];
+// The first three lie apart so a count of 1, 2 or 3 reads at a glance; later ones pile on top.
+const ROT = [-14, 12, -4, 16, -10, 5, -17, 11], OFF = [[-12, -6], [12, -7], [0, 1], [5, -2], [-6, -1], [8, 2], [-4, -4], [1, -1]];
 const CX = 31, CY = 20;
+// The pile rests on a false floor so the front wall never hides the first slips.
+const FLOOR = 7;
 
 /** Left-to-right order for a run of screen points. */
 const LR = (pts) => (pts[0][0] <= pts[pts.length - 1][0] ? pts : pts.slice().reverse());
@@ -66,7 +69,7 @@ function lidPose(P, a) {
 /** Slip i folded in two, lying at height z: its outline and the ridge of the fold. */
 function slipPose(P, i, z) {
   const r = (ROT[i] * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r), [ox, oy] = OFF[i];
-  const w = (u, v, h) => P(CX + ox + u * c - v * s, CY + oy + u * s + v * c, z + h);
+  const w = (u, v, h) => P(CX + ox + u * c - v * s, CY + oy + u * s + v * c, FLOOR + z + h);
   const pts = [w(-SU, -SV, 0), w(-SU, SV, 0), w(0, SV, TENT), w(SU, SV, 0), w(SU, -SV, 0), w(0, -SV, TENT)];
   const out = hull(pts);
   return { sil: poly(fillet(out, out.map(() => 1.2), 3)), ridge: seg(w(0, -SV, TENT), w(0, SV, TENT)) };

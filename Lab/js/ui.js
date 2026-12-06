@@ -814,16 +814,24 @@ SCREENS.LANG = () => {
    — and the open room already gives you bots when you are the only one in it.
    As a MENU entry it asked the player to pick their opponents' species before
    they had picked a game, which is a question nobody arrives wanting to answer. */
+/* The door glyph. Classic keeps its CSS phones; Protokoll draws one stroke icon per
+   door in a fixed column, so the three titles line up and the two networked doors
+   no longer share a picture. */
+function modeIco(name, phones) {
+  if (skinOn()) return `<span class="phones pk-modeic">${mkIcon(name, 36)}</span>`;
+  const p = ['<span class="phoneico"></span>', '<span class="phoneico p2"></span>', '<span class="phoneico p3"></span>'];
+  return `<span class="phones">${p.slice(0, phones).join("")}</span>`;
+}
 SCREENS.MODE = () => {
   shell(`<h2>${t("mode")}</h2>
    <button class="btn modebtn" data-mode="hotseat">
-     <span class="phones"><span class="phoneico"></span></span>
+     ${modeIco("phone", 1)}
      <span><b>${t("hotseatName")}</b><small>${t("hotseatSub")}</small></span></button>
    <button class="btn modebtn" data-mode="friends">
-     <span class="phones"><span class="phoneico"></span><span class="phoneico p2"></span><span class="phoneico p3"></span></span>
+     ${modeIco("phones", 3)}
      <span><b>${t("modeFriends")}</b><small>${t("modeFriendsSub")}</small></span></button>
    <button class="btn modebtn" data-mode="open">
-     <span class="phones"><span class="phoneico"></span><span class="phoneico p2"></span><span class="phoneico p3"></span></span>
+     ${modeIco("globe", 3)}
      <span><b>${t("modeOpen")}</b><small>${t("modeOpenSub")}</small></span></button>
    <div style="flex:1"></div>`);
   app.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => {
@@ -1335,7 +1343,7 @@ SCREENS.WAIT = () => {
   shell(`
    <h2>${t("roundN", G.round)}</h2>
    <div class="card"><div class="word" style="font-size:34px">${esc(G.card.prompt)}</div>
-     ${watching ? watchingBanner("margin:10px 0 0") : `<div class="banner ok" style="margin:10px 0 0">${tick()}</div>`}</div>
+     ${watching ? watchingBanner("margin:10px 0 0") : `<div class="banner ok" style="margin:10px 0 0">${tick()}${skinOn() ? ` ${t("bluffIn")}` : ""}</div>`}</div>
    ${clockHtml("clockWait")}
    <div class="card">
      <div class="chiprow">
