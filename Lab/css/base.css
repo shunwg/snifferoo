@@ -45,12 +45,12 @@
 /* A secondary button inside a card is a card citizen: light text, light rule. */
 .card .btn.secondary, .opt .btn.secondary {
   color: var(--color-text-on-surface);
-  box-shadow: inset 0 0 0 1px #ffffff2e;
+  box-shadow: inset 0 0 0 1px var(--color-paper-18);
 }
-.card .btn.secondary:active, .opt .btn.secondary:active { background: #ffffff10; }
+.card .btn.secondary:active, .opt .btn.secondary:active { background: var(--color-paper-6); }
 /* Chips and pills likewise. */
 .card .pchip, .card .ratingpill, .opt .ratingpill {
-  color: var(--color-text-secondary-on-surface); border-color: #ffffff2e;
+  color: var(--color-text-secondary-on-surface); border-color: var(--color-paper-18);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -90,6 +90,10 @@ body {
    three icon buttons never shrink; they are 44 px touch targets (DESIGN §9). */
 @media (max-width: 400px) { .brand .small { display: none; } }
 @media (max-width: 390px) { .brand > span { display: none; } }
+/* The brand side yields; the icon cluster never wraps or shrinks — at 200 % zoom
+   a wrapped cluster used to drop onto the content (WCAG 1.4.10). */
+.topbar > .topbar-brand { flex: 1 1 auto; min-width: 0; }
+.topbar-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; }
 /* No drop-shadow: LOGO() draws its own hard offset shadow so the mark is
    self-contained wherever it appears (topbar, hero, standalone bundle). */
 .brand .small { font-weight: 500; }
@@ -140,6 +144,10 @@ h2 { font-weight: var(--type-h2-weight); font-size: var(--type-h2-size); margin:
   font-weight: var(--type-card-word-weight); line-height: var(--type-card-word-line-height);
   word-break: break-word; color: var(--color-text-on-surface); letter-spacing: var(--type-card-word-tracking);
 }
+/* Two display sizes above h1, from tokens (type.hero, type.stat): the title on
+   Home and the Winner screen, and a single headline number (Profile rating). */
+.hero-title { font-size: var(--type-hero-size); font-weight: var(--type-hero-weight); }
+.stat-num { font-size: var(--type-stat-size); font-weight: var(--type-stat-weight); }
 
 /* The primary action is simply the BRIGHTEST thing on the screen. In monochrome
    that is the entire hierarchy — there is no "yellow means go" left, so value
@@ -156,12 +164,17 @@ h2 { font-weight: var(--type-h2-weight); font-size: var(--type-h2-size); margin:
               background var(--motion-dur-button-press);
 }
 .btn:active:not(:disabled) { transform: translateY(2px); opacity: .88; }
-.btn:disabled { opacity: .28; cursor: default; }
+/* Unavailable, not faded: a faded primary still reads as the primary. An
+   outline in the quiet text colour says "not now" at full legibility. */
+.btn:disabled, .btn.secondary:disabled, .btn.gm:disabled {
+  opacity: 1; background: transparent; color: var(--color-text-secondary);
+  box-shadow: inset 0 0 0 1px var(--color-hairline); cursor: default; transform: none;
+}
 .btn.secondary {
   background: transparent; color: var(--color-text-on-bg);
   box-shadow: inset 0 0 0 1px var(--color-hairline); font-weight: 500;
 }
-.btn.secondary:active { background: #00000008; }
+.btn.secondary:active { background: var(--color-shade-3); }
 .btn.gm { background: var(--color-accent-gm); color: var(--color-text-on-surface); }
 .btn.pulse:not(:disabled) { animation: pulse var(--motion-dur-armed-pulse) ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
@@ -189,7 +202,13 @@ input:focus, textarea:focus { outline: 2px solid var(--color-accent-turn); outli
   /* Elements whose ONLY path to visibility is an animation must be shown outright,
      or Reduced-Motion players never see them (e.g. the vote options). */
   .stagger, .opt.stagger { opacity: 1 !important; }
+  /* Pops become crossfades, not hard cuts (DESIGN §9). Opacity only, no
+     transform; the extra specificity + !important beats the blanket rule. */
+  .opt.pop, .opt.truth-enter, #app .pop, #app .truth-enter {
+    animation: rmFade var(--motion-dur-fade-in) ease-out both !important;
+  }
 }
+@keyframes rmFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- numbers that change ----------
    Proportional digits re-flow the line every tick, so a counting score visibly

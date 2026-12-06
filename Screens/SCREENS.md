@@ -31,13 +31,13 @@ Skjermene er *poserte*: faste spillere (Åse, Markus, Ingrid, Jonas), faste poen
 | 10 | `WAIT` | Venterommet | Party: chips tikker inn, spillmesteren dikter | [10](png/10-wait.png) |
 | 11 | `VOTE` | Avstemning | A/B/C-alternativer, eget svar skjult | [11](png/11-vote.png) |
 | 12 | `VOTEWAIT` | Stemmene tikker inn | Live-telling per alternativ | [12](png/12-votewait.png) |
-| 13 | `REVEAL` | Avsløringen | Løgn for løgn, voksende neser, sannheten sist | [13](png/13-reveal.png) |
+| 13 | `REVEAL` | Avsløringen | Løgn for løgn, hvem som stemte (initialer), oppslutningen vokser som en sløyfe på rosetten, sannheten sist | [13](png/13-reveal.png) |
 | 14 | `BOARD` | Brettet | Brikker hopper, +poeng-chips, «Neste runde» | [14](png/14-board.png) |
 | 15 | `OMKAMP` | Omkamp | Uavgjort forbi mål → én brutal ekstrarunde | [15](png/15-omkamp.png) |
-| 16 | `WINNER` | Vinner | Seier, poengliste, Gullnesen til beste løgner | [16](png/16-winner.png) |
+| 16 | `WINNER` | Vinner | Seier med krone i poenglista, «Størst oppslutning» til den rommet trodde mest på (skjules ved 0) | [16](png/16-winner.png) |
 | 17 | `RULES` | Slik spiller du | Illustrert 30-sekunders regelgjennomgang | [17](png/17-rules.png) |
 | 18 | `ABOUT` | Om | Kreditering + personvernlinja | [18](png/18-about.png) |
-| 19 | `PROFILE` | Profilen din | Rating + tier, toppnotering, spill/seire/neser, siste 10 endringer, «Slett profilen» (PRD §2.1) | [19](png/19-profile.png) |
+| 19 | `PROFILE` | Profilen din | Rating + tier, toppnotering (når den slår ratingen), spill/seire/oppslutning, siste 10 endringer, «Slett profilen» (PRD §2.1) | [19](png/19-profile.png) |
 | 20 | `HOST_LOBBY` | Vertens lobby | Romkode, delbar lenke, navnefelt, spillerliste med rating, robot-utfyll, «Start spillet» (låst under 3 spillere) | [20](png/20-host_lobby.png) |
 | 21 | `JOIN` | Bli med | Kodefelt (fylles av delelenka), navn, kobler-til/feilet — og alltid en vei ut til robotspill | [21](png/21-join.png) |
 | 22 | `LOBBY_WAIT` | Venter på verten | Klientens lobby: romkode + hvem som er inne | [22](png/22-lobby_wait.png) |

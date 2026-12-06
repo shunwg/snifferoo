@@ -8,7 +8,7 @@
   display: flex; gap: 16px; align-items: center; margin-top: 10px;
   transition: background var(--motion-dur-button-press), transform var(--motion-dur-button-press);
 }
-.modebtn:active { transform: translateY(2px); background: #0000000a; }
+.modebtn:active { transform: translateY(2px); background: var(--color-bg-layers-glow-primary); }
 .modebtn small { display: block; font-weight: 400; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.45; }
 .modebtn b { font-size: 17px; font-weight: 600; }
 .phones { flex: none; display: flex; gap: 4px; align-items: flex-end; }
@@ -40,7 +40,7 @@
    own the drama (DESIGN.md §5 boldness budget). */
 .ratingpill {
   display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px;
-  background: rgba(0,0,0,.04); border: 1px solid var(--color-text-secondary);
+  background: var(--color-bg-layers-glow-primary); border: 1px solid var(--color-text-secondary);
   color: var(--color-text-secondary); font-size: 13px; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -75,7 +75,7 @@
 .clockbar {
   --clockcol: var(--color-timer-calm);
   height: 8px; border-radius: 999px; overflow: hidden;
-  background: rgba(0,0,0,.10);
+  background: var(--color-shade-10);
   transition: height var(--motion-dur-timer-tick) linear;
 }
 .clockbar .clockfill {
@@ -102,7 +102,6 @@
               background var(--spring-chip-flip-duration), box-shadow var(--spring-chip-flip-duration);
   color: var(--color-text-on-bg);
 }
-.card .pchip { color: var(--color-text-on-surface); background: transparent; border-color: #00000022; }
 /* The identity token. Eight greys alone would be a guessing game at 14 px, so the
    player INITIAL is drawn inside — the mark carries the identity and the value
    only reinforces it (DESIGN.md §9, DESIGN-DIRECTION.md §7). */
@@ -116,6 +115,14 @@
   background: var(--color-accent-truth); color: var(--color-text-on-surface); border-color: var(--color-accent-truth);
   transform: rotateX(360deg) scale(1.04);
 }
+/* In a card the black `done` plate vanished into the black card (~1.1:1). The
+   win state flips to the light plate there instead, so it still reads. */
+.card .pchip.done {
+  background: var(--color-text-on-surface); color: var(--color-text-on-bg); border-color: var(--color-text-on-surface);
+}
+/* A rating pill riding a done chip is on that light plate, not on the card:
+   it takes the chip's ink, as it does on the white page (was #A8A8B0, 2.0:1). */
+.card .pchip.done .ratingpill { color: var(--color-text-on-bg); border-color: var(--color-shade-30); }
 
 .seg { display: flex; gap: 8px; margin: 8px 0; }
 .seg button {
@@ -160,8 +167,11 @@
   box-shadow: inset 0 0 0 2.5px var(--color-text-on-surface);
 }
 .opt.truth .letter { background: var(--color-text-on-surface); color: var(--color-accent-truth); box-shadow: none; }
-.opt.bluff { background: var(--color-surface-sunk); opacity: .62; }
-.opt.decoy { background: var(--color-surface-sunk); opacity: .78; box-shadow: inset 0 0 0 1.5px var(--color-text-on-surface); }
+/* Opaque plates: the plate sinks, the text never fades (DESIGN §2, §9 4.5:1).
+   Bluff vs decoy is carried by the dashed edge, not by opacity. */
+.opt.bluff { background: var(--color-surface-sunk); }
+.opt.decoy { background: var(--color-surface-sunk); box-shadow: inset 0 0 0 1.5px var(--color-text-on-surface); }
+.truth-label { color: var(--color-text-on-surface); }
 .opt.decoy .letter { box-shadow: none; border: 1.5px dashed var(--color-text-on-surface); }
 
 .pop { animation: pop var(--spring-reveal-pop-duration) var(--spring-reveal-pop-ease); }
@@ -169,8 +179,10 @@
 .stagger { opacity: 0; animation: rise var(--motion-dur-option-rise) var(--spring-option-stagger-ease) forwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* Truth's dramatic entrance: dim + blur the losers, then the truth settles 1.06→1.0 (DESIGN §7) */
-.reveal.truth-shown .opt:not(.truth) { opacity: .45; filter: blur(1.5px); transition: opacity .3s ease, filter .3s ease; }
+/* Truth's entrance: it settles 1.06→1.0 (DESIGN §7). The losers are no longer
+   dimmed or blurred: blur erased the authors mid-argument and the fade broke
+   4.5:1. The truth already wins by its ring, its label and this settle beat.
+   (lead-pass-01 R5, Lab/DIVERGENCE.md.) */
 .opt.truth-enter { animation: truthSettle var(--spring-truth-reveal-duration) var(--spring-truth-reveal-ease) both; }
 @keyframes truthSettle { 0% { transform: scale(1.06); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
 
@@ -182,10 +194,12 @@
 @keyframes gmTint { 0% { opacity: 0; } 45% { opacity: .5; } 100% { opacity: 0; } }
 
 .votedots { display: flex; gap: 4px; margin-top: 7px; flex-wrap: wrap; align-items: center; }
-.votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #00000033; }
+/* The ring keeps a dark player grey from dissolving into the sunk plate (~1.1:1).
+   box-shadow, not border, so the token keeps its size. */
+.votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-shade-20); box-shadow: 0 0 0 1.5px var(--color-text-on-surface); }
 .votedots .dot.land { animation: dotPop var(--spring-tally-pop-duration) var(--spring-tally-pop-ease) both; }
 @keyframes dotPop { 0% { transform: scale(.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-.author { display: flex; align-items: center; gap: 9px; margin-top: 9px; font-weight: 600; font-size: 14px; }
+.author { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 9px; font-weight: 600; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
 
 /* THE BADGE + THE SASH — the signature, replacing the Monk's face and Nose.
 
@@ -292,15 +306,14 @@
 .handover {
   position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 24px; z-index: 50;
-  background: radial-gradient(500px 400px at 50% 30%, #2d2d32, var(--color-bg) 75%);
+  background: radial-gradient(500px 400px at 50% 30%, var(--color-bg-layers-handover-glow), var(--color-bg) 75%);
 }
 .holdbtn {
   width: 156px; height: 156px; border-radius: 50%; border: none; cursor: pointer; margin-top: 28px;
   font: inherit; font-weight: 700; font-size: 16px; color: var(--color-text-on-surface);
-  background: conic-gradient(var(--color-accent-turn) calc(var(--p, 0) * 1%), #00000018 0);
+  background: conic-gradient(var(--color-accent-turn) calc(var(--p, 0) * 1%), var(--color-shade-9) 0);
   display: flex; align-items: center; justify-content: center;
   user-select: none; -webkit-user-select: none; touch-action: none;
-  box-shadow: 0 6px 0 rgba(0,0,0,.18);
 }
 .holdbtn .inner {
   width: 122px; height: 122px; border-radius: 50%; background: var(--color-accent-turn);
@@ -330,20 +343,21 @@
 
 /* The word, kept present through voting and the reveal (ui.js wordChip()).
    A card, not a banner: it is the same object the GM and the bluffers saw, just
-   quieter — same paper, same ink border, one line. The eyebrow keeps it from
+   quieter — same plane, no outline, no offset shadow (DESIGN §2). The eyebrow keeps it from
    reading as one of the answer options. */
 .wordchip {
   display: flex; align-items: baseline; gap: 10px;
   background: var(--color-surface); color: var(--color-text-on-surface);
-  border: 2.5px solid var(--color-border); border-radius: var(--radius-button);
-  box-shadow: var(--shadow-hard);
+  border-radius: var(--radius-button);
   padding: 8px 14px; margin-bottom: 10px;
   min-width: 0;
 }
 .wordchip .eyebrow { flex: none; }
 .wordchip .w {
   font-weight: 700; font-size: 22px; letter-spacing: -.01em;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  /* Wraps, never truncates: a long compound is the whole point of the round
+     and must survive Dynamic Type XL (DESIGN §9). */
+  white-space: normal; overflow-wrap: anywhere; min-width: 0;
 }
 /* At Dynamic Type XL the eyebrow and a long compound word cannot share a line. */
 @media (max-width: 380px) {

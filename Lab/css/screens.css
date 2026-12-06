@@ -78,8 +78,8 @@
           mask: var(--mark-gavel) center / 62% no-repeat;
 }
 @keyframes goalglow {
-  0%, 100% { box-shadow: 0 0 0 0 #FFFFFF00, inset 0 0 0 2px #FFFFFF55; }
-  50%      { box-shadow: 0 0 0 9px #FFFFFF26, 0 0 20px 5px #FFFFFF44, inset 0 0 0 2px #ffffff; }
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-paper-0), inset 0 0 0 2px var(--color-paper-33); }
+  50%      { box-shadow: 0 0 0 9px var(--color-paper-15), 0 0 20px 5px var(--color-paper-27), inset 0 0 0 2px var(--color-bg); }
 }
 
 /* ---------- pawns: domed physical pieces ---------- */
@@ -94,7 +94,7 @@
   border: 0; z-index: 5;
   transition: left var(--spring-pawn-hop-duration) var(--spring-pawn-hop-ease),
               top var(--spring-pawn-hop-duration) var(--spring-pawn-hop-ease);
-  box-shadow: 0 1px 3px rgba(0,0,0,.30);
+  box-shadow: 0 1px 3px var(--color-shade-30);
 }
 /* THE LEADER WEARS THE RAT. This is the one place on the board the animal
    appears, which is exactly the dose DESIGN-DIRECTION.md §3 asks for: a rat
@@ -117,16 +117,44 @@
 /* ---------- scoreboard ---------- */
 .scoreline {
   display: flex; justify-content: space-between; font-weight: 600; padding: 7px 2px;
-  border-bottom: 1.5px dashed #00000018; align-items: center; font-variant-numeric: tabular-nums;
+  border-bottom: 1.5px dashed var(--color-shade-9); align-items: center; font-variant-numeric: tabular-nums;
 }
+/* Text wraps inside the row instead of spilling out of the card at 200 % zoom
+   (WCAG 1.4.10). */
+.scoreline { flex-wrap: wrap; gap: 4px 10px; }
+.scoreline > span, .scoreline > dt, .scoreline > dd { min-width: 0; overflow-wrap: anywhere; }
 .scoreline b {                               /* the +delta — a turnYellow chip you win */
   background: var(--color-accent-turn); color: var(--color-text-on-surface);
   border: 2px solid var(--color-border); border-radius: var(--radius-chip);
   padding: 1px 9px; 
 }
 
+/* ---------- Winner (16) ---------- */
+/* The standings are a real list (screen readers announce "list, 4 items"), drawn
+   as the same scorelines. The winner's row is bold and crowned. */
+.standings { list-style: none; padding: 0; margin: 14px 0 0; text-align: left; }
+.standings .scoreline.win { font-weight: 700; }
+/* The award, title / name / detail, left-aligned against its badge. It sits
+   below the winner in weight: the h1 is the moment, this is the footnote. */
+.award { position: relative; display: flex; gap: 14px; align-items: center; text-align: left; }
+.award-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.award-name { font-size: var(--type-h2-size); font-weight: var(--type-hero-weight); letter-spacing: var(--type-h2-tracking); overflow-wrap: anywhere; }
+
+/* ---------- Profile (19) ---------- */
+/* Stats are a <dl>: label/value pairs a screen reader can pair up. Same
+   scoreline look; only the browser's dl/dd indents are reset. */
+.stats { margin: 0 0 14px; }
+.stats dt, .stats dd { margin: 0; }
+
 /* ---------- Home (front of house) ---------- */
 .home-lang { max-width: 230px; margin: 2px auto 0; }
+/* On Home the language toggle must not compete with "Nytt spill", the one
+   filled plate on the screen (DESIGN §2). Selected = an ink hairline + bold
+   text instead of a fill. Scoped here so other segment controls keep theirs. */
+.home-lang button.on {
+  background: transparent; color: var(--color-text-on-bg);
+  border-color: var(--color-text-on-bg); font-weight: 700;
+}
 /* The app icon, on screen. The mark inherits currentColor, so the badge has to
    SET a colour — inheriting the page's light-on-dark text into a near-white
    plate rendered the logo invisible, which is exactly the failure a
@@ -151,7 +179,7 @@
 .linkbtn:focus-visible { outline: 3px solid var(--color-accent-turn); outline-offset: 2px; }
 
 /* ---------- Regler (how-to) ---------- */
-.step { display: flex; gap: 14px; align-items: flex-start; padding: 13px 2px; border-bottom: 1.5px dashed #00000018; }
+.step { display: flex; gap: 14px; align-items: flex-start; padding: 13px 2px; border-bottom: 1.5px dashed var(--color-shade-9); }
 .step:last-of-type { border-bottom: none; }
 .step-n {
   flex: none; width: 36px; height: 36px; border-radius: 50%;
@@ -163,7 +191,7 @@
 .step-b b { display: block; font-size: 16px; margin-bottom: 2px; color: var(--color-text-on-bg); }
 .step-b small { color: var(--color-text-secondary); font-size: 14px; line-height: 1.4; }
 .badge-demo { display: flex; align-items: center; justify-content: center; gap: 30px; margin: 18px 0 8px; }
-.scorerow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1.5px dashed #00000018; }
+.scorerow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1.5px dashed var(--color-shade-9); }
 .scorerow:last-child { border-bottom: none; }
 .pt {
   flex: none; min-width: 44px; text-align: center; padding: 4px 8px; border-radius: var(--radius-chip);
@@ -183,9 +211,9 @@
 .space.landmark { animation: landmarkFlare var(--spring-reveal-pop-duration) var(--spring-reveal-pop-ease) both; }
 .space.landmark .mark { animation: landmarkMark var(--motion-dur-overtake-wobble) var(--spring-tally-pop-ease) both; }
 @keyframes landmarkFlare {
-  0%   { box-shadow: 0 0 0 0 var(--color-accent-turn), inset 0 0 0 rgba(0,0,0,0); }
+  0%   { box-shadow: 0 0 0 0 var(--color-accent-turn), inset 0 0 0 var(--color-shade-0); }
   45%  { box-shadow: 0 0 16px 5px var(--color-accent-turn), inset 0 0 12px rgba(255,197,61,.55); }
-  100% { box-shadow: 0 0 0 0 rgba(0,0,0,0), inset 0 0 0 rgba(0,0,0,0); }
+  100% { box-shadow: 0 0 0 0 var(--color-shade-0), inset 0 0 0 var(--color-shade-0); }
 }
 @keyframes landmarkMark {
   0%   { transform: scale(1) rotate(0deg); }

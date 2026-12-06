@@ -112,9 +112,9 @@ const markRosette = (h = 11) =>
 const markCrown = (h = 11) =>
   `<svg viewBox="0 0 24 18" height="${h}" width="${(h * 1.33).toFixed(0)}" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M2 15.5 0.6 4.2c-.1-.9 1-1.5 1.7-.9L7 7 10.9.9c.5-.8 1.7-.8 2.2 0L17 7l4.7-3.7c.7-.6 1.8 0 1.7.9L22 15.5a1 1 0 0 1-1 .9H3a1 1 0 0 1-1-.9Z"/></svg>`;
 
-const dot = (color, name = "") => {
+const dot = (color, name = "", cls = "") => {
   const ch = String(name).trim().charAt(0).toUpperCase();
-  return `<span class="dot" style="background:${color}">${ch ? esc(ch) : ""}</span>`;
+  return `<span class="dot${cls ? " " + cls : ""}" style="background:${color}">${ch ? esc(ch) : ""}</span>`;
 };
 const app = document.getElementById("app");
 
@@ -548,14 +548,14 @@ function shell(inner, { gm = false } = {}) {
   const canBack = !!backTarget();
   app.innerHTML = `
    <div class="topbar">
-     <span style="display:flex;align-items:center;gap:8px;min-width:0">
+     <span class="topbar-brand" style="display:flex;align-items:center;gap:8px;min-width:0">
        ${canBack ? `<button class="iconbtn backbtn" id="backbtn" aria-label="${t("back")}">←</button>` : ""}
        <span class="brand">${LOGO(22)}<span>${t("title")} <span class="small">· ${t("demo")}</span></span></span>
      </span>
-     <span>
+     <span class="topbar-actions">
        ${NO_HELP_BTN.includes(U.screen) ? "" : `<button class="iconbtn" id="helpbtn" aria-label="${t("rulesTitle")}">?</button>`}
-       ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn">🎨</button>`}
-       <button class="iconbtn" id="mutebtn">${isMuted() ? "🔇" : "🔊"}</button>
+       ${NO_THEME_BTN.includes(U.screen) || (online() && !isHost()) ? "" : `<button class="iconbtn" id="themebtn" aria-label="${t("themeBtn")}"><span aria-hidden="true">🎨</span></button>`}
+       <button class="iconbtn" id="mutebtn" aria-label="${t("soundBtn")}" aria-pressed="${!isMuted()}"><span aria-hidden="true">${isMuted() ? "🔇" : "🔊"}</span></button>
      </span>
    </div>
    ${lateNoteHtml()}
@@ -593,20 +593,20 @@ export function render() {
 SCREENS.HOME = () => {
   shell(`
    <div class="home-lang seg" role="group" aria-label="${t("pickLang")}">
-     <button class="${U.lang === "nb" ? "on" : ""}" data-lang="nb">Norsk</button>
-     <button class="${U.lang === "en" ? "on" : ""}" data-lang="en">English</button>
+     <button class="${U.lang === "nb" ? "on" : ""}" data-lang="nb" aria-pressed="${U.lang === "nb"}">Norsk</button>
+     <button class="${U.lang === "en" ? "on" : ""}" data-lang="en" aria-pressed="${U.lang === "en"}">English</button>
    </div>
    <div style="flex:1"></div>
    <div class="hero">
      <div class="home-badge bob">${LOGO(92)}</div>
      <span class="eyebrow">${t("tagline")}</span>
-     <h1 style="font-size:clamp(40px,12vw,54px)">${t("title")}</h1>
+     <h1 class="hero-title">${t("title")}</h1>
      <p class="sub" style="margin:0">${t("homePitch")}</p>
    </div>
    <div style="flex:1.15"></div>
    <button class="btn" id="hnew">${t("homeNewGame")}</button>
    <button class="btn secondary" id="hrules">${t("homeHowTo")}</button>
-   <button class="linkbtn" id="hprofile">${t("homeProfile")} ${ratingPill()}</button>
+   <button class="linkbtn" id="hprofile">${t("homeProfile")}${(PROFILE.games ?? 0) > 0 ? ` ${ratingPill()}` : ""}</button>
    <button class="linkbtn" id="habout">${t("homeAbout")}</button>`);
   app.querySelectorAll("[data-lang]").forEach((b) => b.onclick = () => {
     if (U.lang === b.dataset.lang) return;
@@ -1297,7 +1297,7 @@ SCREENS.VOTEWAIT = () => {
        <div class="letter">${o.letter}</div>
        <div style="flex:1">${esc(o.text)}
          <div class="votedots">${"<span class='dot land' style='background:var(--color-text-secondary)'></span>".repeat(c)}
-           <span class="small">${c}</span></div></div></div>`;
+           <span class="small">${t("votes", c)}</span></div></div></div>`;
    }).join("")}`, { gm: userIsGm() });
 };
 
@@ -1322,6 +1322,9 @@ SCREENS.REVEAL = () => {
   const shown = seq.slice(0, G.revealIdx);
   const done = G.revealIdx >= seq.length;
   const hostIsBot = ownScreen() && !userIsGm();
+  // shell() rebuilds #app, which drops keyboard/Switch focus to <body> on every
+  // beat. Note whether the reveal button had it, and hand it back below.
+  const hadFocus = ["revealnext", "toboard"].includes(document.activeElement?.id);
   shell(`
    <h2>${t("revealTitle")} <span class="small">· ${G.inOmkamp ? t("omkamp") : t("roundN", G.round)}</span></h2>
    ${wordChip()}
@@ -1334,12 +1337,12 @@ SCREENS.REVEAL = () => {
      const isLast = si === shown.length - 1;
      const enter = isLast ? (isT ? "truth-enter" : "pop") : "";
      return `<div class="opt ${o.kind} ${enter}" style="cursor:default">
-       <div class="letter" style="${isT ? "background:var(--color-accent-truth);color:var(--color-text-on-surface)" : ""}">${o.letter}</div>
+       <div class="letter">${o.letter}</div>
        <div style="flex:1">
-         ${isT ? `<b style="color:var(--color-accent-truth)">✓ ${t("theTruth")}</b><br>` : ""}
+         ${isT ? `<b class="truth-label">✓ ${t("theTruth")}</b><br>` : ""}
          ${esc(o.text)}
-         <div class="votedots">${voters.map((v) => `<span class="dot${isLast ? " land" : ""}" title="${esc(v.name)}" style="background:${v.color}"></span>`).join("")}
-           <span class="small">${voters.length} ${t("votes")}</span></div>
+         <div class="votedots" role="group" aria-label="${esc(t("votersLabel", voters.map((v) => v.name).join(", ")))}"><span aria-hidden="true" style="display:contents">${voters.map((v) => dot(v.color, v.name, isLast ? "land" : "")).join("")}</span>
+           <span class="small">${t("votes", voters.length)}</span></div>
          ${!isT ? `<div class="author">
             ${o.authors.map((a) => {
               const pl = G.players[a]; const gmA = a === G.gm;
@@ -1369,12 +1372,46 @@ SCREENS.REVEAL = () => {
   { gm: userIsGm() || !ownScreen() });
   const tb = document.getElementById("toboard");
   if (tb) tb.onclick = goBoard;
+  if (hadFocus) (document.getElementById("revealnext") || tb)?.focus();
+  revealAnnounce(shown, done);
   const rn = document.getElementById("revealnext");
   if (rn) rn.onclick = () => {
     resetTimers(); doRevealStep();   // re-arms the beat clock itself
     if (ownScreen() && !userIsGm() && G.revealIdx < revealSeq().length) later(autoReveal, TUNING.REVEAL_BEAT_MS);
   };
 };
+
+/* The reveal, for a screen reader. Each beat is a visual event only, so it is
+   spoken once through a polite .sr-live region that lives on <body>: shell()
+   replaces #app wholesale, and a live region re-created with its text already
+   inside is not announced. Keyed on round + beat so a re-render of the same
+   beat (a net broadcast, a theme toggle) does not repeat it. */
+let revealSaid = null;
+function revealAnnounce(shown, done) {
+  let el = document.getElementById("revealsr");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "revealsr"; el.className = "sr-live";
+    el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+    document.body.appendChild(el);
+  }
+  const key = `${G.round}:${G.inOmkamp ? "o" : ""}:${shown.length}`;
+  if (!shown.length || key === revealSaid) return;
+  revealSaid = key;
+  const o = shown[shown.length - 1];
+  const n = Object.values(G.votes).filter((id) => id === o.id).length;
+  let line;
+  if (o.kind === "truth") line = t("revealSrTruth", o.letter, o.text.trim().replace(/[.!?…]+$/, ""), t("votes", n));
+  else {
+    const names = o.authors.map((a) => {
+      const who = a === mySeat() && ownScreen() ? t("you") : G.players[a].name;
+      return a === G.gm ? `${who}, ${t("gmDecoy")}` : who;
+    }).join(", ");
+    line = t("revealSr", o.letter, names, t("votes", n));
+  }
+  if (done && G.gmStole) line += ` ${t("gmSteal")}`;
+  el.textContent = line;
+}
 
 function doRevealStep() {
   const seq = revealSeq();
@@ -1673,14 +1710,21 @@ SCREENS.WINNER = () => {
   shell(`
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
      <div style="display:flex;justify-content:center;margin-bottom:4px">${markRosette(38)}</div>
-     <h1>${G.shared ? t("shared") : t("winner", esc(winners[0]?.name ?? ""))}</h1>
+     <h1 class="hero-title">${G.shared ? t("shared") : t("winner", esc(winners[0]?.name ?? ""))}</h1>
      <p class="sub">${t("restOfYou")}</p>
-     <div class="card backing-card" style="position:relative;display:flex;gap:12px;align-items:center;justify-content:center;">
+     ${liar.backing > 0 ? `<div class="card backing-card award">
        ${badge({ color: liar.color, size: 48, notch: liar.backing, grow: true, tone: "gold" })}
-       <b>${t("topBacking", esc(liar.name))} (${markRosette(12)} ${liar.backing})</b>
-       <span class="backing-fx" id="backingfx"></span></div>
-     <div style="margin-top:14px">${[...G.players].sort((a, b) => b.score - a.score).map((p) => `
-        <div class="scoreline"><span>${dot(p.color, p.name)} ${esc(p.name)}</span><span>${p.score} ${t("pts")}</span></div>`).join("")}</div>
+       <span class="award-text">
+         <span class="eyebrow">${t("topBackingTitle")}</span>
+         <span class="award-name">${esc(liar.name)}</span>
+         <span class="small">${t("topBackingDetail", esc(liar.name), liar.backing)}</span>
+       </span>
+       <span class="backing-fx" id="backingfx"></span></div>` : ""}
+     <ol class="standings" aria-label="${t("standingsLabel")}">${G.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.score - a.p.score).map(({ p, i }) => {
+        const won = (G.winnersIdx ?? []).includes(i);
+        return `
+        <li class="scoreline${won ? " win" : ""}"><span>${dot(p.color, p.name)} ${esc(p.name)}${won ? ` ${markCrown(12)}` : ""}</span><span>${p.score} ${t("pts")}</span></li>`;
+      }).join("")}</ol>
      ${G.ratingMine === undefined ? "" : `<p class="small" style="margin-top:10px">${t("ratingDelta", G.ratingMine)} → ${PROFILE.rating} · ${esc(ratingTier(PROFILE.rating, U.lang))}</p>`}
    </div>
    ${onlineAgainHtml()}`);
@@ -2354,22 +2398,22 @@ SCREENS.PROFILE = () => {
   shell(`
    <h2>${t("profileTitle")}</h2>
    <div class="card" style="text-align:center">
-     <div class="word" style="font-size:44px">${p.rating}</div>
-     <p class="sub" style="margin:2px 0 0">${esc(ratingTier(p.rating, U.lang))}</p>
-     <p class="small">${t("profileBest", p.best)}</p>
+     <div class="word stat-num"><span class="sr-live">${t("profileRating")}: </span>${p.rating ?? 1000}</div>
+     <p class="sub" style="margin:2px 0 0">${esc(ratingTier(p.rating ?? 1000, U.lang))}</p>
+     ${p.best > p.rating ? `<p class="small">${t("profileBest", p.best)}</p>` : ""}
+     ${(p.games ?? 0) === 0 ? `<p class="small" style="margin-bottom:0">${t("profileHint")}</p>` : ""}
    </div>
-   <div class="card">
-     <div class="scoreline"><span>${t("profileGames")}</span><span>${p.games}</span></div>
-     <div class="scoreline"><span>${t("profileWins")}</span><span>${p.wins}</span></div>
-     <div class="scoreline"><span>${t("profileBacking")}</span><span>👃 ${p.nose}</span></div>
-   </div>
+   <dl class="card stats">
+     <div class="scoreline"><dt>${t("profileGames")}</dt><dd>${p.games ?? 0}</dd></div>
+     <div class="scoreline"><dt>${t("profileWins")}</dt><dd>${p.wins ?? 0}</dd></div>
+     <div class="scoreline"><dt>${t("profileBacking")}</dt><dd>${markRosette(14)} ${p.backing ?? 0}</dd></div>
+   </dl>
    ${last.length ? `<div class="card"><b>${t("profileLast")}</b>
      <div class="chiprow" style="margin-top:8px">${last.map((h) => `
        <span class="pchip ${h.d >= 0 ? "done" : ""}">${h.d >= 0 ? "+" : ""}${h.d}</span>`).join("")}</div></div>` : ""}
-   <p class="small">${t("profilePrivacy")}</p>
+   <p class="small">${AUTH.status === "signed-in" ? `${t("signinPrivacy")} ${t("profileErase")}` : t("profilePrivacy")}</p>
    <div style="flex:1"></div>
-   <button class="btn secondary" id="wipeprofile">${t("profileWipe")}</button>
-   <button class="linkbtn" id="profback">${t("back")}</button>`);
+   <button class="linkbtn" id="wipeprofile">${t("profileWipe")}</button>`);
   document.getElementById("wipeprofile").onclick = () => {
     // Deliberately destructive and deliberately one tap: the moment we persist
     // an identifier, an easy way to erase it stops being a nicety (PRD §10).
@@ -2377,7 +2421,6 @@ SCREENS.PROFILE = () => {
     U.myPid = PROFILE.pid;
     play("error"); render();
   };
-  document.getElementById("profback").onclick = () => { U.screen = U.rulesReturn; play("back"); render(); };
 };
 
 /* ---------- showmanship helpers (RM-guarded) ---------- */
