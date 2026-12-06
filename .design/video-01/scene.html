@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=720, height=1280">
+<title>Les rommet — scene</title>
+<!-- Gloock + Atkinson Hyperlegible (OFL 1.1), base64 @font-face from the Lab. -->
+<link rel="stylesheet" href="../../Lab/vendor/protokoll-fonts.css">
+<style>
+  :root {
+    --eik: #2A1C14; --gull: #D9A93C; --papir: #F4EFE3; --segl: #9C2A22; --asur: #23408E;
+    --natt: #0d0907;
+  }
+  html, body { margin: 0; padding: 0; background: var(--natt); overflow: hidden; }
+  #stage { position: relative; width: 720px; height: 1280px; overflow: hidden; background: var(--natt); }
+  canvas { position: absolute; inset: 0; width: 720px; height: 1280px; display: block; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  #vignette { background: radial-gradient(ellipse 85% 70% at 50% 42%, rgba(0,0,0,0) 52%, rgba(5,3,2,0.62) 100%); }
+  #grain { opacity: 0.05; mix-blend-mode: soft-light; background-size: 256px 256px; }
+  #scrim { top: auto; height: 640px; bottom: 0;
+    background: linear-gradient(to bottom, rgba(10,7,5,0) 0%, rgba(10,7,5,0.7) 36%, rgba(10,7,5,0.92) 62%, rgba(10,7,5,0.95) 100%); }
+  #cap { position: absolute; left: 64px; right: 64px; bottom: 112px; color: var(--papir); }
+  #cap .kicker { font: 700 17px/1 'Atkinson Hyperlegible', sans-serif; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--gull); margin-bottom: 14px; }
+  #cap .rule { width: 64px; height: 3px; background: var(--gull); margin-bottom: 20px; }
+  #cap .l1 { font: 400 48px/1.12 'Gloock', serif; text-wrap: balance; }
+  #cap .l2 { font: 400 43px/1.16 'Gloock', serif; margin-top: 16px; text-wrap: balance; }
+  #cap .src { font: 400 21px/1.3 'Atkinson Hyperlegible', sans-serif; color: rgba(244,239,227,0.82);
+    margin-top: 18px; }
+  #cap .seal { background: var(--segl); color: var(--papir); padding: 0 10px 2px; border-radius: 4px;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  #cap .part { will-change: opacity, transform; }
+  #endcard { background: var(--eik); display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; color: var(--papir); }
+  #endcard .inner { transform: translateY(-40px); display: flex; flex-direction: column; align-items: center; }
+  #endcard img { width: 196px; height: auto; display: block; margin-bottom: 44px; }
+  #endcard .title { font: 400 96px/1 'Gloock', serif; letter-spacing: 0.005em; }
+  #endcard .rule { width: 72px; height: 3px; background: var(--gull); margin: 34px 0 30px; }
+  #endcard .tag { font: 400 36px/1.25 'Atkinson Hyperlegible', sans-serif; color: var(--gull); }
+  #fade { background: var(--natt); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="720" height="1280"></canvas>
+  <div class="layer" id="vignette"></div>
+  <div class="layer" id="grain"></div>
+  <div class="layer" id="scrim"></div>
+  <div id="cap">
+    <div class="part kicker" id="capK"></div>
+    <div class="part rule" id="capR"></div>
+    <div class="part l1" id="capL1"></div>
+    <div class="part l2" id="capL2"></div>
+    <div class="part src" id="capS"></div>
+  </div>
+  <div class="layer" id="endcard">
+    <div class="inner">
+      <img id="ecLogo" alt="">
+      <div class="title" id="ecTitle">Ordføreren</div>
+      <div class="rule" id="ecRule"></div>
+      <div class="tag" id="ecTag"></div>
+    </div>
+  </div>
+  <div class="layer" id="fade"></div>
+</div>
+
+<script type="module">
+import * as THREE from './three.module.js';
+
+/* ------------------------------------------------------------------ utilities */
+const W = 720, H = 1280;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const easeIO = (u) => { u = clamp(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const easeSine = (u) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(u));
+const easeOut = (u) => 1 - Math.pow(1 - clamp(u), 3);
+const win = (t, a, b, r = 0.3) => smooth(a, a + r, t) * (1 - smooth(b - r, b, t));
+function hash(i, s) { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }
+function vnoise(t, s) { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return lerp(hash(i, s), hash(i + 1, s), u) * 2 - 1; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ------------------------------------------------------------------ palette */
+const C = {
+  eik: '#2A1C14', gull: '#D9A93C', papir: '#F4EFE3', segl: '#9C2A22', asur: '#23408E',
+  vert: '#2F5F3E', purpur: '#5E3B6E', tenne: '#8A4B1E', natt: '#0d0907',
+};
+
+/* ------------------------------------------------------------------ renderer */
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(C.natt);
+scene.fog = new THREE.FogExp2(C.natt, 0.075);
+const camera = new THREE.PerspectiveCamera(44, W / H, 0.05, 40);
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, ...o });
+function mesh(geo, material, { cast = true, receive = true } = {}) {
+  const m = new THREE.Mesh(geo, material); m.castShadow = cast; m.receiveShadow = receive; return m;
+}
+
+/* ------------------------------------------------------------------ textures (seeded) */
+function woodTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const g = c.getContext('2d'); const r = mulberry32(7);
+  g.fillStyle = '#5a3c27'; g.fillRect(0, 0, 1024, 1024);
+  // planks running one way, with grain lines
+  for (let p = 0; p < 6; p++) {
+    const y0 = p * 1024 / 6; const tone = 0.88 + r() * 0.2;
+    g.fillStyle = `rgba(${Math.round(96 * tone)},${Math.round(64 * tone)},${Math.round(42 * tone)},1)`;
+    g.fillRect(0, y0, 1024, 1024 / 6);
+    for (let k = 0; k < 70; k++) {
+      const y = y0 + r() * 1024 / 6; const a = 0.04 + r() * 0.1; const amp = 2 + r() * 6; const fr = 0.004 + r() * 0.01;
+      g.strokeStyle = r() < 0.5 ? `rgba(30,18,10,${a})` : `rgba(150,105,65,${a * 0.7})`;
+      g.lineWidth = 0.6 + r() * 1.8; g.beginPath();
+      for (let x = 0; x <= 1024; x += 16) { const yy = y + Math.sin(x * fr + k) * amp; x ? g.lineTo(x, yy) : g.moveTo(x, yy); }
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(15,8,4,0.55)'; g.fillRect(0, y0, 1024, 2);
+  }
+  // fine noise to break banding
+  const id = g.getImageData(0, 0, 1024, 1024); const d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * 10; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(id, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function slipTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 360;
+  const g = c.getContext('2d'); const r = mulberry32(11);
+  g.fillStyle = C.papir; g.fillRect(0, 0, 256, 360);
+  const id = g.getImageData(0, 0, 256, 360); const d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (r() - 0.5) * 8; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(id, 0, 0);
+  g.strokeStyle = 'rgba(42,28,20,0.85)'; g.lineWidth = 6; g.strokeRect(22, 22, 212, 316);
+  g.fillStyle = 'rgba(42,28,20,0.8)'; g.fillRect(44, 48, 168, 10);
+  g.lineWidth = 3; g.strokeStyle = 'rgba(42,28,20,0.45)';
+  for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(44, 100 + k * 34); g.lineTo(212, 100 + k * 34); g.stroke(); }
+  g.lineWidth = 5; g.strokeStyle = 'rgba(42,28,20,0.85)'; g.strokeRect(96, 268, 64, 46);
+  g.strokeStyle = C.segl; g.lineWidth = 7; g.beginPath();
+  g.moveTo(104, 276); g.lineTo(152, 306); g.moveTo(152, 276); g.lineTo(104, 306); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function grainDataURL() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const id = g.createImageData(256, 256); const r = mulberry32(3);
+  for (let i = 0; i < id.data.length; i += 4) { const v = Math.floor(r() * 255); id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  g.putImageData(id, 0, 0); return c.toDataURL('image/png');
+}
+
+/* ------------------------------------------------------------------ room, table, lamp */
+const TABLE_R = 0.95, TABLE_Y = 0.75, SEAT_R = 1.35;
+const floor = mesh(new THREE.PlaneGeometry(30, 30), mat('#1b120c', { roughness: 0.95 }), { cast: false });
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+const woodMat = mat('#ffffff', { map: woodTexture(), roughness: 0.55 });
+const tableTop = mesh(new THREE.CylinderGeometry(TABLE_R, TABLE_R, 0.05, 96), [mat('#3b2717', { roughness: 0.6 }), woodMat, mat('#2a1c14')]);
+tableTop.position.y = TABLE_Y - 0.025; scene.add(tableTop);
+const rim = mesh(new THREE.TorusGeometry(TABLE_R, 0.022, 12, 120), mat('#3a2616', { roughness: 0.5 }));
+rim.rotation.x = Math.PI / 2; rim.position.y = TABLE_Y - 0.03; scene.add(rim);
+const pedestal = mesh(new THREE.CylinderGeometry(0.1, 0.16, TABLE_Y - 0.06, 32), mat(C.eik, { roughness: 0.7 }));
+pedestal.position.y = (TABLE_Y - 0.06) / 2; scene.add(pedestal);
+const foot = mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.04, 48), mat(C.eik, { roughness: 0.7 }));
+foot.position.y = 0.02; scene.add(foot);
+
+// gavel + sound block
+const gavel = new THREE.Group();
+const gWood = mat('#3a2112', { roughness: 0.45 });
+const block = mesh(new THREE.CylinderGeometry(0.065, 0.07, 0.025, 40), gWood); block.position.y = 0.0125; gavel.add(block);
+const gHead = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.11, 28), gWood); gHead.rotation.x = Math.PI / 2;
+gHead.position.set(0.14, 0.03, 0.0); gavel.add(gHead);
+const gBand = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 28), mat(C.gull, { metalness: 0.8, roughness: 0.35 }));
+gBand.rotation.x = Math.PI / 2; gBand.position.copy(gHead.position); gavel.add(gBand);
+const gHandle = mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.22, 16), gWood); gHandle.rotation.z = Math.PI / 2;
+gHandle.position.set(0.25, 0.022, 0.0); gavel.add(gHandle);
+gavel.position.set(0.46, TABLE_Y, -0.12); gavel.rotation.y = 0.5; scene.add(gavel);
+
+// pendant lamp
+const lamp = new THREE.Group(); lamp.position.set(0, 3.7, 0); scene.add(lamp);
+const cord = mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.3, 8), mat('#111'), { cast: false });
+cord.position.y = -0.65; lamp.add(cord);
+const shadeOut = mesh(new THREE.CylinderGeometry(0.05, 0.3, 0.24, 48, 1, true), mat('#6a5034', { metalness: 0.55, roughness: 0.4, side: THREE.FrontSide, emissive: '#3a2614', emissiveIntensity: 0.5 }), { cast: false });
+shadeOut.position.y = -1.42; lamp.add(shadeOut);
+const shadeIn = mesh(new THREE.CylinderGeometry(0.049, 0.298, 0.238, 48, 1, true), new THREE.MeshStandardMaterial({ color: '#f3d58e', emissive: '#d9a93c', emissiveIntensity: 0.9, side: THREE.BackSide }), { cast: false });
+shadeIn.position.y = -1.42; lamp.add(shadeIn);
+const shadeRim = mesh(new THREE.TorusGeometry(0.3, 0.008, 8, 64), mat(C.gull, { metalness: 0.9, roughness: 0.3 }), { cast: false });
+shadeRim.rotation.x = Math.PI / 2; shadeRim.position.y = -1.54; lamp.add(shadeRim);
+const bulb = mesh(new THREE.SphereGeometry(0.055, 24, 16), new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0', emissiveIntensity: 3 }), { cast: false, receive: false });
+bulb.position.y = -1.5; lamp.add(bulb);
+
+const spot = new THREE.SpotLight('#ffd9a0', 22, 0, 0.98, 0.62, 2);
+spot.position.set(0, -1.46, 0); lamp.add(spot);
+const spotTarget = new THREE.Object3D(); spotTarget.position.set(0, -3.7 + TABLE_Y, 0); lamp.add(spotTarget);
+spot.target = spotTarget;
+spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.015;
+spot.shadow.camera.near = 0.3; spot.shadow.camera.far = 5;
+const bulbGlow = new THREE.PointLight('#ffcf8a', 3.2, 0, 2); bulbGlow.position.set(0, -1.52, 0); lamp.add(bulbGlow);
+
+const hemi = new THREE.HemisphereLight('#3b2a1c', '#0a0605', 0.35); scene.add(hemi);
+const bounce = new THREE.PointLight('#e7a25a', 1.4, 2.6, 2); bounce.position.set(0, 0.86, 0); scene.add(bounce);
+const asurRim = new THREE.PointLight('#7d97e8', 1.1, 1.2, 2); asurRim.position.set(0.35, 0.95, 1.85); scene.add(asurRim);
+
+/* ------------------------------------------------------------------ slips */
+const slipTex = slipTexture();
+const slipGeo = new THREE.BoxGeometry(0.095, 0.0025, 0.135);
+const slipMats = [mat(C.papir, { roughness: 0.9 }), mat(C.papir, { roughness: 0.9 }),
+  mat('#ffffff', { map: slipTex, roughness: 0.85 }), mat(C.papir, { roughness: 0.9 }),
+  mat(C.papir, { roughness: 0.9 }), mat(C.papir, { roughness: 0.9 })];
+function makeSlip() { const m = mesh(slipGeo, slipMats, { cast: true, receive: true }); scene.add(m); return m; }
+
+/* ------------------------------------------------------------------ avatars */
+const SEATS = { A: 0, M: Math.PI / 2, I: Math.PI, J: -Math.PI / 2 };
+const ORDER = ['A', 'M', 'I', 'J'];
+const PEOPLE = {
+  A: { cloth: C.asur, skin: '#e6bf9b', hair: '#8f6538', hairStyle: 'bob', iris: '#2a3a52', smile: 0.18, chain: true },
+  M: { cloth: C.vert, skin: '#c99872', hair: '#2b1b12', hairStyle: 'crop', iris: '#2a1a10', smile: 0.32 },
+  I: { cloth: C.purpur, skin: '#f0cfb2', hair: '#7a3420', hairStyle: 'bun', iris: '#3a4a2a', smile: 0.36 },
+  J: { cloth: C.tenne, skin: '#8a5a3c', hair: '#2e2019', hairStyle: 'beard', iris: '#1a120c', smile: 0.22 },
+};
+
+const HR = 0.16; // head radius
+const HEAD_SCALE = V(1.0, 0.95, 0.96);
+const surfZ = (x, y) => HR * HEAD_SCALE.z * Math.sqrt(Math.max(0, 1 - (x / (HR * HEAD_SCALE.x)) ** 2 - (y / (HR * HEAD_SCALE.y)) ** 2));
+const UP = V(0, 1, 0);
+
+function limb(r0, r1, m) { const g = mesh(new THREE.CylinderGeometry(r1, r0, 1, 20), m); return g; }
+function placeLimb(l, a, b) {
+  const d = b.clone().sub(a); const len = d.length();
+  l.position.copy(a).addScaledVector(d, 0.5); l.scale.set(1, len, 1);
+  l.quaternion.setFromUnitVectors(UP, d.normalize());
+}
+
+function makeAvatar(key) {
+  const P = PEOPLE[key]; const th = SEATS[key];
+  const root = new THREE.Group();
+  root.position.set(Math.sin(th) * SEAT_R, 0, Math.cos(th) * SEAT_R); root.rotation.y = th + Math.PI;
+  scene.add(root);
+  const cloth = mat(P.cloth, { roughness: 0.82 });
+  const skin = mat(P.skin, { roughness: 0.62 });
+  const hairM = mat(P.hair, { roughness: 0.7, side: THREE.DoubleSide });
+  const dark = mat('#1d1712', { roughness: 0.85 });
+  const chairM = mat('#24170f', { roughness: 0.6 });
+
+  // chair + legs (static, root space)
+  const seat = mesh(new THREE.BoxGeometry(0.46, 0.05, 0.44), chairM); seat.position.set(0, 0.45, -0.04); root.add(seat);
+  const back = mesh(new THREE.BoxGeometry(0.46, 0.5, 0.045), chairM); back.position.set(0, 0.74, -0.27); root.add(back);
+  const backCap = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 12), chairM); backCap.rotation.z = Math.PI / 2;
+  backCap.position.set(0, 0.99, -0.27); root.add(backCap);
+  for (const sx of [-1, 1]) {
+    const th1 = limb(0.07, 0.06, dark); placeLimb(th1, V(sx * 0.1, 0.5, -0.02), V(sx * 0.1, 0.49, 0.38)); root.add(th1);
+    const sh1 = limb(0.055, 0.045, dark); placeLimb(sh1, V(sx * 0.1, 0.49, 0.38), V(sx * 0.11, 0.05, 0.42)); root.add(sh1);
+  }
+
+  // upper body pivots at the hip
+  const upper = new THREE.Group(); upper.position.set(0, 0.5, 0); root.add(upper);
+  const torso = mesh(new THREE.CylinderGeometry(0.185, 0.15, 0.56, 40), cloth); torso.position.y = 0.27;
+  torso.scale.z = 0.62; upper.add(torso);
+  const chest = mesh(new THREE.SphereGeometry(0.185, 32, 16, 0, TAU, 0, Math.PI / 2), cloth);
+  chest.scale.set(1, 0.32, 0.62); chest.position.y = 0.55; upper.add(chest);
+  const shoulders = [];
+  for (const sx of [-1, 1]) {
+    const s = mesh(new THREE.SphereGeometry(0.078, 24, 16), cloth); s.position.set(sx * 0.175, 0.5, 0); upper.add(s); shoulders.push(s);
+  }
+  const collar = mesh(new THREE.TorusGeometry(0.058, 0.013, 10, 32), mat('#d9cfbb', { roughness: 0.8 }));
+  collar.rotation.x = Math.PI / 2 - 0.25; collar.position.set(0, 0.57, 0.01); upper.add(collar);
+  const neck = mesh(new THREE.CylinderGeometry(0.046, 0.05, 0.16, 20), skin); neck.position.set(0, 0.62, 0); upper.add(neck);
+
+  if (P.chain) { // the mayor's chain of office: Åse is the game master
+    const gold = mat(C.gull, { metalness: 0.85, roughness: 0.3 });
+    const ch = mesh(new THREE.TorusGeometry(0.15, 0.011, 8, 48), gold);
+    ch.scale.set(1.12, 1, 0.78); ch.rotation.x = Math.PI / 2 + 0.55; ch.position.set(0, 0.5, 0.035); upper.add(ch);
+    const med = mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.008, 28), gold);
+    med.rotation.x = Math.PI / 2 - 0.15; med.position.set(0, 0.405, 0.125); upper.add(med);
+    const medIn = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.01, 24), mat(C.asur, { roughness: 0.4 }));
+    medIn.rotation.x = Math.PI / 2 - 0.15; medIn.position.set(0, 0.405, 0.128); upper.add(medIn);
+  }
+
+  // head
+  const headPivot = new THREE.Group(); headPivot.position.set(0, 0.66, 0); headPivot.rotation.order = 'YXZ'; upper.add(headPivot);
+  const head = new THREE.Group(); head.position.set(0, 0.15, 0.02); headPivot.add(head);
+  const skull = mesh(new THREE.SphereGeometry(HR, 48, 32), skin); skull.scale.copy(HEAD_SCALE); head.add(skull);
+  const jaw = mesh(new THREE.SphereGeometry(HR * 0.8, 32, 20), skin); jaw.scale.set(0.95, 0.75, 0.95); jaw.position.set(0, -HR * 0.3, HR * 0.08); head.add(jaw);
+  for (const sx of [-1, 1]) {
+    const ear = mesh(new THREE.SphereGeometry(HR * 0.19, 16, 12), skin); ear.scale.set(0.45, 1, 0.75);
+    ear.position.set(sx * HR * 0.97, -HR * 0.06, -HR * 0.02); head.add(ear);
+  }
+  const nose = mesh(new THREE.SphereGeometry(HR * 0.13, 16, 12), skin, { cast: false }); nose.scale.set(0.85, 1.05, 1);
+  nose.position.set(0, -HR * 0.14, surfZ(0, -HR * 0.14) + HR * 0.02); head.add(nose);
+
+  // eyes
+  const eyeR = HR * 0.165;
+  const white = mat('#f2ede4', { roughness: 0.25 });
+  const irisM = mat(P.iris, { roughness: 0.2 });
+  const pupilM = mat('#050302', { roughness: 0.15 });
+  const eyes = [], lids = [], brows = [];
+  for (const sx of [-1, 1]) {
+    const ex = sx * HR * 0.36, ey = HR * 0.1;
+    const eye = new THREE.Group(); eye.position.set(ex, ey, surfZ(ex, ey) - eyeR * 0.45); head.add(eye);
+    const ball = mesh(new THREE.SphereGeometry(eyeR, 24, 16), white, { cast: false }); eye.add(ball);
+    const iris = mesh(new THREE.SphereGeometry(eyeR * 0.56, 20, 12), irisM, { cast: false }); iris.position.z = eyeR * 0.6; eye.add(iris);
+    const pupil = mesh(new THREE.SphereGeometry(eyeR * 0.3, 16, 10), pupilM, { cast: false }); pupil.position.z = eyeR * 0.88; eye.add(pupil);
+    eyes.push(eye);
+    const lidG = new THREE.Group(); lidG.position.copy(eye.position); head.add(lidG);
+    const lid = mesh(new THREE.SphereGeometry(eyeR * 1.1, 24, 12, 0, TAU, 0, Math.PI / 2), mat(P.skin, { roughness: 0.6, side: THREE.DoubleSide }), { cast: false });
+    lidG.add(lid); lids.push(lidG);
+    const lash = mesh(new THREE.TorusGeometry(eyeR * 1.1, eyeR * 0.12, 6, 24, Math.PI), mat('#1a120c'), { cast: false });
+    lash.rotation.x = Math.PI / 2; lid.add(lash); // dark rim on the lid's front edge
+    const bx = sx * HR * 0.37, by = HR * 0.4;
+    const brow = mesh(new THREE.BoxGeometry(HR * 0.34, HR * 0.075, HR * 0.09), mat(P.hairStyle === 'bob' ? '#6e5230' : P.hair, { roughness: 0.8 }), { cast: false });
+    brow.position.set(bx, by, surfZ(bx, by) + HR * 0.02); brow.rotation.y = sx * 0.38; brow.userData = { by, sx };
+    head.add(brow); brows.push(brow);
+  }
+
+  // mouth
+  const mouth = new THREE.Group(); const my = -HR * 0.43;
+  mouth.position.set(0, my, surfZ(0, my) + HR * 0.025); head.add(mouth);
+  const lip = mesh(new THREE.TorusGeometry(HR * 0.17, HR * 0.028, 8, 28, Math.PI), mat('#7a3a2e', { roughness: 0.55, side: THREE.DoubleSide }), { cast: false });
+  lip.rotation.z = Math.PI; mouth.add(lip);
+  const mouthIn = mesh(new THREE.SphereGeometry(1, 20, 12), mat('#2a0e0a', { roughness: 0.9 }), { cast: false });
+  mouthIn.position.z = -HR * 0.01; mouth.add(mouthIn);
+
+  // hair
+  const S = HEAD_SCALE;
+  function cap(r, rotX, thetaLen = Math.PI / 2) {
+    const m = mesh(new THREE.SphereGeometry(HR * r, 48, 24, 0, TAU, 0, thetaLen), hairM);
+    m.scale.copy(S); m.rotation.x = rotX; head.add(m); return m;
+  }
+  if (P.hairStyle === 'bob') {
+    cap(1.09, -0.42);
+    const cur = mesh(new THREE.SphereGeometry(HR * 1.11, 48, 16, Math.PI / 2 + 1.05, TAU - 2.1, Math.PI * 0.3, Math.PI * 0.5), hairM);
+    cur.scale.copy(S); head.add(cur);
+    const fringe = mesh(new THREE.SphereGeometry(HR * 1.1, 32, 8, Math.PI / 2 - 1.1, 2.2, Math.PI * 0.22, Math.PI * 0.14), hairM);
+    fringe.scale.copy(S); head.add(fringe);
+  } else if (P.hairStyle === 'crop') {
+    cap(1.05, -0.6, Math.PI * 0.5);
+    const quiff = mesh(new THREE.SphereGeometry(HR * 0.5, 24, 12), hairM); quiff.scale.set(1.4, 0.55, 0.9);
+    quiff.position.set(HR * 0.12, HR * 0.82, HR * 0.38); quiff.rotation.z = -0.2; head.add(quiff);
+  } else if (P.hairStyle === 'bun') {
+    cap(1.06, -0.86);
+    const side = mesh(new THREE.SphereGeometry(HR * 1.08, 48, 12, Math.PI / 2 + 1.25, TAU - 2.5, Math.PI * 0.35, Math.PI * 0.25), hairM);
+    side.scale.copy(S); head.add(side);
+    const bun = mesh(new THREE.SphereGeometry(HR * 0.42, 28, 18), hairM); bun.position.set(0, HR * 0.78, -HR * 0.72); head.add(bun);
+    const tie = mesh(new THREE.TorusGeometry(HR * 0.3, HR * 0.05, 8, 24), mat(C.gull, { roughness: 0.4, metalness: 0.5 }));
+    tie.position.set(0, HR * 0.62, -HR * 0.6); tie.rotation.x = 0.9; head.add(tie);
+  } else if (P.hairStyle === 'beard') {
+    cap(1.03, -0.66, Math.PI * 0.5);
+    const beard = mesh(new THREE.SphereGeometry(HR * 1.04, 40, 14, Math.PI / 2 - 1.3, 2.6, Math.PI * 0.69, Math.PI * 0.26), hairM);
+    beard.scale.copy(S); head.add(beard);
+    const chin = mesh(new THREE.SphereGeometry(HR * 0.42, 24, 14), hairM); chin.scale.set(1.25, 0.8, 0.9);
+    chin.position.set(0, -HR * 0.78, HR * 0.5); head.add(chin);
+    const mus = mesh(new THREE.CapsuleGeometry(HR * 0.05, HR * 0.28, 6, 12), hairM);
+    mus.rotation.z = Math.PI / 2; mus.position.set(0, -HR * 0.31, surfZ(0, -HR * 0.31) + HR * 0.05); head.add(mus);
+  }
+
+  // arms + hands (root space, rebuilt every frame)
+  const arms = [];
+  for (const sx of [-1, 1]) {
+    const ua = limb(0.056, 0.05, cloth); root.add(ua);
+    const el = mesh(new THREE.SphereGeometry(0.05, 16, 12), cloth); root.add(el);
+    const fa = limb(0.05, 0.042, cloth); root.add(fa);
+    const cuff = mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.022, 16), mat(new THREE.Color(P.cloth).multiplyScalar(0.6), { roughness: 0.8 })); root.add(cuff);
+    const hand = new THREE.Group(); root.add(hand);
+    const palm = mesh(new THREE.SphereGeometry(0.048, 20, 14), skin); palm.scale.set(1.0, 0.55, 1.3); palm.position.z = 0.03; hand.add(palm);
+    const thumb = mesh(new THREE.SphereGeometry(0.02, 12, 10), skin); thumb.scale.set(1, 0.8, 1.6);
+    thumb.position.set(-sx * 0.04, 0.005, 0.02); thumb.rotation.y = -sx * 0.5; hand.add(thumb);
+    arms.push({ sx, ua, el, fa, cuff, hand, palm });
+  }
+
+  return { key, P, root, upper, torso, shoulders, headPivot, head, eyes, lids, brows, mouth, lip, mouthIn, arms };
+}
+
+const AV = {}; for (const k of ORDER) AV[k] = makeAvatar(k);
+scene.updateMatrixWorld(true);
+
+/* ------------------------------------------------------------------ slips per player */
+const SLIP = {}; for (const k of ORDER) SLIP[k] = makeSlip();
+const EXTRA = [makeSlip(), makeSlip(), makeSlip()];
+function localToWorld(key, p) { return AV[key].root.localToWorld(p.clone()); }
+
+/* ------------------------------------------------------------------ cuts (timelines) */
+// Gaze targets: a player key, 'table' (own slip), 'center', or 'cam'.
+function dart(seed, a, b, self, minGap, maxGap, startTarget) {
+  const r = mulberry32(seed); const out = []; let t = a; let last = startTarget;
+  while (t < b) {
+    const opts = ORDER.filter((k) => k !== self && k !== last); if (r() < 0.12) opts.push('center');
+    const pick = opts[Math.floor(r() * opts.length)]; out.push([t, pick]); last = pick;
+    t += minGap + r() * (maxGap - minGap);
+  }
+  return out;
+}
+
+const CUTS = {
+  trailer: {
+    dur: 36,
+    fadeIn: [0, 1.6],
+    shots: [
+      { a: 0, b: 4, from: { orbit: [0.79, 1.18, 6.4], look: [0, 1.0, 0], fov: 46 }, to: { orbit: [0.79, 0.86, 4.9], look: [0, 0.92, 0], fov: 46 }, ease: easeIO, shake: 0.006 },
+      { a: 4, b: 10, from: { orbit: [0.62, 0.66, 4.5], look: [0, 1.0, 0], fov: 44 }, to: { orbit: [1.9, 0.62, 4.3], look: [0, 1.0, 0], fov: 44 }, ease: easeSine, shake: 0.008 },
+      { a: 10, b: 15, from: { pos: [-0.38, 1.46, 1.06], look: [1.3, 1.1, 0.0], fov: 31 }, to: { pos: [-0.12, 1.43, 0.88], look: [1.3, 1.12, 0.0], fov: 29 }, ease: easeSine, shake: 0.004 },
+      { a: 15, b: 20, from: { pos: [0.8, 1.95, 0.6], look: [0.0, 0.94, -0.82], fov: 42 }, to: { pos: [0.64, 1.88, 0.42], look: [0.0, 0.96, -0.84], fov: 40 }, ease: easeSine, shake: 0.006 },
+      { a: 20, b: 25, from: { pos: [0.5, 1.48, 0.78], look: [-1.3, 1.1, 0.0], fov: 31 }, to: { pos: [0.3, 1.45, 0.64], look: [-1.3, 1.12, 0.0], fov: 29 }, ease: easeSine, shake: 0.003 },
+      { a: 25, b: 30, from: { pos: [0.72, 2.2, 3.0], look: [-0.14, 0.92, -0.2], fov: 44 }, to: { pos: [0.04, 1.78, 1.0], look: [0, 0.76, -0.16], fov: 40 }, ease: easeIO, shake: 0.007 },
+      { a: 30, b: 36, from: { pos: [0.04, 1.78, 1.0], look: [0, 0.76, -0.16], fov: 40 }, to: { pos: [0.02, 1.68, 0.88], look: [0, 0.76, -0.16], fov: 38 }, ease: easeSine, shake: 0.004 },
+    ],
+    captions: [
+      { a: 0.5, b: 3.7, k: 'Protokoll § 1', l1: 'Four players. One truth.' },
+      { a: 4.4, b: 9.7, k: 'Protokoll § 2', l1: 'Everyone is reading everyone.' },
+      { a: 10.4, b: 14.7, k: 'Protokoll § 3', l1: 'Liars know you watch the eyes, so they hold yours.' },
+      { a: 15.4, b: 19.7, k: 'Protokoll § 4', l1: 'They add detail. A good story feels true.' },
+      { a: 20.4, b: 24.7, k: 'Protokoll § 5', l1: 'They stay calm. Stillness looks like innocence.' },
+      { a: 25.4, b: 29.7, k: 'Protokoll § 6', l1: 'And the room?', l2: 'We catch a lie about <span class="seal">54%</span> of the time.', l2a: 26.9,
+        src: 'Bond &amp; DePaulo, 2006, meta-analysis of 206 studies', srca: 27.3 },
+    ],
+    end: { a: 30.0, full: 30.9, logo: 30.6, title: 31.0, tag: 31.5, out: [35.0, 36.0], tag_text: 'Les rommet. · Read the room.' },
+    win: { hold: [10, 15], talk: [15, 20], freeze: [20, 25], smileAt: 22.6, vote: [25.4, 29.4], sway: [25, 30], down: [30.2, 99] },
+    gaze: {
+      A: [[0, 'table'], [2.4, 'M'], [4.0, 'I'], [5.1, 'J'], [6.0, 'M'], [7.2, 'I'], [8.4, 'J'], [9.3, 'M'], [10, 'M'], [15, 'I'], [20, 'J'], ...dart(101, 25.0, 30, 'A', 0.45, 0.8, 'J'), [30.2, 'center']],
+      M: [[0, 'table'], [3.0, 'A'], [4.0, 'A'], [5.4, 'J'], [6.2, 'I'], [7.0, 'A'], [8.1, 'J'], [9.0, 'I'], [9.9, 'A'], [15, 'I'], [16.6, 'A'], [17.8, 'I'], [20, 'J'], [22.4, 'A'], ...dart(202, 25.0, 30, 'M', 0.5, 0.9, 'A'), [30.2, 'center']],
+      I: [[0, 'table'], [3.2, 'M'], [4.0, 'M'], [4.7, 'J'], [5.6, 'A'], [6.5, 'M'], [7.8, 'J'], [8.8, 'A'], [10, 'M'], [11.0, 'table'], [12.4, 'J'], [13.4, 'table'], [15, 'A'], [16.3, 'M'], [17.4, 'J'], [18.4, 'A'], [19.3, 'M'], [20, 'J'], [22.0, 'M'], [23.4, 'J'], ...dart(303, 25.0, 30, 'I', 0.4, 0.75, 'J'), [30.2, 'center']],
+      J: [[0, 'table'], [2.8, 'I'], [4.0, 'I'], [5.0, 'A'], [5.9, 'M'], [6.9, 'I'], [7.6, 'A'], [8.6, 'M'], [10, 'M'], [10.8, 'table'], [12.0, 'I'], [13.5, 'table'], [15, 'I'], [20, 'A'], [22.5, 'M'], [23.6, 'A'], ...dart(404, 25.0, 30, 'J', 0.45, 0.85, 'A'), [30.2, 'center']],
+    },
+  },
+};
+
+function introCut(lang) {
+  const nb = lang === 'nb';
+  return {
+    dur: 8,
+    fadeIn: [0, 0.7],
+    shots: [
+      { a: 0, b: 2, from: { orbit: [0.79, 1.12, 6.2], look: [0, 1.0, 0], fov: 46 }, to: { orbit: [0.79, 0.84, 4.8], look: [0, 0.94, 0], fov: 46 }, ease: easeOut, shake: 0.006 },
+      { a: 2, b: 3.55, from: { orbit: [0.7, 0.66, 4.5], look: [0, 1.0, 0], fov: 44 }, to: { orbit: [1.45, 0.62, 4.3], look: [0, 1.0, 0], fov: 44 }, ease: easeSine, shake: 0.008 },
+      { a: 3.55, b: 8, from: { pos: [-0.3, 1.46, 1.0], look: [1.3, 1.1, 0.0], fov: 31 }, to: { pos: [0.0, 1.42, 0.8], look: [1.3, 1.12, 0.0], fov: 28 }, ease: easeOut, shake: 0.003 },
+    ],
+    captions: [
+      { a: 0.25, b: 1.85, k: '', l1: nb ? 'Fire spillere. Én sannhet.' : 'Four players. One truth.' },
+      { a: 2.25, b: 4.9, k: '', l1: nb ? 'Alle lyver. Les rommet.' : 'Everyone is lying. Read the room.' },
+    ],
+    end: { a: 5.0, full: 5.8, logo: 5.4, title: 5.75, tag: 6.1, out: null, tag_text: nb ? 'Les rommet.' : 'Read the room.' },
+    win: { hold: [3.35, 8], talk: null, freeze: null, smileAt: null, vote: null, sway: null, down: null },
+    gaze: {
+      A: [[0, 'table'], [1.2, 'M'], ...dart(11, 2.0, 3.4, 'A', 0.32, 0.5, 'M'), [3.4, 'M']],
+      M: [[0, 'table'], [1.45, 'J'], ...dart(22, 2.0, 3.3, 'M', 0.3, 0.5, 'J'), [3.3, 'A']],
+      I: [[0, 'table'], [1.3, 'A'], ...dart(33, 2.0, 3.6, 'I', 0.28, 0.45, 'A'), [3.7, 'M'], [4.3, 'table']],
+      J: [[0, 'table'], [1.55, 'I'], ...dart(44, 2.0, 3.6, 'J', 0.3, 0.5, 'I'), [3.8, 'M'], [4.6, 'table']],
+    },
+  };
+}
+
+let CUT = CUTS.trailer;
+let CUTNAME = 'trailer', LANG = 'en';
+function setCut(name, lang = 'en') {
+  CUTNAME = name; LANG = lang; CUT = name === 'intro' ? introCut(lang) : CUTS.trailer; lastCap = null;
+}
+
+/* ------------------------------------------------------------------ pose functions */
+const inWin = (t, w, r = 0.3) => (w ? win(t, w[0], w[1], r) : 0);
+
+function headPosWorld(key, t) {
+  const lean = leanOf(key, t);
+  const p = V(0, 0.5 + Math.cos(lean) * 0.83, Math.sin(lean) * 0.83 + 0.02);
+  return localToWorld(key, p);
+}
+function leanOf(key, t) {
+  const w = CUT.win; let lean = 0.06;
+  if (key === 'I') lean += 0.2 * inWin(t, w.talk, 0.6);
+  if (key === 'J') lean -= 0.06 * inWin(t, w.freeze, 0.5);
+  if (key === 'M') lean -= 0.03;
+  if (w.vote) { const v = voteU(key, t); lean += 0.18 * Math.sin(Math.PI * clamp(v * 1.6)); }
+  return lean;
+}
+function voteU(key, t) { // 0..1 progress of this player's slip push
+  const w = CUT.win.vote; if (!w) return 0;
+  const i = ORDER.indexOf(key); const a = w[0] + [0.0, 0.55, 1.15, 0.85][i];
+  return clamp((t - a) / 1.3);
+}
+function targetPos(key, name, t) {
+  if (name === 'table') return localToWorld(key, V(0, TABLE_Y, 0.7));
+  if (name === 'center') return V(0, TABLE_Y, 0);
+  if (name === 'cam') return camera.position.clone();
+  return headPosWorld(name, t);
+}
+function gazeAt(key, t, speed) {
+  const sch = CUT.gaze[key]; let k = 0;
+  for (let i = 0; i < sch.length; i++) if (sch[i][0] <= t) k = i;
+  const cur = targetPos(key, sch[k][1], t);
+  if (k === 0) return cur;
+  const prev = targetPos(key, sch[k - 1][1], t);
+  const u = easeSine((t - sch[k][0]) / speed);
+  return prev.lerp(cur, u);
+}
+function blinkAt(key, t) {
+  const r = mulberry32(1000 + ORDER.indexOf(key) * 77); let bt = 0.6 + r() * 1.6; let c = 0;
+  const w = CUT.win;
+  while (bt < t + 0.2) {
+    const suppressed = (key === 'M' && w.hold && bt > w.hold[0] - 0.3 && bt < w.hold[1]) ||
+      (key === 'J' && w.freeze && bt > w.freeze[0] + 0.8 && bt < w.freeze[1]);
+    if (!suppressed && t >= bt && t <= bt + 0.17) c = Math.max(c, Math.sin(Math.PI * (t - bt) / 0.17));
+    bt += 1.9 + r() * 3.0;
+  }
+  return c;
+}
+
+function poseAvatar(key, t) {
+  const a = AV[key]; const P = a.P; const w = CUT.win; const ki = ORDER.indexOf(key);
+  const hold = key === 'M' ? inWin(t, w.hold, 0.25) : 0;
+  const talk = key === 'I' ? inWin(t, w.talk, 0.5) : 0;
+  const freeze = key === 'J' ? inWin(t, w.freeze, 0.4) : 0;
+  const stillness = Math.max(hold, freeze);
+
+  // breathing + lean
+  const breath = Math.sin(TAU * t / (3.6 + ki * 0.35) + ki) * (1 - 0.85 * stillness);
+  const lean = leanOf(key, t);
+  a.upper.rotation.x = lean;
+  a.upper.position.y = 0.5 + 0.004 * breath;
+  a.torso.scale.set(1 + 0.014 * breath, 1, 0.62 * (1 + 0.02 * breath));
+  for (const s of a.shoulders) s.position.y = 0.5 + 0.006 * breath;
+
+  // head toward slow gaze, eyes to fast gaze
+  const gHead = gazeAt(key, t, 0.5), gEye = gazeAt(key, t, 0.11);
+  const lp = a.root.worldToLocal(gHead.clone());
+  const piv = V(0, 0.5 + Math.cos(lean) * 0.66, Math.sin(lean) * 0.66);
+  const d = lp.sub(piv);
+  const yaw = Math.atan2(d.x, d.z);
+  const pitch = Math.atan2(0.17 - d.y, Math.hypot(d.x, d.z));
+  const micro = 0.025 * (1 - stillness);
+  let roll = 0.02 * vnoise(t * 0.4, 7 + ki) * (1 - stillness);
+  let extraPitch = 0;
+  if (key === 'M') { roll += 0.06; extraPitch -= 0.05; }
+  if (key === 'J') { roll += 0.06 * freeze; extraPitch -= 0.05 * freeze; }
+  if (key === 'I') { extraPitch += 0.03 * Math.sin(t * 5.1) * talk; roll += 0.05 * Math.sin(t * 1.7) * talk; }
+  a.headPivot.rotation.set(
+    clamp(pitch * 0.55, -0.4, 0.6) - lean + extraPitch + micro * vnoise(t * 0.7, 11 + ki),
+    clamp(yaw * 0.62, -1.1, 1.1) + micro * vnoise(t * 0.6, 21 + ki),
+    roll);
+  a.root.updateMatrixWorld(true);
+  for (const e of a.eyes) e.lookAt(gEye);
+
+  // lids
+  const blink = blinkAt(key, t);
+  let open = -0.82 - 0.25 * hold; // Markus: a little too wide
+  if (key === 'J') open -= 0.15 * freeze;
+  if (key === 'A' && w.sway) open += 0.12 * inWin(t, w.sway, 0.5); // narrowed, scanning
+  const lidA = lerp(open, 1.68, blink);
+  for (const l of a.lids) l.rotation.x = lidA;
+
+  // brows
+  let raise = 0, inner = 0;
+  if (key === 'I') { raise = 0.25 * talk + 0.25 * talk * Math.sin(t * 3.3); inner = 0.3 * talk; }
+  if (key === 'M') { raise = -0.15 * hold; inner = -0.1 * hold; }
+  if (key === 'J') { raise = 0.35 * freeze; inner = 0.1 * freeze; }
+  if (key === 'A') { inner = -0.35 * (w.sway ? inWin(t, w.sway, 0.5) : 0) - 0.12; }
+  for (const b of a.brows) { b.position.y = b.userData.by + raise * HR * 0.12; b.rotation.z = -b.userData.sx * inner * 0.5; }
+
+  // mouth
+  let smile = P.smile, openM = 0;
+  if (key === 'M') smile = lerp(smile, 0.05, hold);
+  if (key === 'J' && w.smileAt != null) {
+    const s = smooth(w.smileAt, w.smileAt + 0.14, t) * freeze; smile = lerp(lerp(smile, 0.06, freeze), 0.95, s);
+  }
+  if (key === 'I') {
+    smile = lerp(smile, 0.45, talk);
+    openM = talk * clamp(0.15 + 0.85 * Math.abs(Math.sin(t * 10.3) * Math.sin(t * 3.7 + 1)), 0, 1);
+  }
+  const pressed = key === 'M' ? hold : 0;
+  a.mouth.scale.set(1 - 0.12 * pressed + 0.1 * Math.max(0, smile - 0.5), Math.max(0.07, smile * 0.7) * (1 - 0.5 * openM), 1);
+  a.mouthIn.scale.set(HR * 0.17, HR * 0.13 * openM + 0.00001, HR * 0.05);
+  a.mouthIn.position.y = -HR * 0.06 * openM;
+  a.mouthIn.visible = openM > 0.01;
+
+  // hands
+  const fid = 1 - stillness;
+  const hands = [];
+  for (const arm of a.arms) {
+    const sx = arm.sx;
+    let hp = V(sx * 0.17, 0.79, 0.52), roll = sx * 0.15, flat = 1;
+    if (key === 'M') { hp = V(sx * 0.055, 0.81, 0.5); roll = -sx * 1.15; }
+    hp.x += 0.008 * vnoise(t * 0.5, 31 + ki * 3 + sx) * fid; hp.z += 0.01 * vnoise(t * 0.4, 41 + ki * 3 + sx) * fid;
+    if (key === 'I' && talk > 0) {
+      const g = V(sx * (0.2 + 0.04 * Math.sin(t * 2.2 + sx)), 0.87 + 0.035 * Math.sin(t * 3.1 + sx * 1.3), 0.6 + 0.03 * Math.sin(t * 1.9));
+      let tgt = g, troll = sx * 0.9;
+      if (sx === -1) { // right hand pushes the extra slips out first
+        const w0 = w.talk[0]; const push = smooth(w0 + 0.4, w0 + 2.4, t) * (1 - smooth(w0 + 2.5, w0 + 3.1, t));
+        tgt = g.clone().lerp(V(-0.06, 0.79, 0.62 + 0.14 * smooth(w0 + 0.6, w0 + 2.4, t)), push); troll = lerp(troll, -0.1, push);
+      }
+      hp.lerp(tgt, talk); roll = lerp(roll, troll, talk);
+    }
+    if (key === 'J' && freeze > 0) {
+      const w0 = w.freeze[0]; const slide = smooth(w0 + 0.3, w0 + 0.9, t);
+      hp.lerp(V(sx * 0.215, 0.772, 0.57), slide * freeze); flat = lerp(1, 0.5, slide * freeze); roll = lerp(roll, 0, slide * freeze);
+    }
+    if (w.vote && sx === -1) {
+      const v = voteU(key, t);
+      const reach = Math.sin(Math.PI * clamp(v * 1.25));
+      hp.lerp(V(-0.05, 0.79, 0.62 + 0.12 * clamp(v * 1.6)), reach); roll = lerp(roll, -0.1, reach);
+    }
+    hands.push({ arm, hp, roll, flat });
+  }
+  for (const { arm, hp, roll, flat } of hands) layArm(a, arm, hp, roll, flat, lean);
+}
+
+const L1 = 0.31, L2 = 0.33;
+function layArm(a, arm, H, roll, flat, lean) {
+  const sx = arm.sx;
+  const S = V(sx * 0.19, 0.5 + Math.cos(lean) * 0.49, Math.sin(lean) * 0.49);
+  let D = H.clone().sub(S); let d = D.length();
+  if (d > L1 + L2 - 0.005) { D.setLength(L1 + L2 - 0.005); H = S.clone().add(D); d = L1 + L2 - 0.005; }
+  const dir = D.clone().normalize();
+  const pole = V(sx * 0.75, -0.55, -0.35); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+  const ax = (L1 * L1 - L2 * L2 + d * d) / (2 * d); const h = Math.sqrt(Math.max(0, L1 * L1 - ax * ax));
+  const E = S.clone().addScaledVector(dir, ax).addScaledVector(pole, h);
+  placeLimb(arm.ua, S, E); arm.el.position.copy(E); placeLimb(arm.fa, E, H);
+  const fdir = H.clone().sub(E).normalize();
+  arm.cuff.position.copy(H).addScaledVector(fdir, -0.012); arm.cuff.quaternion.setFromUnitVectors(UP, fdir);
+  arm.hand.position.copy(H);
+  const m = new THREE.Matrix4().lookAt(H.clone().add(fdir), H, UP);
+  arm.hand.quaternion.setFromRotationMatrix(m);
+  arm.hand.rotateZ(roll);
+  arm.palm.scale.set(1.0, 0.55 * flat, 1.3);
+}
+
+function poseSlips(t) {
+  const w = CUT.win;
+  for (const k of ORDER) {
+    const v = voteU(k, t); const i = ORDER.indexOf(k);
+    const z = lerp(0.72, 1.1, easeOut(clamp((v - 0.15) / 0.85)));
+    const p = localToWorld(k, V(-0.03 + 0.03 * v, TABLE_Y + 0.0013, z));
+    SLIP[k].position.copy(p); SLIP[k].rotation.set(0, SEATS[k] + Math.PI + (hash(i, 5) - 0.5) * 0.3 + v * (hash(i, 9) - 0.5) * 0.8, 0);
+  }
+  const talk = w.talk;
+  EXTRA.forEach((s, j) => {
+    if (!talk) { s.visible = false; return; }
+    s.visible = true;
+    const t0 = talk[0] + 0.7 + j * 0.65; const u = easeOut(clamp((t - t0) / 0.9));
+    const p = localToWorld('I', V(lerp(-0.03, -0.17 + j * 0.15, u), TABLE_Y + 0.0040 + j * 0.0026 * (1 - u), lerp(0.72, 0.86 + 0.05 * (j % 2), u)));
+    s.position.copy(p); s.rotation.set(0, SEATS.I + Math.PI + lerp(0.05, (j - 1) * 0.35, u), 0);
+  });
+}
+
+/* ------------------------------------------------------------------ camera */
+function resolveCam(c) {
+  let pos;
+  if (c.orbit) { const [az, el, dist] = c.orbit; pos = V(Math.sin(az) * Math.cos(el) * dist, 0.95 + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist); }
+  else pos = V(...c.pos);
+  return { pos, look: V(...c.look), fov: c.fov };
+}
+function cameraAt(t) {
+  const shots = CUT.shots; let s = shots[shots.length - 1];
+  for (const sh of shots) if (t >= sh.a && t < sh.b) { s = sh; break; }
+  const u = s.ease((t - s.a) / (s.b - s.a));
+  const A = resolveCam(s.from), B = resolveCam(s.to);
+  let pos, look;
+  if (s.from.orbit && s.to.orbit) { // interpolate in polar coordinates for a true orbit
+    const o = s.from.orbit.map((x, i) => lerp(x, s.to.orbit[i], u));
+    pos = resolveCam({ orbit: o, look: [0, 0, 0] }).pos;
+  } else pos = A.pos.lerp(B.pos, u);
+  look = A.look.lerp(B.look, u);
+  const k = s.shake;
+  pos.add(V(vnoise(t * 0.45, 51), vnoise(t * 0.4, 52) * 0.6, vnoise(t * 0.5, 53)).multiplyScalar(k * 2));
+  look.add(V(vnoise(t * 0.55, 61), vnoise(t * 0.5, 62), vnoise(t * 0.6, 63)).multiplyScalar(k));
+  camera.position.copy(pos); camera.fov = lerp(A.fov, B.fov, u); camera.updateProjectionMatrix(); camera.lookAt(look);
+}
+
+/* ------------------------------------------------------------------ overlay */
+const $ = (id) => document.getElementById(id);
+const SHIELD = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 2 92 117"><path d="M10 8H90V62C90 90 72 105 50 113C28 105 10 90 10 62Z" fill="#23408E" stroke="#D9A93C" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="59" r="20.5" fill="none" stroke="#D9A93C" stroke-width="9"/><g transform="translate(50 59) rotate(-50)" fill="#D9A93C" stroke="#23408E" stroke-width="3.2" paint-order="stroke"><rect x="-37" y="-4.5" width="58" height="9" rx="4.5"/><rect x="18" y="-13.5" width="15" height="27" rx="3.5"/></g></svg>`;
+$('ecLogo').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SHIELD);
+const grainURL = grainDataURL(); $('grain').style.backgroundImage = `url(${grainURL})`;
+
+let lastCap = null;
+function fadePart(el, t, a, b, rise = 10) {
+  const o = smooth(a, a + 0.3, t) * (1 - smooth(b - 0.3, b, t));
+  el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${((1 - smooth(a, a + 0.3, t)) * rise).toFixed(2)}px)`;
+  return o;
+}
+function overlayAt(t) {
+  const caps = CUT.captions; const cap = caps.find((c) => t >= c.a - 0.05 && t <= c.b + 0.05) || null;
+  if (cap !== lastCap) {
+    lastCap = cap;
+    $('capK').textContent = cap ? cap.k : ''; $('capK').style.display = cap && cap.k ? '' : 'none';
+    $('capL1').textContent = cap ? cap.l1 : '';
+    $('capL2').innerHTML = cap && cap.l2 ? cap.l2 : ''; $('capL2').style.display = cap && cap.l2 ? '' : 'none';
+    $('capS').innerHTML = cap && cap.src ? cap.src : ''; $('capS').style.display = cap && cap.src ? '' : 'none';
+  }
+  let capO = 0;
+  if (cap) {
+    capO = fadePart($('capK'), t, cap.a, cap.b);
+    fadePart($('capR'), t, cap.a, cap.b, 0); fadePart($('capL1'), t, cap.a, cap.b);
+    if (cap.l2) fadePart($('capL2'), t, cap.l2a, cap.b);
+    if (cap.src) fadePart($('capS'), t, cap.srca, cap.b);
+  } else for (const id of ['capK', 'capR', 'capL1', 'capL2', 'capS']) $(id).style.opacity = 0;
+
+  const e = CUT.end;
+  const ec = smooth(e.a, e.full, t);
+  $('endcard').style.opacity = ec.toFixed(4);
+  const part = (id, a0, rise) => { const u = easeOut((t - a0) / 0.7); $(id).style.opacity = u.toFixed(3); $(id).style.transform = `translateY(${((1 - u) * rise).toFixed(2)}px)`; };
+  part('ecLogo', e.logo, 16); part('ecTitle', e.title, 12); part('ecRule', e.title + 0.15, 0); part('ecTag', e.tag, 10);
+  $('ecTag').textContent = e.tag_text;
+  $('scrim').style.opacity = (capO * (1 - ec)).toFixed(3);
+  $('vignette').style.opacity = (1 - ec).toFixed(3);
+  $('grain').style.opacity = (0.05 * (1 - ec)).toFixed(4);
+  const f = Math.floor(t * 30); const r = mulberry32(9000 + f);
+  $('grain').style.backgroundPosition = `${Math.floor(r() * 256)}px ${Math.floor(r() * 256)}px`;
+  // fades: in from night at the start, out to night at the end (trailer only)
+  let fade = 1 - smooth(CUT.fadeIn[0], CUT.fadeIn[1], t);
+  if (e.out) fade = Math.max(fade, smooth(e.out[0], e.out[1], t));
+  $('fade').style.opacity = fade.toFixed(4);
+}
+
+/* ------------------------------------------------------------------ frame */
+function renderAt(t) {
+  const sway = CUT.win.sway ? inWin(t, CUT.win.sway, 1.0) : 0;
+  const A = 0.028 + 0.05 * sway;
+  lamp.rotation.z = A * Math.sin(TAU * t / 3.7);
+  lamp.rotation.x = A * 0.55 * Math.sin(TAU * t / 4.9 + 1.0);
+  cameraAt(t);
+  for (const k of ORDER) poseAvatar(k, t);
+  poseSlips(t);
+  // skip GL work once the end card fully covers the frame
+  if (smooth(CUT.end.a, CUT.end.full, t) < 0.999) renderer.render(scene, camera);
+  overlayAt(t);
+  return true;
+}
+
+window.renderAt = renderAt;
+window.__dbg = { THREE, scene, camera, renderer, AV };
+window.setCut = setCut;
+window.__ready = (async () => {
+  await Promise.all([
+    document.fonts.load('400 48px Gloock', 'Ordføreren'),
+    document.fonts.load('400 30px "Atkinson Hyperlegible"', 'Les'),
+    document.fonts.load('700 17px "Atkinson Hyperlegible"', 'PROTOKOLL'),
+  ]);
+  await new Promise((r) => { const img = $('ecLogo'); img.complete ? r() : (img.onload = r); });
+  const q = new URLSearchParams(location.search);
+  setCut(q.get('cut') || 'trailer', q.get('lang') || 'en');
+  renderAt(0);
+  return true;
+})();
+</script>
+</body>
+</html>
