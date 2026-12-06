@@ -585,3 +585,18 @@
   [data-skin="protokoll"] .btn:active:not(:disabled),
   [data-skin="protokoll"] .iconbtn:active { transform: none; }
 }
+
+/* App intro (video-01): full-bleed film over Home, eik behind so there is no flash. */
+[data-skin="protokoll"] .pk-intro {
+  position: fixed; inset: 0; z-index: 1000; background: var(--pk-eik);
+  transition: opacity var(--pk-motion-sideskift-duration) ease-out;
+}
+[data-skin="protokoll"] .pk-intro video { width: 100%; height: 100%; object-fit: cover; display: block; }
+[data-skin="protokoll"] .pk-intro.out { opacity: 0; pointer-events: none; }
+[data-skin="protokoll"] .pk-intro-skip {
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 16px); right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 44px; padding: 0 18px; border-radius: var(--pk-radius-chip);
+  background: var(--pk-eik); color: var(--pk-papir); border: var(--pk-stroke-gold, 1.5px) solid var(--pk-eik-dempet);
+  font: 700 15px var(--pk-font-body); cursor: pointer;
+}
+[data-skin="protokoll"] .pk-intro-skip:focus-visible { outline: 3px solid var(--pk-gull); outline-offset: 3px; }

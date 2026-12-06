@@ -1906,6 +1906,21 @@ html, body { overscroll-behavior-y: contain; }
   [data-skin="protokoll"] .iconbtn:active { transform: none; }
 }
 
+/* App intro (video-01): full-bleed film over Home, eik behind so there is no flash. */
+[data-skin="protokoll"] .pk-intro {
+  position: fixed; inset: 0; z-index: 1000; background: var(--pk-eik);
+  transition: opacity var(--pk-motion-sideskift-duration) ease-out;
+}
+[data-skin="protokoll"] .pk-intro video { width: 100%; height: 100%; object-fit: cover; display: block; }
+[data-skin="protokoll"] .pk-intro.out { opacity: 0; pointer-events: none; }
+[data-skin="protokoll"] .pk-intro-skip {
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 16px); right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 44px; padding: 0 18px; border-radius: var(--pk-radius-chip);
+  background: var(--pk-eik); color: var(--pk-papir); border: var(--pk-stroke-gold, 1.5px) solid var(--pk-eik-dempet);
+  font: 700 15px var(--pk-font-body); cursor: pointer;
+}
+[data-skin="protokoll"] .pk-intro-skip:focus-visible { outline: 3px solid var(--pk-gull); outline-offset: 3px; }
+
 </style>
 </head>
 <body>
@@ -2801,6 +2816,8 @@ const STR = {
     fooled: (n) => `lurte ${n}`, foundIt: "fant den",
     privateMeeting: "Lukket møte",
     urneSlips: (n) => `${n} lapper i urna`,
+    introSkip: "Hopp over",
+    introLabel: "Intro: fire spillere, én sannhet",
     ownProposal: "Ditt forslag",
     aboutCreditsSkin: "Skrifter og lyder: Fredoka, Gloock og Atkinson Hyperlegible (OFL), lottie-web (MIT), Kenney (CC0).",
   },
@@ -2953,6 +2970,8 @@ const STR = {
     fooled: (n) => `fooled ${n}`, foundIt: "found it",
     privateMeeting: "Closed session",
     urneSlips: (n) => `${n} slips in the box`,
+    introSkip: "Skip",
+    introLabel: "Intro: four players, one truth",
     ownProposal: "Your proposal",
     aboutCreditsSkin: "Fonts and audio: Fredoka, Gloock and Atkinson Hyperlegible (OFL), lottie-web (MIT), Kenney (CC0).",
   },
@@ -8718,6 +8737,44 @@ if (bootRoom && !bootFx) { U.joinCode = bootRoom; U.screen = "JOIN"; }
 if (!bootFx) backInstallHistory();
 
 render();
+
+/* App intro (Protokoll skin, .design/video-01): an 8 s silent film over Home on a
+   cold open, ending on a flat eik frame so it dissolves straight into the hall.
+   Never in the way: tap, Escape or "Hopp over" ends it; it is skipped under
+   Reduced Motion, under a fixture, on a join link and on file:// (the one-file
+   bundle carries no video); a film that has not started within 1.5 s gives up,
+   and nothing holds the screen past 9 s. ?intro=1 forces it for review. */
+function pkIntro() {
+  const force = new URLSearchParams(location.search).has("intro");
+  if (!force && (bootFx || bootRoom || !skinOn() || reduceMotion() || location.protocol === "file:")) return;
+  const lang = U.lang === "en" ? "en" : "nb";
+  const box = document.createElement("div");
+  box.className = "pk-intro";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", t("introLabel"));
+  box.innerHTML = `<video src="media/intro-${lang}.mp4" poster="media/intro-first.jpg" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+    <button class="pk-intro-skip" type="button">${t("introSkip")}</button>`;
+  document.body.appendChild(box);
+  const v = box.querySelector("video");
+  let done = false;
+  const onKey = (e) => { if (e.key === "Escape") end(); };
+  function end() {
+    if (done) return;
+    done = true;
+    document.removeEventListener("keydown", onKey);
+    box.classList.add("out");
+    setTimeout(() => box.remove(), msToken("--pk-motion-sideskift-duration", 200) + 120);
+  }
+  v.addEventListener("ended", end);
+  v.addEventListener("error", end);
+  box.addEventListener("click", end);
+  document.addEventListener("keydown", onKey);
+  setTimeout(() => { if (v.paused || v.readyState < 2) end(); }, 1500);
+  setTimeout(end, 9000);
+  v.play?.()?.catch?.(end);
+  box.querySelector(".pk-intro-skip").focus({ preventScroll: true });
+}
+pkIntro();
 
 } catch (e) {
   document.getElementById("app").innerHTML =

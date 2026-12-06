@@ -2756,3 +2756,41 @@ if (bootRoom && !bootFx) { U.joinCode = bootRoom; U.screen = "JOIN"; }
 if (!bootFx) backInstallHistory();
 
 render();
+
+/* App intro (Protokoll skin, .design/video-01): an 8 s silent film over Home on a
+   cold open, ending on a flat eik frame so it dissolves straight into the hall.
+   Never in the way: tap, Escape or "Hopp over" ends it; it is skipped under
+   Reduced Motion, under a fixture, on a join link and on file:// (the one-file
+   bundle carries no video); a film that has not started within 1.5 s gives up,
+   and nothing holds the screen past 9 s. ?intro=1 forces it for review. */
+function pkIntro() {
+  const force = new URLSearchParams(location.search).has("intro");
+  if (!force && (bootFx || bootRoom || !skinOn() || reduceMotion() || location.protocol === "file:")) return;
+  const lang = U.lang === "en" ? "en" : "nb";
+  const box = document.createElement("div");
+  box.className = "pk-intro";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", t("introLabel"));
+  box.innerHTML = `<video src="media/intro-${lang}.mp4" poster="media/intro-first.jpg" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+    <button class="pk-intro-skip" type="button">${t("introSkip")}</button>`;
+  document.body.appendChild(box);
+  const v = box.querySelector("video");
+  let done = false;
+  const onKey = (e) => { if (e.key === "Escape") end(); };
+  function end() {
+    if (done) return;
+    done = true;
+    document.removeEventListener("keydown", onKey);
+    box.classList.add("out");
+    setTimeout(() => box.remove(), msToken("--pk-motion-sideskift-duration", 200) + 120);
+  }
+  v.addEventListener("ended", end);
+  v.addEventListener("error", end);
+  box.addEventListener("click", end);
+  document.addEventListener("keydown", onKey);
+  setTimeout(() => { if (v.paused || v.readyState < 2) end(); }, 1500);
+  setTimeout(end, 9000);
+  v.play?.()?.catch?.(end);
+  box.querySelector(".pk-intro-skip").focus({ preventScroll: true });
+}
+pkIntro();
