@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Ordføreren</title>
+  <!-- Stemmeseddelen: a cream ballot slip with its own ink outline, so it reads on light and dark.
+       The ring is the box you mark; the vermilion pen stroke through it makes the ø of Ordføreren. -->
+  <g transform="rotate(-6 32 32)">
+    <path d="M14 7h36a3 3 0 0 1 3 3v44a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" fill="#F3EEE2" stroke="#15130F" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M17 15.5h30" stroke="#15130F" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="32" cy="36" r="11" fill="none" stroke="#15130F" stroke-width="4.5"/>
+    <path d="M19.5 51.5C25 44 33 33 45.5 20" fill="none" stroke="#B8351E" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>
