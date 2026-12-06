@@ -8,7 +8,7 @@
   display: flex; gap: 16px; align-items: center; margin-top: 10px;
   transition: background var(--motion-dur-button-press), transform var(--motion-dur-button-press);
 }
-.modebtn:active { transform: translateY(2px); background: #0000000a; }
+.modebtn:active { transform: translateY(2px); background: var(--color-bg-layers-glow-primary); }
 .modebtn small { display: block; font-weight: 400; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.45; }
 .modebtn b { font-size: 17px; font-weight: 600; }
 .phones { flex: none; display: flex; gap: 4px; align-items: flex-end; }
@@ -40,7 +40,7 @@
    own the drama (DESIGN.md §5 boldness budget). */
 .ratingpill {
   display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px;
-  background: rgba(0,0,0,.04); border: 1px solid var(--color-text-secondary);
+  background: var(--color-bg-layers-glow-primary); border: 1px solid var(--color-text-secondary);
   color: var(--color-text-secondary); font-size: 13px; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -75,7 +75,7 @@
 .clockbar {
   --clockcol: var(--color-timer-calm);
   height: 8px; border-radius: 999px; overflow: hidden;
-  background: rgba(0,0,0,.10);
+  background: var(--color-shade-10);
   transition: height var(--motion-dur-timer-tick) linear;
 }
 .clockbar .clockfill {
@@ -182,7 +182,7 @@
 @keyframes gmTint { 0% { opacity: 0; } 45% { opacity: .5; } 100% { opacity: 0; } }
 
 .votedots { display: flex; gap: 4px; margin-top: 7px; flex-wrap: wrap; align-items: center; }
-.votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #00000033; }
+.votedots .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-shade-20); }
 .votedots .dot.land { animation: dotPop var(--spring-tally-pop-duration) var(--spring-tally-pop-ease) both; }
 @keyframes dotPop { 0% { transform: scale(.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .author { display: flex; align-items: center; gap: 9px; margin-top: 9px; font-weight: 600; font-size: 14px; }
@@ -292,15 +292,15 @@
 .handover {
   position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 24px; z-index: 50;
-  background: radial-gradient(500px 400px at 50% 30%, #2d2d32, var(--color-bg) 75%);
+  background: radial-gradient(500px 400px at 50% 30%, var(--color-bg-layers-handover-glow), var(--color-bg) 75%);
 }
 .holdbtn {
   width: 156px; height: 156px; border-radius: 50%; border: none; cursor: pointer; margin-top: 28px;
   font: inherit; font-weight: 700; font-size: 16px; color: var(--color-text-on-surface);
-  background: conic-gradient(var(--color-accent-turn) calc(var(--p, 0) * 1%), #00000018 0);
+  background: conic-gradient(var(--color-accent-turn) calc(var(--p, 0) * 1%), var(--color-shade-9) 0);
   display: flex; align-items: center; justify-content: center;
   user-select: none; -webkit-user-select: none; touch-action: none;
-  box-shadow: 0 6px 0 rgba(0,0,0,.18);
+  box-shadow: 0 6px 0 var(--color-shade-18);
 }
 .holdbtn .inner {
   width: 122px; height: 122px; border-radius: 50%; background: var(--color-accent-turn);

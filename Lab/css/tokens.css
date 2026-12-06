@@ -67,6 +67,20 @@
   --color-bg-layers-glow-primary: #0000000A;
   --color-bg-layers-glow-secondary: #00000006;
   --color-bg-layers-dot-grid: #0000000D;
+  --color-bg-layers-handover-glow: #2D2D32;
+  --color-shade-0: #00000000;
+  --color-shade-3: #00000008;
+  --color-shade-9: #00000018;
+  --color-shade-10: #0000001A;
+  --color-shade-18: #0000002E;
+  --color-shade-20: #00000033;
+  --color-shade-30: #0000004D;
+  --color-paper-0: #FFFFFF00;
+  --color-paper-6: #FFFFFF10;
+  --color-paper-15: #FFFFFF26;
+  --color-paper-18: #FFFFFF2E;
+  --color-paper-27: #FFFFFF44;
+  --color-paper-33: #FFFFFF55;
 
   /* ---- color.themes — background-layer overrides only (DESIGN.md §3) ---- */
   --color-theme-salongen-board-base: #f9f9ff;
@@ -101,6 +115,8 @@
   --type-card-word-weight: 700;
   --type-card-word-tracking: -0.5px;
   --type-card-word-line-height: 1.02;
+  --type-hero-size: clamp(40px, 12vw, 54px);
+  --type-hero-weight: 700;
   --type-h1-size: clamp(30px, 8.5vw, 38px);
   --type-h1-weight: 700;
   --type-h1-tracking: -0.4px;
@@ -114,6 +130,8 @@
   --type-eyebrow-size: 12px;
   --type-eyebrow-weight: 700;
   --type-eyebrow-tracking: 0.14em;
+  --type-stat-size: 44px;
+  --type-stat-weight: 700;
 
   /* ---- motion.durations (Reduced Motion: see tokens.json motion.durations._reducedMotion) ---- */
   --motion-dur-button-press: 80ms;

@@ -78,8 +78,8 @@
           mask: var(--mark-gavel) center / 62% no-repeat;
 }
 @keyframes goalglow {
-  0%, 100% { box-shadow: 0 0 0 0 #FFFFFF00, inset 0 0 0 2px #FFFFFF55; }
-  50%      { box-shadow: 0 0 0 9px #FFFFFF26, 0 0 20px 5px #FFFFFF44, inset 0 0 0 2px #ffffff; }
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-paper-0), inset 0 0 0 2px var(--color-paper-33); }
+  50%      { box-shadow: 0 0 0 9px var(--color-paper-15), 0 0 20px 5px var(--color-paper-27), inset 0 0 0 2px var(--color-bg); }
 }
 
 /* ---------- pawns: domed physical pieces ---------- */
@@ -94,7 +94,7 @@
   border: 0; z-index: 5;
   transition: left var(--spring-pawn-hop-duration) var(--spring-pawn-hop-ease),
               top var(--spring-pawn-hop-duration) var(--spring-pawn-hop-ease);
-  box-shadow: 0 1px 3px rgba(0,0,0,.30);
+  box-shadow: 0 1px 3px var(--color-shade-30);
 }
 /* THE LEADER WEARS THE RAT. This is the one place on the board the animal
    appears, which is exactly the dose DESIGN-DIRECTION.md §3 asks for: a rat
@@ -117,7 +117,7 @@
 /* ---------- scoreboard ---------- */
 .scoreline {
   display: flex; justify-content: space-between; font-weight: 600; padding: 7px 2px;
-  border-bottom: 1.5px dashed #00000018; align-items: center; font-variant-numeric: tabular-nums;
+  border-bottom: 1.5px dashed var(--color-shade-9); align-items: center; font-variant-numeric: tabular-nums;
 }
 .scoreline b {                               /* the +delta — a turnYellow chip you win */
   background: var(--color-accent-turn); color: var(--color-text-on-surface);
@@ -151,7 +151,7 @@
 .linkbtn:focus-visible { outline: 3px solid var(--color-accent-turn); outline-offset: 2px; }
 
 /* ---------- Regler (how-to) ---------- */
-.step { display: flex; gap: 14px; align-items: flex-start; padding: 13px 2px; border-bottom: 1.5px dashed #00000018; }
+.step { display: flex; gap: 14px; align-items: flex-start; padding: 13px 2px; border-bottom: 1.5px dashed var(--color-shade-9); }
 .step:last-of-type { border-bottom: none; }
 .step-n {
   flex: none; width: 36px; height: 36px; border-radius: 50%;
@@ -163,7 +163,7 @@
 .step-b b { display: block; font-size: 16px; margin-bottom: 2px; color: var(--color-text-on-bg); }
 .step-b small { color: var(--color-text-secondary); font-size: 14px; line-height: 1.4; }
 .badge-demo { display: flex; align-items: center; justify-content: center; gap: 30px; margin: 18px 0 8px; }
-.scorerow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1.5px dashed #00000018; }
+.scorerow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1.5px dashed var(--color-shade-9); }
 .scorerow:last-child { border-bottom: none; }
 .pt {
   flex: none; min-width: 44px; text-align: center; padding: 4px 8px; border-radius: var(--radius-chip);
@@ -183,9 +183,9 @@
 .space.landmark { animation: landmarkFlare var(--spring-reveal-pop-duration) var(--spring-reveal-pop-ease) both; }
 .space.landmark .mark { animation: landmarkMark var(--motion-dur-overtake-wobble) var(--spring-tally-pop-ease) both; }
 @keyframes landmarkFlare {
-  0%   { box-shadow: 0 0 0 0 var(--color-accent-turn), inset 0 0 0 rgba(0,0,0,0); }
+  0%   { box-shadow: 0 0 0 0 var(--color-accent-turn), inset 0 0 0 var(--color-shade-0); }
   45%  { box-shadow: 0 0 16px 5px var(--color-accent-turn), inset 0 0 12px rgba(255,197,61,.55); }
-  100% { box-shadow: 0 0 0 0 rgba(0,0,0,0), inset 0 0 0 rgba(0,0,0,0); }
+  100% { box-shadow: 0 0 0 0 var(--color-shade-0), inset 0 0 0 var(--color-shade-0); }
 }
 @keyframes landmarkMark {
   0%   { transform: scale(1) rotate(0deg); }

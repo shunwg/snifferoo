@@ -80,6 +80,20 @@ Edit this file only. Regenerate: node Tools/tokens-build.mjs · Gate: node Tools
 | `bgLayers.glowPrimary` | *(literal)* | `#0000000A` |
 | `bgLayers.glowSecondary` | *(literal)* | `#00000006` |
 | `bgLayers.dotGrid` | *(literal)* | `#0000000D` |
+| `bgLayers.handoverGlow` | *(literal)* | `#2D2D32` |
+| `shade.0` | *(literal)* | `#00000000` |
+| `shade.3` | *(literal)* | `#00000008` |
+| `shade.9` | *(literal)* | `#00000018` |
+| `shade.10` | *(literal)* | `#0000001A` |
+| `shade.18` | *(literal)* | `#0000002E` |
+| `shade.20` | *(literal)* | `#00000033` |
+| `shade.30` | *(literal)* | `#0000004D` |
+| `paper.0` | *(literal)* | `#FFFFFF00` |
+| `paper.6` | *(literal)* | `#FFFFFF10` |
+| `paper.15` | *(literal)* | `#FFFFFF26` |
+| `paper.18` | *(literal)* | `#FFFFFF2E` |
+| `paper.27` | *(literal)* | `#FFFFFF44` |
+| `paper.33` | *(literal)* | `#FFFFFF55` |
 
 ## Contrast (WCAG 2.1, AA text threshold 4.5:1)
 
@@ -129,11 +143,13 @@ Body/UI: **SF Pro** — System font, Dynamic Type throughout — never bundled (
 | Role | Size (pt) | Weight | Tracking | Notes |
 |---|---|---|---|---|
 | `cardWord` | 52 | 700 | -0.5 pt | CSS: `clamp(38px, 11vw, 52px)`; The hero. Scale toward 52 pt, slightly tight tracking (demo .word) |
+| `hero` | 54 | 700 | — | CSS: `clamp(40px, 12vw, 54px)`; Display title on Home and the Winner screen (.hero-title). One step above h1. |
 | `h1` | 38 | 700 | -0.4 pt | CSS: `clamp(30px, 8.5vw, 38px)` |
 | `h2` | 22 | 600 | -0.2 pt |  |
 | `body` | 17 | 400 | — | SF Pro, Dynamic Type |
 | `sub` | 15 | — | — |  |
 | `eyebrow` | 12 | 700 | +0.14em | uppercase; Section labels like 'ORDET ER' — quiet structure without headers |
+| `stat` | 44 | 700 | — | A single headline number, e.g. the Profile rating (.stat-num). |
 
 ## Radius & shadow
 

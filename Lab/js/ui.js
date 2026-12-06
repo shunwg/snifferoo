@@ -600,7 +600,7 @@ SCREENS.HOME = () => {
    <div class="hero">
      <div class="home-badge bob">${LOGO(92)}</div>
      <span class="eyebrow">${t("tagline")}</span>
-     <h1 style="font-size:clamp(40px,12vw,54px)">${t("title")}</h1>
+     <h1 class="hero-title">${t("title")}</h1>
      <p class="sub" style="margin:0">${t("homePitch")}</p>
    </div>
    <div style="flex:1.15"></div>
@@ -2354,7 +2354,7 @@ SCREENS.PROFILE = () => {
   shell(`
    <h2>${t("profileTitle")}</h2>
    <div class="card" style="text-align:center">
-     <div class="word" style="font-size:44px">${p.rating}</div>
+     <div class="word stat-num">${p.rating}</div>
      <p class="sub" style="margin:2px 0 0">${esc(ratingTier(p.rating, U.lang))}</p>
      <p class="small">${t("profileBest", p.best)}</p>
    </div>
