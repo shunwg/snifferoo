@@ -140,6 +140,12 @@
 .award-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .award-name { font-size: var(--type-h2-size); font-weight: var(--type-hero-weight); letter-spacing: var(--type-h2-tracking); overflow-wrap: anywhere; }
 
+/* ---------- Profile (19) ---------- */
+/* Stats are a <dl>: label/value pairs a screen reader can pair up. Same
+   scoreline look; only the browser's dl/dd indents are reset. */
+.stats { margin: 0 0 14px; }
+.stats dt, .stats dd { margin: 0; }
+
 /* ---------- Home (front of house) ---------- */
 .home-lang { max-width: 230px; margin: 2px auto 0; }
 /* The app icon, on screen. The mark inherits currentColor, so the badge has to

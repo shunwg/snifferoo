@@ -74,6 +74,9 @@ export const STR = {
     profileBest: (n) => `Toppnotering: ${n}`,
     profileWipe: "Slett profilen", back: "Tilbake",
     profilePrivacy: "Alt dette ligger bare på denne enheten. Sletter du det, er det borte. Vi har ingen kopi.",
+    profileErase: "Du kan slette alt når du vil.",
+    profileRating: "Rating",
+    profileHint: "Ratingen starter på 1000 og flytter seg etter hvert spill.",
     ratingDelta: (n) => `${n >= 0 ? "+" : ""}${n} rating`,
     // Nett-rom (PRD §2.1)
     modeFriends: "Spill med venner", modeFriendsSub: "Del en kode. Alle spiller fra sin egen telefon.",
@@ -217,6 +220,9 @@ export const STR = {
     profileBest: (n) => `Personal best: ${n}`,
     profileWipe: "Delete profile", back: "Back",
     profilePrivacy: "All of this lives on this device only. Delete it and it's gone. We hold no copy.",
+    profileErase: "You can delete all of it whenever you like.",
+    profileRating: "Rating",
+    profileHint: "Your rating starts at 1000 and moves after every game.",
     ratingDelta: (n) => `${n >= 0 ? "+" : ""}${n} rating`,
     // Online rooms (PRD §2.1)
     modeFriends: "Play with friends", modeFriendsSub: "Share a code. Everyone plays from their own phone.",

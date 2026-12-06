@@ -2398,22 +2398,22 @@ SCREENS.PROFILE = () => {
   shell(`
    <h2>${t("profileTitle")}</h2>
    <div class="card" style="text-align:center">
-     <div class="word stat-num">${p.rating}</div>
-     <p class="sub" style="margin:2px 0 0">${esc(ratingTier(p.rating, U.lang))}</p>
-     <p class="small">${t("profileBest", p.best)}</p>
+     <div class="word stat-num"><span class="sr-live">${t("profileRating")}: </span>${p.rating ?? 1000}</div>
+     <p class="sub" style="margin:2px 0 0">${esc(ratingTier(p.rating ?? 1000, U.lang))}</p>
+     ${p.best > p.rating ? `<p class="small">${t("profileBest", p.best)}</p>` : ""}
+     ${(p.games ?? 0) === 0 ? `<p class="small" style="margin-bottom:0">${t("profileHint")}</p>` : ""}
    </div>
-   <div class="card">
-     <div class="scoreline"><span>${t("profileGames")}</span><span>${p.games}</span></div>
-     <div class="scoreline"><span>${t("profileWins")}</span><span>${p.wins}</span></div>
-     <div class="scoreline"><span>${t("profileBacking")}</span><span>👃 ${p.nose}</span></div>
-   </div>
+   <dl class="card stats">
+     <div class="scoreline"><dt>${t("profileGames")}</dt><dd>${p.games ?? 0}</dd></div>
+     <div class="scoreline"><dt>${t("profileWins")}</dt><dd>${p.wins ?? 0}</dd></div>
+     <div class="scoreline"><dt>${t("profileBacking")}</dt><dd>${markRosette(14)} ${p.backing ?? 0}</dd></div>
+   </dl>
    ${last.length ? `<div class="card"><b>${t("profileLast")}</b>
      <div class="chiprow" style="margin-top:8px">${last.map((h) => `
        <span class="pchip ${h.d >= 0 ? "done" : ""}">${h.d >= 0 ? "+" : ""}${h.d}</span>`).join("")}</div></div>` : ""}
-   <p class="small">${t("profilePrivacy")}</p>
+   <p class="small">${AUTH.status === "signed-in" ? `${t("signinPrivacy")} ${t("profileErase")}` : t("profilePrivacy")}</p>
    <div style="flex:1"></div>
-   <button class="btn secondary" id="wipeprofile">${t("profileWipe")}</button>
-   <button class="linkbtn" id="profback">${t("back")}</button>`);
+   <button class="linkbtn" id="wipeprofile">${t("profileWipe")}</button>`);
   document.getElementById("wipeprofile").onclick = () => {
     // Deliberately destructive and deliberately one tap: the moment we persist
     // an identifier, an easy way to erase it stops being a nicety (PRD §10).
@@ -2421,7 +2421,6 @@ SCREENS.PROFILE = () => {
     U.myPid = PROFILE.pid;
     play("error"); render();
   };
-  document.getElementById("profback").onclick = () => { U.screen = U.rulesReturn; play("back"); render(); };
 };
 
 /* ---------- showmanship helpers (RM-guarded) ---------- */
