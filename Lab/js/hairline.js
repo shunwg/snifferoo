@@ -4,7 +4,7 @@
 // The engine is the hairline kernel, vendored unchanged as a CLASSIC script at
 // vendor/hairline-kernel.js (MIT, notice in vendor/hairline-LICENSE.txt). It
 // defines the one global `HL`, so it must load before this module:
-//   <script src="vendor/hairline-kernel.js"></script>
+//   a classic <script src="vendor/hairline-kernel.js"> tag in index.html
 // The figure itself is figure-valgurne.js, the validated figure byte for byte;
 // hairline-registry.js catches its `hairline({...})` declaration and must
 // evaluate first, which the import order below guarantees.
@@ -21,16 +21,22 @@ const hlUrne = hlTake("valgurne");
 // The palette maps onto the kernel's five --hairline-* inputs. Eik is the
 // plate (the ground the plates are filled with), papir the outline, gull the
 // one highlight; the medium and dim strokes are papir mixed down into eik.
-const hlEik = "var(--color-skin-eik, #2A1C14)";
-const hlPapir = "var(--color-skin-papir, #F4EFE3)";
-const hlGull = "var(--color-skin-gull, #D9A93C)";
-const hlPalette = {
-  "--hairline-plate": hlEik,
-  "--hairline-edge": hlPapir,
-  "--hairline-hi": hlGull,
-  "--hairline-mid": `color-mix(in srgb, ${hlPapir} 62%, ${hlEik})`,
-  "--hairline-lo": `color-mix(in srgb, ${hlPapir} 34%, ${hlEik})`,
-  "--hairline-stroke": "1.1",
+// Two grounds: eik (Home) and papir (10 WAIT). Colours come from the skin's
+// generated tokens, with the spec's hex as fallbacks.
+const hlPalettes = {
+  eik:   { plate: "var(--pk-eik, #2A1C14)",   edge: "var(--pk-papir, #F4EFE3)", hi: "var(--pk-gull, #D9A93C)" },
+  papir: { plate: "var(--pk-papir, #F4EFE3)", edge: "var(--pk-blekk, #1D1F2B)", hi: "var(--pk-segl, #9C2A22)" },
+};
+const hlPalette = (ground) => {
+  const c = hlPalettes[ground] || hlPalettes.eik;
+  return {
+    "--hairline-plate": c.plate,
+    "--hairline-edge": c.edge,
+    "--hairline-hi": c.hi,
+    "--hairline-mid": `color-mix(in srgb, ${c.edge} 62%, ${c.plate})`,
+    "--hairline-lo": `color-mix(in srgb, ${c.edge} 34%, ${c.plate})`,
+    "--hairline-stroke": "1.1",
+  };
 };
 
 /**
@@ -42,14 +48,14 @@ const hlPalette = {
  * change lands at once.
  * @returns {{ set(value: number): void, destroy(): void }}
  */
-export function mountUrne(el, { value = 3, reducedMotion, label } = {}) {
+export function mountUrne(el, { value = 3, reducedMotion, label, ground = "eik" } = {}) {
   const K = globalThis.HL;
   if (!K) throw new Error("hairline: load vendor/hairline-kernel.js before js/hairline.js");
   K.inject(document);
 
   const stage = document.createElement("div");
   stage.setAttribute("data-hairline", hlUrne.name);
-  for (const [k, v] of Object.entries(hlPalette)) stage.style.setProperty(k, v);
+  for (const [k, v] of Object.entries(hlPalette(ground))) stage.style.setProperty(k, v);
   stage.style.margin = "0 auto";
   const svg = K.mk("svg", { viewBox: "0 0 400 320", "aria-hidden": "true" }, stage);
   el.appendChild(stage);

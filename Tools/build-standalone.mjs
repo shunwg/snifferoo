@@ -38,7 +38,7 @@ const scriptSafe = (obj) => JSON.stringify(obj).replace(/<\//g, "<\\/");
 // [data-skin="protokoll"], so it is inert unless the opt-in skin is on.
 const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css", "skin-protokoll.css"];
 // Dependency order: leaves first, entry (ui.js, which runs render() at its foot) last.
-const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "net.js", "lottie.js", "fixtures.js", "marks.js", "ui.js"];
+const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "net.js", "lottie.js", "fixtures.js", "marks.js", "hairline-registry.js", "figure-valgurne.js", "hairline.js", "ui.js"];
 
 // Turn one ES module into plain top-level code: drop import lines, drop the
 // `export` keyword. All modules then share the single IIFE scope in the bundle.
@@ -94,13 +94,22 @@ async function main() {
   if (/<\/script/i.test(lottieLib)) throw new Error("lottie.min.js contains </script — needs escaping");
   const peerLib = await read("Lab/vendor/peerjs.min.js");
   if (/<\/script/i.test(peerLib)) throw new Error("peerjs.min.js contains </script — needs escaping");
+  const hairlineLib = await read("Lab/vendor/hairline-kernel.js");
+  if (/<\/script/i.test(hairlineLib)) throw new Error("hairline-kernel.js contains </script — needs escaping");
 
   // ---- app icons, base64 for the <head> (regenerate with Tools/make-icons.mjs) ----
   const iconSvgB64 = Buffer.from(await read("Lab/icon.svg"), "utf8").toString("base64");
   const icon180B64 = (await readFile(p("Lab/icon-180.png"))).toString("base64");
 
   // ---- one classic script: strip module syntax, concat in dependency order ----
-  const gameJs = JS_MODULES.map((m) => `/* ===== ${m} ===== */\n${stripModule(sources[m])}`).join("\n\n");
+  // figure-valgurne.js is the validated Hairline figure, byte for byte; its
+  // short top-level names (H, D, box, mount…) would collide in the shared scope,
+  // so it alone is wrapped in a block ("use strict" keeps its declarations local).
+  const BLOCK_SCOPED = new Set(["figure-valgurne.js"]);
+  const gameJs = JS_MODULES.map((m) => {
+    const body = stripModule(sources[m]);
+    return `/* ===== ${m} ===== */\n${BLOCK_SCOPED.has(m) ? `{\n${body}\n}` : body}`;
+  }).join("\n\n");
   if (/<\/script/i.test(gameJs)) throw new Error("module source contains </script — needs escaping");
 
   const cardCount = bundle.decks.nb.length + bundle.decks.en.length;
@@ -134,6 +143,9 @@ ${lottieLib}
 </script>
 <script>/* PeerJS 1.5.4 — MIT (see ASSETS.md). Inert until a player hosts or joins. */
 ${peerLib}
+</script>
+<script>/* hairline kernel — MIT (Lab/vendor/hairline-LICENSE.txt). Draws the Protokoll ballot box. */
+${hairlineLib}
 </script>
 <script>/* the game — all Lab modules concatenated into one classic script (file://-safe) */
 (function () {

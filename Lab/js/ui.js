@@ -33,6 +33,7 @@ import {
   preloadCelebrations, playCelebration, mountLottie, clearCelebrations, reduceMotion, LANDMARK_FOR,
 } from "./lottie.js";
 import { getFixture, FX_NOW } from "./fixtures.js";
+import { mountUrne } from "./hairline.js";
 import {
   mkIcon, mkLogo, mkShield, mkSeal, mkRoundel, mkKryss, mkGavel, mkLink, mkCrown, mkCheck, mkSeatOf,
 } from "./marks.js";
@@ -217,9 +218,18 @@ function holderBand(seat, line, eyebrow = "") {
      <span class="pk-band-txt">${eyebrow ? `<small>${eyebrow}</small>` : ""}<b>${line}</b></span></div>`;
 }
 
-// wired to Lab/js/hairline.js after merge — the valgurne figure (spec §Hairline).
-// Until then the stage keeps its CSS still-life (skin-protokoll.css .urne-stage:empty).
-function mountUrne(el, value) { void el; void value; return { set() {}, destroy() {} }; }
+// The valgurne Hairline figure (spec §Hairline), one live instance at a time:
+// every render replaces the DOM, so the previous one is destroyed first.
+let pkUrne = null;
+function pkUrneStop() { try { pkUrne?.destroy(); } catch { /* already gone */ } pkUrne = null; }
+function pkUrneMount(el, value, ground) {
+  pkUrneStop();
+  if (!el || !globalThis.HL) return;            // no kernel: the CSS still life stays
+  try {
+    pkUrne = mountUrne(el, { value: Math.max(0, Math.min(8, value)), ground,
+      reducedMotion: reduceMotion(), label: (n) => t("urneSlips", n) });
+  } catch { pkUrne = null; }
+}
 
 /* Opptelling (spec §Motion): a tally counts up as tabular numerals while its bar
    grows by scaleX. Only a count that CHANGED animates, from where it was, so a
@@ -681,6 +691,7 @@ function shell(inner, { gm = false } = {}) {
 /* ---------- render dispatch ---------- */
 const SCREENS = {};
 export function render() {
+  pkUrneStop();
   document.body.className = THEMES[U.theme].cssClass;
   if (skinOn()) document.body.dataset.pkScreen = U.screen;
   else delete document.body.dataset.pkScreen;
@@ -719,7 +730,7 @@ ${skinOn() ? `
     if (U.lang === b.dataset.lang) return;
     U.lang = b.dataset.lang; play("toggle"); render();
   });
-  if (skinOn()) mountUrne(app.querySelector(".urne-stage"), 3);
+  if (skinOn()) pkUrneMount(app.querySelector(".urne-stage"), 3, "eik");
   document.getElementById("hnew").onclick = () => { play("confirm"); loadContent(U.lang); U.screen = "MODE"; render(); };
   document.getElementById("hrules").onclick = () => { U.rulesReturn = "HOME"; play("confirm"); U.screen = "RULES"; render(); };
   document.getElementById("hprofile").onclick = () => { U.rulesReturn = "HOME"; play("confirm"); U.screen = "PROFILE"; render(); };
@@ -755,7 +766,7 @@ SCREENS.ABOUT = () => {
   shell(`
    <div class="hero"><div class="home-badge bob">${LOGO(72)}</div><h1>${t("aboutTitle")}</h1></div>
    <div class="card"><p style="margin:0 0 10px">${t("aboutBlurb")}</p>
-     <p class="small" style="margin:0 0 6px">${skinOn() ? t("aboutCreditsSkin") : t("aboutCredits")}</p>
+     <p class="small" style="margin:0 0 6px">${t("aboutCreditsSkin")}</p>
      <p class="small" style="margin:0"><b>${t("aboutPrivacy")}</b></p></div>
    ${skinPickHtml()}
    <div style="flex:1"></div>
@@ -1344,7 +1355,7 @@ SCREENS.WAIT = () => {
    <div style="flex:1;display:flex;align-items:center;justify-content:center;">
      ${badge({ color: myColor(), size: 60, bob: true })}
    </div>`}`);
-  if (skinOn()) mountUrne(app.querySelector(".urne-stage"), slipsIn);
+  if (skinOn()) pkUrneMount(app.querySelector(".urne-stage"), slipsIn, "papir");
 };
 
 /* ---------- voting ---------- */
