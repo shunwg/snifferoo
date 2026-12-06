@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" role="img" aria-labelledby="t">
+  <title id="t">Ordføreren: kommunevåpen med ø-en som kjedeledd og klubbe</title>
+  <!-- Two tinctures, one charge, as Norwegian municipal arms require.
+       Field: asur. Charge and rim: gull. The ø is the chain-of-office link,
+       its slash is the gavel. Works on light (field edge) and dark (gold rim). -->
+  <path d="M7 7H93V62C93 91 73 106 50 114C27 106 7 91 7 62Z" fill="#23408E" stroke="#D9A93C" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="50" cy="58" r="21" fill="none" stroke="#D9A93C" stroke-width="9"/>
+  <g transform="translate(50 58) rotate(-52)" fill="#D9A93C" stroke="#23408E" stroke-width="3" paint-order="stroke">
+    <rect x="-38" y="-4.5" width="62" height="9" rx="4.5"/>
+    <rect x="20" y="-13" width="15" height="26" rx="3.5"/>
+  </g>
+</svg>
