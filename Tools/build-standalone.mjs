@@ -188,6 +188,8 @@ ${css}
 <script>window.__ORD__ = ${scriptSafe(bundle)};</script>
 <script>${lottieLib}</script>
 <script>${peerLib}</script>
+<script>/* hairline kernel — MIT (Lab/vendor/hairline-LICENSE.txt). Draws the Protokoll ballot box. */
+${hairlineLib}</script>
 <script>
 (function () {
 "use strict";
@@ -201,6 +203,12 @@ ${gameJs}
 })();
 </script>
 `;
+  // Both variants must carry every vendored global the game reads at boot. The
+  // artifact variant once shipped without the hairline kernel and died on "HL is
+  // not defined" in the Protokoll skin while the offline file worked (2026-12-07).
+  for (const [name, lib] of [["lottie", lottieLib], ["peerjs", peerLib], ["hairline", hairlineLib]]) {
+    if (!artifact.includes(lib) || !html.includes(lib)) throw new Error(`${name} missing from a standalone variant`);
+  }
   await writeFile(p("dist/Lurendreier.artifact.html"), artifact, "utf8");
   console.log(`dist/Lurendreier.artifact.html  (${(Buffer.byteLength(artifact) / 1024).toFixed(0)} KB)  · for claude.ai Artifact`);
 }
