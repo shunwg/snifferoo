@@ -35,6 +35,7 @@ import {
 import { getFixture, FX_NOW } from "./fixtures.js";
 import { mountUrne } from "./hairline.js";
 import { TS_FACES, tsAvatar, tsSketch, tsTable } from "./table-scene.js";
+import { t3Ready, t3Bust, t3Table, t3Write } from "./table3d.js";
 import {
   mkIcon, mkLogo, mkShield, mkSeal, mkRoundel, mkKryss, mkGavel, mkLink, mkCrown, mkCheck, mkSeatOf,
 } from "./marks.js";
@@ -1322,7 +1323,7 @@ SCREENS.BLUFF = () => {
   const p = G.players[U.cur];
   shell(`
    ${skinOn() ? holderBand(U.cur, esc(p.name), t("roundN", G.round)) : `<div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">${esc(p.name)}</div>`}
-   <div class="card">${skinOn() ? `<div class="ts-sketchwrap" id="tssketch">${tsSketch({ seat: U.cur, length: (U.draftBluff ?? "").length })}</div>` : ""}<div class="word" style="font-size:clamp(24px, 10vw, 36px)">${esc(G.card.prompt)}</div></div>
+   <div class="card">${skinOn() ? `<div class="ts-sketchwrap" id="tssketch">${tsSketchAny({ seat: U.cur, length: (U.draftBluff ?? "").length })}</div>` : ""}<div class="word" style="font-size:clamp(24px, 10vw, 36px)">${esc(G.card.prompt)}</div></div>
    <p>${t("yourBluff", esc(G.card.prompt))}</p>
    ${clockHtml("clockBluff")}
    <textarea id="btxt" maxlength="140" placeholder="${t("bluffPh")}">${esc(U.draftBluff)}</textarea>
@@ -1378,7 +1379,7 @@ SCREENS.WAIT = () => {
    </div>`}
    ${skinOn() ? `
    <div class="ts-tablewrap">
-     ${tsTable({ seats: tsSeats(), slips: slipsIn, label: t("tableLabel") })}
+     ${tsTableAny({ seats: tsSeats(), slips: slipsIn, label: t("tableLabel") })}
      <div class="ts-tablefoot"><p class="small pk-urne-cap">${t("urneSlips", slipsIn)}</p>${tsMirror(true)}</div>
    </div>` : `
    <div style="flex:1;display:flex;align-items:center;justify-content:center;">
@@ -2829,6 +2830,33 @@ function tsFace(i) { return TS_FACES.includes(G?.faces?.[i]) ? G.faces[i] : "pok
 // render() runs above this block, and a let would still be in its dead zone.
 function tsState() { return (tsState.s ??= { pen: 0, toast: false }); }
 
+// The film's 3D look (table3d.js): layers and busts rendered from the video-01
+// scene, fetched once per session in the Protokoll skin on hosted builds. Until
+// the manifest lands, or if it never does (the single offline file carries no
+// media), every call falls back to the drawn table in table-scene.js.
+const T3_BASE = "media/table3d";
+function t3M() {
+  const S = tsState();
+  if (!S.t3tried && skinOn() && location.protocol !== "file:" && typeof fetch === "function") {
+    S.t3tried = true;
+    fetch(`${T3_BASE}/table3d.json`).then((r) => (r.ok ? r.json() : null)).then((m) => {
+      if (!t3Ready(m)) return;
+      S.t3 = m;
+      for (const f of ["back", "front"]) { const im = new Image(); im.src = `${T3_BASE}/${f}.webp`; }
+      t3Refresh();
+    }).catch(() => {});
+  }
+  return S.t3 ?? null;
+}
+function t3Refresh() {
+  if (!skinOn()) return;
+  if (U.screen === "BLUFF") { const el = document.getElementById("tssketch"); if (el) el.innerHTML = tsSketchAny({ seat: U.cur, length: (U.draftBluff ?? "").length }); return; }
+  tsRepaint();
+}
+function tsFaceIcon(o) { const m = t3M(); return m ? t3Bust({ m, base: T3_BASE, ...o }) : tsAvatar(o); }
+function tsTableAny(o) { const m = t3M(); return m ? t3Table({ m, base: T3_BASE, ...o }) : tsTable(o); }
+function tsSketchAny(o) { const m = t3M(); return m ? t3Write({ m, base: T3_BASE, ...o }) : tsSketch(o); }
+
 function tsSeats() {
   const me = mySeat();
   const inSet = new Set([...(G.bluffsIn ?? []), ...Object.keys(G.bluffs ?? {}).map(Number)]);
@@ -2840,7 +2868,7 @@ function tsSeats() {
 
 function tsMirror(inline = false) {
   if (!tsOn()) return "";
-  return `<button type="button" class="ts-mirror${inline ? " ts-mirror-inline" : ""}" id="tsmirror" aria-haspopup="dialog" aria-label="${t("faceMirror")}">${tsAvatar({ seat: mySeat(), face: tsFace(mySeat()), size: 46 })}</button>`;
+  return `<button type="button" class="ts-mirror${inline ? " ts-mirror-inline" : ""}" id="tsmirror" aria-haspopup="dialog" aria-label="${t("faceMirror")}">${tsFaceIcon({ seat: mySeat(), face: tsFace(mySeat()), size: 46 })}</button>`;
 }
 
 function tsStrip() {
@@ -2848,7 +2876,7 @@ function tsStrip() {
   const me = mySeat();
   const others = G.players.map((p, i) => [p, i]).filter(([, i]) => i !== me);
   return `<div class="ts-facestrip" role="group" aria-label="${t("faceStripLabel")}">${others.map(([p, i]) =>
-    `<figure aria-label="${esc(t("faceToast", p.name, t("face_" + tsFace(i))))}">${tsAvatar({ seat: i, face: tsFace(i), size: 40 })}<figcaption aria-hidden="true">${esc(p.name)}</figcaption></figure>`).join("")}${tsMirror(true)}</div>`;
+    `<figure aria-label="${esc(t("faceToast", p.name, t("face_" + tsFace(i))))}">${tsFaceIcon({ seat: i, face: tsFace(i), size: 40 })}<figcaption aria-hidden="true">${esc(p.name)}</figcaption></figure>`).join("")}${tsMirror(true)}</div>`;
 }
 
 function tsWireMirror() {
@@ -2868,7 +2896,7 @@ function tsPaintSketch() {
   const TS = tsState();
   const el = document.getElementById("tssketch");
   if (!el) return;
-  el.innerHTML = tsSketch({ seat: U.cur, length: (U.draftBluff ?? "").length });
+  el.innerHTML = tsSketchAny({ seat: U.cur, length: (U.draftBluff ?? "").length });
   const svg = el.firstElementChild;
   svg?.classList.add("writing");
   clearTimeout(TS.pen);
@@ -2897,7 +2925,7 @@ function tsOpenFaceMenu(opener) {
   const box = document.createElement("div");
   box.className = "ts-facemenu"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", t("faceMenu"));
   box.innerHTML = `<h3>${t("faceMenu")}</h3><div class="ts-facegrid">${TS_FACES.map((f) =>
-    `<button type="button" class="ts-face-opt" data-face="${f}" aria-pressed="${tsFace(me) === f}">${tsAvatar({ seat: me, face: f, size: 54 })}${t("face_" + f)}</button>`).join("")}</div>`;
+    `<button type="button" class="ts-face-opt" data-face="${f}" aria-pressed="${tsFace(me) === f}">${tsFaceIcon({ seat: me, face: f, size: 54 })}${t("face_" + f)}</button>`).join("")}</div>`;
   document.body.appendChild(box);
   const close = () => {
     document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOut, true);
@@ -2919,7 +2947,7 @@ function tsToast(seat, face) {
   TS.toast = true;
   const el = document.createElement("div");
   el.className = "ts-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
-  el.innerHTML = `${tsAvatar({ seat, face, size: 34 })}<span>${esc(t("faceToast", G.players[seat].name, t("face_" + face)))}</span>`;
+  el.innerHTML = `${tsFaceIcon({ seat, face, size: 34 })}<span>${esc(t("faceToast", G.players[seat].name, t("face_" + face)))}</span>`;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add("in"));
   setTimeout(() => { el.classList.remove("in"); setTimeout(() => { el.remove(); TS.toast = false; }, 300); }, 1600);

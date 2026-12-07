@@ -37,3 +37,6 @@ AssetsIncoming/
 
 # gstack QA evidence (screenshots, probe checkpoints) — local only
 .gstack/
+
+# Regenerable 3D check sheet (node .design/table3d/render-table3d.cjs)
+.design/table3d/contact.jpg

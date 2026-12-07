@@ -708,3 +708,32 @@
 @media (max-width: 340px) {
   [data-skin="protokoll"] .ts-sketchwrap { float: none; margin: 0 auto 4px; }
 }
+
+/* The film's 3D look (table3d.js): back wall · people · table, live marks on top. */
+[data-skin="protokoll"] .t3 { position: relative; width: 100%; overflow: hidden; }
+[data-skin="protokoll"] .t3-table { border-radius: var(--pk-radius-plate); background: var(--pk-eik); }
+[data-skin="protokoll"] .t3-stage { position: absolute; left: 0; width: 100%; }
+[data-skin="protokoll"] .t3-l { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+[data-skin="protokoll"] .t3-p { position: absolute; transform: translateX(-50%); width: auto; display: block; }
+[data-skin="protokoll"] .t3-over { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+[data-skin="protokoll"] .t3-name { fill: var(--pk-papir); font: 700 24px var(--pk-font-body); paint-order: stroke; stroke: var(--pk-eik); stroke-width: 6px; stroke-linejoin: round; }
+[data-skin="protokoll"] .t3-slip { fill: var(--pk-papir-lys); stroke: var(--pk-blekk); stroke-width: 2; stroke-linejoin: round; }
+[data-skin="protokoll"] .t3-gavel { fill: none; stroke: var(--pk-gull); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+[data-skin="protokoll"] .t3-bubble { fill: var(--pk-papir-lys); stroke: var(--pk-blekk); stroke-width: 2.4; }
+[data-skin="protokoll"] .t3-think circle { fill: var(--pk-blekk); }
+[data-skin="protokoll"] .t3-think .t3-d1 { animation: ts-dot 1.2s ease-in-out infinite; }
+[data-skin="protokoll"] .t3-think .t3-d2 { animation: ts-dot 1.2s ease-in-out .2s infinite; }
+[data-skin="protokoll"] .t3-think .t3-d3 { animation: ts-dot 1.2s ease-in-out .4s infinite; }
+[data-skin="protokoll"] .t3-bust { position: relative; display: block; overflow: hidden; border-radius: 999px; background: var(--pk-eik2); flex: none; }
+[data-skin="protokoll"] .t3-bust img { position: absolute; max-width: none; display: block; }
+[data-skin="protokoll"] .ts-mirror .t3-bust { margin: 0; }
+/* The notebook: a 6-frame sheet; frame 0 at rest, 1–5 loop while you type. */
+[data-skin="protokoll"] .t3-write { aspect-ratio: 360 / 300; background-size: 600% 100%; background-repeat: no-repeat; background-position: 0% 0; }
+@keyframes t3-write { from { background-position-x: 20%; } to { background-position-x: 120%; } }
+[data-skin="protokoll"] .t3-write.writing { animation: t3-write .5s steps(5) infinite; }
+[data-skin="protokoll"] .t3-ink { fill: none; stroke: var(--pk-blekk2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+[data-skin="protokoll"] .ts-sketchwrap:has(.t3-write) { width: 150px; height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"] .t3-think circle { animation: none; opacity: 1; }
+  [data-skin="protokoll"] .t3-write.writing { animation: none; background-position-x: 20%; }
+}
