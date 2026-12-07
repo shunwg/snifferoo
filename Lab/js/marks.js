@@ -33,6 +33,7 @@ const MK_ICON = {
   globe: '<circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6"/><path d="M12 3.2c2.6 2.4 3.9 5.3 3.9 8.8s-1.3 6.4-3.9 8.8c-2.6-2.4-3.9-5.3-3.9-8.8s1.3-6.4 3.9-8.8z"/>',
   slip: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19"/><path d="M9 12.5h7M9 16h5"/>',
   lock: '<path d="M5 4h14v9.5c0 4-3 6.2-7 7.5-4-1.3-7-3.5-7-7.5z"/><circle cx="12" cy="10.6" r="2.1"/><path d="M12 12.7v3"/>',
+  play: '<path d="M8 5.2v13.6L19 12z"/>',
 };
 
 /** One stroke icon. `size` is the rendered square in px. */

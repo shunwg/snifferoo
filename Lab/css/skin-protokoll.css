@@ -601,6 +601,15 @@
   font: 700 15px var(--pk-font-body); cursor: pointer;
 }
 [data-skin="protokoll"] .pk-intro-skip:focus-visible { outline: 3px solid var(--pk-gull); outline-offset: 3px; }
+/* Autoplay refused: the poster stays up and offers the film instead of vanishing. */
+[data-skin="protokoll"] .pk-intro-play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 24px;
+  border-radius: var(--pk-radius-chip); background: var(--pk-gull); color: var(--pk-blekk);
+  border: var(--pk-stroke-gold, 1.5px) solid var(--pk-blekk); font: 700 17px var(--pk-font-body); cursor: pointer; white-space: nowrap;
+}
+[data-skin="protokoll"] .pk-intro-play[hidden] { display: none; }
+[data-skin="protokoll"] .pk-intro-play:focus-visible { outline: 3px solid var(--pk-papir); outline-offset: 3px; }
 /* 03 MODE: one drawn glyph per door in a fixed 48 px column so titles align. */
 [data-skin="protokoll"] .pk-modeic { width: 48px; justify-content: center; align-items: center; color: var(--pk-blekk); }
 [data-skin="protokoll"] .modebtn[data-mode="friends"] .pk-modeic,

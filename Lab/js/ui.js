@@ -730,7 +730,8 @@ ${skinOn() ? `
    <button class="btn" id="hnew">${t("homeNewGame")}</button>
    <button class="btn secondary" id="hrules">${t("homeHowTo")}</button>
    <button class="linkbtn" id="hprofile">${t("homeProfile")}${(PROFILE.games ?? 0) > 0 ? ` ${ratingPill()}` : ""}</button>
-   <button class="linkbtn" id="habout">${t("homeAbout")}</button>`);
+   <button class="linkbtn" id="habout">${t("homeAbout")}</button>
+   ${skinOn() && location.protocol !== "file:" ? `<button class="linkbtn" id="hfilm">${t("introWatch")}</button>` : ""}`);
   app.querySelectorAll("[data-lang]").forEach((b) => b.onclick = () => {
     if (U.lang === b.dataset.lang) return;
     U.lang = b.dataset.lang; play("toggle"); render();
@@ -740,6 +741,8 @@ ${skinOn() ? `
   document.getElementById("hrules").onclick = () => { U.rulesReturn = "HOME"; play("confirm"); U.screen = "RULES"; render(); };
   document.getElementById("hprofile").onclick = () => { U.rulesReturn = "HOME"; play("confirm"); U.screen = "PROFILE"; render(); };
   document.getElementById("habout").onclick = () => { U.rulesReturn = "HOME"; play("confirm"); U.screen = "ABOUT"; render(); };
+  const film = document.getElementById("hfilm");
+  if (film) film.onclick = () => { play("confirm"); pkIntro({ manual: true }); };
 };
 
 SCREENS.RULES = () => {
@@ -2946,34 +2949,49 @@ function botsReact(o) {
   (o.authors ?? []).filter(isBot).forEach((a) => applyFace(a, "lur"));
 }
 
-function pkIntro() {
-  const force = new URLSearchParams(location.search).has("intro");
-  if (!force && (bootFx || bootRoom || !skinOn() || reduceMotion() || location.protocol === "file:")) return;
+function pkIntro({ manual = false } = {}) {
+  const force = manual || new URLSearchParams(location.search).has("intro");
+  // The cold open respects Reduced Motion, posed fixtures, join links and file://
+  // (the single-file build carries no media). Asking for it by button overrides
+  // all but the last: a person who taps "Se filmen" has chosen to watch.
+  if (location.protocol === "file:") return;
+  if (!force && (bootFx || bootRoom || !skinOn() || reduceMotion())) return;
+  if (document.querySelector(".pk-intro")) return;
   const lang = U.lang === "en" ? "en" : "nb";
   const box = document.createElement("div");
   box.className = "pk-intro";
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-label", t("introLabel"));
   box.innerHTML = `<video src="media/intro-${lang}.mp4" poster="media/intro-first.jpg" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+    <button class="pk-intro-play" type="button" hidden>${mkIcon("play", 28)}<span>${t("introPlay")}</span></button>
     <button class="pk-intro-skip" type="button">${t("introSkip")}</button>`;
   document.body.appendChild(box);
-  const v = box.querySelector("video");
-  let done = false;
+  const v = box.querySelector("video"), playBtn = box.querySelector(".pk-intro-play");
+  let done = false, started = false, cap = null;
   const onKey = (e) => { if (e.key === "Escape") end(); };
   function end() {
     if (done) return;
-    done = true;
+    done = true; clearTimeout(cap);
     document.removeEventListener("keydown", onKey);
     box.classList.add("out");
     setTimeout(() => box.remove(), msToken("--pk-motion-sideskift-duration", 200) + 120);
   }
+  // Autoplay refused (Low Power Mode, an in-app browser, a slow first byte): keep
+  // the poster up with a play button instead of vanishing. That silent give-up is
+  // why the film could go unseen on a phone (2026-12-07).
+  function offerPlay() { if (!started && !done) playBtn.hidden = false; }
+  v.addEventListener("playing", () => {
+    started = true; playBtn.hidden = true;
+    clearTimeout(cap); cap = setTimeout(end, 13500);   // the ~12 s film plus slack, counted from the first frame
+  });
   v.addEventListener("ended", end);
   v.addEventListener("error", end);
-  box.addEventListener("click", end);
+  playBtn.addEventListener("click", (e) => { e.stopPropagation(); v.play?.()?.catch?.(end); });
+  box.addEventListener("click", () => { if (started) end(); else v.play?.()?.catch?.(() => {}); });
   document.addEventListener("keydown", onKey);
-  setTimeout(() => { if (v.paused || v.readyState < 2) end(); }, 1500);
-  setTimeout(end, 13500);   // hard cap: the ~12 s film plus slack, so a stalled decoder never traps Home
-  v.play?.()?.catch?.(end);
+  setTimeout(offerPlay, 2500);
+  cap = setTimeout(() => { if (!started) end(); }, manual ? 60000 : 20000);   // never trap Home behind a stalled decoder
+  v.play?.()?.catch?.(offerPlay);
   box.querySelector(".pk-intro-skip").focus({ preventScroll: true });
 }
 pkIntro();
