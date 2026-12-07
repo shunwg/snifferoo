@@ -1,5 +1,5 @@
 @echo off
-rem Ordføreren — double-click to open the numbered screen gallery (01-18).
+rem Lurendreier — double-click to open the numbered screen gallery (01-18).
 rem Starts the Lab dev server if it isn't already running, then opens the
 rem gallery. Needs Node >= 18 (the project's only Windows tool requirement).
 cd /d "%~dp0"

@@ -1,6 +1,8 @@
-# CLAUDE.md — Ordføreren project constitution
+# CLAUDE.md — Lurendreier project constitution
 
-A Norwegian bluffing party game. **PRD.md is the spec, DESIGN.md is the look,
+A Norwegian bluffing party game, **renamed Lurendreier on 2026-12-07** (formerly Ordføreren; the
+`ordforeren` spellings left in URLs, storage keys and the `or-` room prefix are identifiers — never
+"fix" them). **PRD.md is the spec, DESIGN.md is the look,
 `Reference/cocky-monk-demo.html` is the canonical prototype, and this file is the law.** When they
 conflict: PRD > DESIGN > this file. If something is unspecified, propose in plan mode — don't invent
 silently.
@@ -110,7 +112,7 @@ green before merge.** Matrix and contracts in `LANES.md` (English); the human ma
   approved exception (see below) and a signed-in player's name, picture and rating live on a server.
   What did not change, and may not:
   - **Én telefon and the offline bundle need no account and no network.** `authRequired()` in
-    `auth.js` covers the networked modes only. `dist/Ordforeren.html` must keep working from a
+    `auth.js` covers the networked modes only. `dist/Lurendreier.html` must keep working from a
     double-click on a plane. A login wall at app start breaks the README's own promise.
   - **The game never reaches the backend.** Cards, lies and votes stay peer-to-peer. Supabase holds
     an identity and a rating; it learns nothing about a round.

@@ -42,20 +42,23 @@ export function mkIcon(name, size = 20, cls = "") {
   return `<svg class="mk mk-ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
 }
 
-/* ---------- the logo: the kommunevåpen ----------
-   Two tinctures and one charge, as a Norwegian municipal arms must be: asur field,
-   gull rim and charge. The charge is the ø — its ring a link from the chain of
-   office, its slash the gavel. Redrawn from alt-a/logo.svg on a 100-unit grid.
-   The asur field gives the edge on paper, the gull rim gives it on oak, so one
-   drawing serves both grounds. Checked at 22, 64 and 512 px. */
+/* ---------- the logo: Lurendreier's arms ----------
+   Two tinctures, as an arms must be: asur field, gull rim and charges. Two charges
+   tell the whole game: the sly eye (heavy lid, pupil glancing aside) reads the
+   room, the pencil beneath it writes the lie. The pencil sits at a slant like a
+   half-smile. Drawn on a 100-unit grid; the asur field gives the edge on paper and
+   the gull rim gives it on oak. Checked at 22, 64 and 512 px: at 22 the eye alone
+   carries it. Replaced the ø-chain-and-gavel charge at the 2026-12-07 rename. */
+const MK_LOGO_BODY = (a, g) =>
+  `<path d="M10 8H90V62C90 90 72 105 50 113C28 105 10 90 10 62Z" style="fill:${a};stroke:${g}" stroke-width="5" stroke-linejoin="round"/>`
+  + `<path d="M20 49Q50 23 80 49Q50 71 20 49Z" fill="none" style="stroke:${g}" stroke-width="6.5" stroke-linejoin="round"/>`
+  + `<path d="M20 49Q50 23 80 49Q50 38 20 49Z" style="fill:${g}"/>`
+  + `<circle cx="63" cy="52" r="8" style="fill:${g}"/>`
+  + `<g transform="translate(50 84) rotate(-14)"><rect x="-24" y="-5.5" width="38" height="11" rx="2" style="fill:${g}"/>`
+  + `<path d="M14 -5.5L29 0L14 5.5Z" style="fill:${g}"/><path d="M-18 -5.5V5.5M14 -5.5V5.5" style="stroke:${a}" stroke-width="2.6"/></g>`;
 export function mkLogo(height = 26, cls = "") {
   const w = Math.round(height * 100 / 120);
-  const body =
-    '<path d="M10 8H90V62C90 90 72 105 50 113C28 105 10 90 10 62Z" style="fill:var(--pk-asur);stroke:var(--pk-gull)" stroke-width="5" stroke-linejoin="round"/>'
-    + '<circle cx="50" cy="59" r="20.5" fill="none" style="stroke:var(--pk-gull)" stroke-width="9"/>'
-    + '<g transform="translate(50 59) rotate(-50)" style="fill:var(--pk-gull);stroke:var(--pk-asur)" stroke-width="3.2" paint-order="stroke">'
-    + '<rect x="-37" y="-4.5" width="58" height="9" rx="4.5"/><rect x="18" y="-13.5" width="15" height="27" rx="3.5"/></g>';
-  return `<svg class="mk mk-logo${cls ? " " + cls : ""}" viewBox="0 0 100 120" width="${w}" height="${height}" role="img" aria-hidden="true" focusable="false">${body}</svg>`;
+  return `<svg class="mk mk-logo${cls ? " " + cls : ""}" viewBox="0 0 100 120" width="${w}" height="${height}" role="img" aria-hidden="true" focusable="false">${MK_LOGO_BODY("var(--pk-asur)", "var(--pk-gull)")}</svg>`;
 }
 
 /* ---------- the player token: a two-tincture shield ----------

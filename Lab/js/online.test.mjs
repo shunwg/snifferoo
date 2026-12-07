@@ -442,7 +442,7 @@ test("a corrupt or absent profile reseeds instead of throwing", () => {
   } finally { globalThis.localStorage = orig; }
 });
 
-/* The game has been renamed TWICE — Cocky Monk → Snifferoo → Ordføreren — and
+/* The game has been renamed three times — Cocky Monk → Snifferoo → Ordføreren → Lurendreier — and
    each rename moved the storage key. A player with a rating, a career and forty
    games behind them must not open the app to a blank slate: that is the app
    discarding the only thing it ever asked to keep, and it presents as a bug
@@ -759,7 +759,7 @@ test("auth policy: online modes need a session, one phone and offline do not", (
   assert.equal(authRequired("friends"), true);
   assert.equal(authRequired("open"), true);
 
-  // The load-bearing half. dist/Ordforeren.html is documented as working offline
+  // The load-bearing half. dist/Lurendreier.html is documented as working offline
   // from a double-click, and hotseat is one phone going round a table with no
   // second device to identify. A wall in front of either ships a game that
   // cannot be opened on a plane, and a "required login" reading that breaks the

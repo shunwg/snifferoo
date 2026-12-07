@@ -1,8 +1,9 @@
-# PRD v3 — Ordføreren
+# PRD v3 — Lurendreier
 ### A game-master-led bluffing party game for iOS · board-race scoring · Norwegian + English
 
 > **How to use this document:** single source of truth; Claude Code reads it before planning any feature.
 > **Interactive reference:** `Reference/cocky-monk-demo.html` is a working HTML prototype of the full round flow (both modes, bots, board, all themes). When any flow question is ambiguous in prose, the demo's behavior is the answer.
+> **AMENDED 2026-12-07 — renamed Lurendreier** (en *Trickster*), with the political frame (oppslutning, delegates, motions) retold as fooling the table. Storage keys, the `or-` room prefix and the `/ordforeren/` URL keep their old spelling on purpose: they are identifiers, and moving them breaks ratings and share links. Rules unchanged.
 > `EDIT-ME` = your 30-second decisions. Everything else is a deliberate default.
 > **Changed in v3 (from the playable prototype):** practice mode vs. computer players (§4), BotBrain spec + decoy gating (§4, §5.5), live tally screens (§5.2), bot fake pools (§9), milestones rebuilt so party-mode screens are proven against bots before networking (§12).
 
@@ -25,7 +26,7 @@
 | Sound, haptics, board animation | Ads, IAP, analytics, tracking |
 
 ### 2.1 Amendment — online rooms in the browser Lab (v1.1, 2026-07-25)
-The **web build only** (`Lab/`, `dist/Ordforeren.html`, GitHub Pages) gains three features. The iOS app in `Sources/` is untouched by this amendment and keeps every rule above.
+The **web build only** (`Lab/`, `dist/Lurendreier.html`, GitHub Pages) gains three features. The iOS app in `Sources/` is untouched by this amendment and keeps every rule above.
 
 | Added to scope — **web build only** | Still out of scope, everywhere |
 |---|---|
@@ -196,7 +197,7 @@ As v1 PRD §7 (original, verifiable, ≤140 chars, cheeky-never-crude), now per 
 | M10 | TestFlight via release-captain | 5 external testers, one real game night |
 
 ## 13. Open questions *(answer, then delete)*
-- [x] Name: **Ordføreren** — run a Patentstyret + EUIPO trademark search before any public App Store release (the name is deliberately phonetically adjacent to the Norwegian original; fine for TestFlight)
+- [x] Name: **Lurendreier** (en *Trickster*), renamed 2026-12-07 from Ordføreren by Shun — run a Patentstyret + EUIPO trademark search before any public App Store release (a web search on 2026-12-07 found no game by this name; that is not a trademark search)
 - [ ] `EDIT-ME` English deck in v1 or v1.1?
 - [ ] `EDIT-ME` Default theme: Salongen?
 - [x] **Bluff timer (60 s)** — **yes, as a host-set room option, not a per-GM toggle.** Default ON online and in practice, OFF in hotseat. `Specs/FLOW.md` **Option B** (the clock advances the game), web build only, specified in §5.2a. Two questions FLOW.md left open are answered there too: the timer is *not* hidden in practice (that is where players learn it exists — bots finish around 12 s against a 60 s window), and a reconnecting player is never counted as a laggard (§5.5).

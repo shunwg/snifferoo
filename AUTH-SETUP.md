@@ -39,7 +39,7 @@ Repo → Settings → Pages → Source → **GitHub Actions**, then re-run the f
 ## 2. Google — free, ~10 min
 
 1. [console.cloud.google.com](https://console.cloud.google.com) → new project `ordforeren`.
-2. **APIs & Services → OAuth consent screen** → External → app name `Ordføreren`, your support email,
+2. **APIs & Services → OAuth consent screen** → External → app name `Lurendreier`, your support email,
    and a developer email. Scopes: leave the defaults (`email`, `profile`, `openid`) — the app reads
    nothing else, and asking for more is how a consent screen starts frightening people.
    While it is in **Testing** only accounts you list can sign in; hit **Publish** when you want the
@@ -89,8 +89,8 @@ home screen holding no code. There is a test for that too, but it is worth seein
 ## What stays true afterwards
 
 - **Én telefon and the offline bundle need no account.** `authRequired()` covers the networked modes
-  only. `dist/Ordforeren.html` still works from a double-click with no network, which is what
-  `Play Ordforeren.cmd` opens and what the README promises.
+  only. `dist/Lurendreier.html` still works from a double-click with no network, which is what
+  `Play Lurendreier.cmd` opens and what the README promises.
 - **The game itself never touches the backend.** Cards, lies and votes still go peer-to-peer; the
   broker and Supabase both stay ignorant of them. Supabase holds an identity and a rating, nothing
   about a round.

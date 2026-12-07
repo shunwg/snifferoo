@@ -17,7 +17,7 @@
 // never while serving the Lab, so it must not depend on anyone remembering.
 // Per-module prefixes: fixtures.js → fx*, clock.js → ck*, rating.js → rt*, net.js → nt*.
 //
-// Usage:  node Tools/build-standalone.mjs   →   dist/Ordforeren.html
+// Usage:  node Tools/build-standalone.mjs   →   dist/Lurendreier.html
 // The frozen demo and the componentized Lab remain the sources of truth; this is
 // a generated artifact (regenerate after any Lab/content/token change).
 
@@ -122,13 +122,13 @@ async function main() {
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ordføreren">
+<meta name="apple-mobile-web-app-title" content="Lurendreier">
 <!-- Icons as data URIs, because this build is ONE file: a href to icon.svg would
      404 the moment someone emails it to a friend. No manifest for the same
      reason — a single file has no scope to install. -->
 <link rel="icon" href="data:image/svg+xml;base64,${iconSvgB64}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="data:image/png;base64,${icon180B64}">
-<title>Ordføreren</title>
+<title>Lurendreier</title>
 <!-- Fredoka is base64-inlined in the <style> below (offline brand); no network font. -->
 <style>
 ${css}
@@ -164,10 +164,10 @@ ${gameJs}
 `;
 
   await mkdir(p("dist"), { recursive: true });
-  await writeFile(p("dist/Ordforeren.html"), html, "utf8");
+  await writeFile(p("dist/Lurendreier.html"), html, "utf8");
   const bytes = Buffer.byteLength(html);
   const kb = (bytes / 1024).toFixed(0);
-  console.log(`dist/Ordforeren.html  (${kb} KB)  · ${cardCount} cards · ${LOTTIE.length} Lottie · self-contained`);
+  console.log(`dist/Lurendreier.html  (${kb} KB)  · ${cardCount} cards · ${LOTTIE.length} Lottie · self-contained`);
 
   // The whole point of this file is that you can double-click it, play offline,
   // and send it to a friend. A bundle that quietly grows past a megabyte stops
@@ -201,8 +201,8 @@ ${gameJs}
 })();
 </script>
 `;
-  await writeFile(p("dist/Ordforeren.artifact.html"), artifact, "utf8");
-  console.log(`dist/Ordforeren.artifact.html  (${(Buffer.byteLength(artifact) / 1024).toFixed(0)} KB)  · for claude.ai Artifact`);
+  await writeFile(p("dist/Lurendreier.artifact.html"), artifact, "utf8");
+  console.log(`dist/Lurendreier.artifact.html  (${(Buffer.byteLength(artifact) / 1024).toFixed(0)} KB)  · for claude.ai Artifact`);
 }
 
 main().catch((e) => { console.error("build failed:", e); process.exit(1); });

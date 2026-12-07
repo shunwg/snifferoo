@@ -47,7 +47,8 @@ export const NET_CONFIG = Object.freeze({
   // at the Ordføreren rename (2026-08-16). The second was safe for a specific
   // reason worth recording — GitHub Pages had never been enabled, so the game had
   // no public URL and there was not a single share link in existence to break.
-  // Once the site is live this constant is effectively frozen.
+  // Once the site is live this constant is effectively frozen — and it was: the
+  // Lurendreier rename (2026-12-07) kept "or-" so every live share link still works.
   PREFIX: "or-",
   CODE_LEN: 6,
   CODE_ALPHABET: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",  // no 0/O/1/I — read aloud

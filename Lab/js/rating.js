@@ -28,6 +28,8 @@ export const RATING = Object.freeze({
   K_SET: 16,           // settled
   PROVISIONAL_GAMES: 10,
   SETTLED_GAMES: 30,
+  // The Lurendreier rename (2026-12-07) deliberately did NOT move this key: a
+  // storage key is an identifier, not a label, and moving it buys nothing.
   KEY: "ordforeren.profile.v1",
   /* Every key this game has ever stored a profile under, NEWEST FIRST.
      Read-only and one-way: ratingLoad adopts the first one that exists,
