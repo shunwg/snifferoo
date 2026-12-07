@@ -48,7 +48,7 @@
   #stage[data-cut="intro"] #cap .l1 { font-size: 40px; line-height: 1.14; }
   #stage[data-cut="intro"] #endcard .inner { max-width: 420px; }
   #stage[data-cut="intro"] #endcard img { width: 168px; margin-bottom: 38px; }
-  #stage[data-cut="intro"] #endcard .title { font-size: 78px; }
+  #stage[data-cut="intro"] #endcard .title { font-size: 72px; }
   #stage[data-cut="intro"] #endcard .tag { font-size: 32px; }
 </style>
 </head>
@@ -69,7 +69,7 @@
   <div class="layer" id="endcard">
     <div class="inner">
       <img id="ecLogo" alt="">
-      <div class="title" id="ecTitle">Ordføreren</div>
+      <div class="title" id="ecTitle">Lurendreier</div>
       <div class="rule" id="ecRule"></div>
       <div class="tag" id="ecTag"></div>
     </div>
@@ -446,47 +446,82 @@ function makeWSlip() {
 }
 function slipLayout(s, text) {
   const g = s.ct.g; g.font = `400 40px ${FB}`;
-  const lines = wrapLines(g, text, 430); const pos = []; let n = 0;
-  lines.forEach((ln, i) => { pos.push({ ln, y: 196 + i * 64, start: n }); n += ln.length + 1; });
+  const lines = wrapLines(g, text, 400); const pos = []; let n = 0;
+  lines.forEach((ln, i) => { pos.push({ ln, y: 216 + i * 64, start: n }); n += ln.length + 1; });
   return { text, lines: pos, total: text.length };
 }
-// draws `n` characters of `text`; returns the pen point (canvas px) at the end of the ink
+const GRAPHITE = '#3a3a42';
+// draws `n` (fractional) characters of `text` in pencil; returns the pencil point (canvas px)
 function drawSlip(s, text, n) {
-  const { g, w, h } = s.ct; const sig = text + '|' + n; if (s.ct.sig === sig) return s.pen;
+  const q = Math.round(n * 6) / 6;
+  const { g, w, h } = s.ct; const sig = text + '|' + q; if (s.ct.sig === sig) return s.pen;
   if (!s.layout || s.layout.text !== text) s.layout = slipLayout(s, text);
-  let pen = [42, 188];
+  let pen = [46, 208];
   paper(g, w, h);
   flipped(g, w, h, () => {
-    g.strokeStyle = 'rgba(29,31,43,0.75)'; g.lineWidth = 4; g.strokeRect(16, 16, w - 32, h - 32);
-    g.fillStyle = BLEKK2; g.font = `700 25px ${FB}`; g.letterSpacing = '4px'; g.fillText(WORD.toUpperCase(), 42, 82); g.letterSpacing = '0px';
-    g.fillStyle = C.gull; g.fillRect(42, 100, 64, 5);
-    g.strokeStyle = 'rgba(29,31,43,0.16)'; g.lineWidth = 2;
-    for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(42, 208 + i * 64); g.lineTo(w - 42, 208 + i * 64); g.stroke(); }
-    g.fillStyle = INK; g.font = `400 40px ${FB}`;
+    // a page from a spiral notebook: perforation along the top, rules, a red margin
+    g.fillStyle = 'rgba(29,31,43,0.30)'; for (let x = 26; x < w - 16; x += 20) { g.beginPath(); g.arc(x, 18, 4, 0, TAU); g.fill(); }
+    g.strokeStyle = 'rgba(156,42,34,0.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(30, 40); g.lineTo(30, h); g.stroke();
+    g.fillStyle = BLEKK2; g.font = `700 25px ${FB}`; g.letterSpacing = '4px'; g.fillText(WORD.toUpperCase(), 46, 98); g.letterSpacing = '0px';
+    g.fillStyle = C.gull; g.fillRect(46, 116, 64, 5);
+    g.strokeStyle = 'rgba(35,64,142,0.22)'; g.lineWidth = 2;
+    for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(0, 228 + i * 64); g.lineTo(w, 228 + i * 64); g.stroke(); }
+    g.fillStyle = GRAPHITE; g.font = `400 40px ${FB}`;
     for (const L of s.layout.lines) {
-      const k = clamp(n - L.start, 0, L.ln.length); if (k <= 0) continue;
-      const sub = L.ln.slice(0, k); g.fillText(sub, 42, L.y);
-      pen = [42 + g.measureText(sub).width, L.y - 6];
+      const k = clamp(q - L.start, 0, L.ln.length); if (k <= 0) continue;
+      const full = Math.floor(k), frac = k - full;
+      const wFull = g.measureText(L.ln.slice(0, full)).width; let wEnd = wFull;
+      g.save(); g.translate(46, L.y); g.transform(1, 0, -0.17, 1, 0, 0);
+      if (full > 0) g.fillText(L.ln.slice(0, full), 0, 0);
+      if (frac > 0 && full < L.ln.length) { // the letter being drawn, revealed left to right
+        const wNext = g.measureText(L.ln.slice(0, full + 1)).width; wEnd = wFull + (wNext - wFull) * frac;
+        g.save(); g.beginPath(); g.rect(wFull - 1, -60, wEnd - wFull + 1, 90); g.clip(); g.fillText(L.ln.slice(0, full + 1), 0, 0); g.restore();
+      }
+      g.restore();
+      pen = [46 + wEnd + 2, L.y - 9];
     }
   });
   s.ct.tex.needsUpdate = true; s.ct.sig = sig; s.pen = pen; return pen;
 }
 const WSLIP = { A: [makeWSlip(), makeWSlip()], M: [makeWSlip()], I: [makeWSlip()], J: [makeWSlip()] };
 // rest pose of each slip in its owner's local space
-const SLIP_REST = { A: [[-0.06, 0.68, 0.06], [0.08, 0.64, -0.1]], M: [[0.0, 0.68, 0.03]], I: [[0.0, 0.68, -0.04]], J: [[0.0, 0.68, 0.05]] };
-
-/* ------------------------------------------------------------------ pens */
-function makePen() {
+// Every writer has a spiral notebook; Åse's second page is the next sheet on the same pad.
+const SLIP_REST = { A: [[-0.06, 0.68, 0.06], [-0.06, 0.68, 0.06]], M: [[0.0, 0.68, 0.03]], I: [[0.0, 0.68, -0.04]], J: [[0.0, 0.68, 0.05]] };
+const A_ASIDE = [0.115, 0.6, -0.22]; // where Åse lays her torn first page (the truth) while she writes the decoy
+const NB_H = 0.0075; // pad thickness: the top page rests on it
+function makeNotebook(key) {
   const g = new THREE.Group();
-  const body = mesh(new THREE.CylinderGeometry(0.0058, 0.0058, 0.115, 16), mat('#1b2236', { roughness: 0.35, metalness: 0.2 }));
-  body.position.y = 0.0725; g.add(body);
-  const tip = mesh(new THREE.ConeGeometry(0.0058, 0.015, 16), mat(C.gull, { roughness: 0.3, metalness: 0.8 }));
-  tip.rotation.x = Math.PI; tip.position.y = 0.0075; g.add(tip);
-  const band = mesh(new THREE.CylinderGeometry(0.0062, 0.0062, 0.006, 16), mat(C.gull, { roughness: 0.3, metalness: 0.8 }));
-  band.position.y = 0.1; g.add(band);
+  const cover = mesh(new THREE.BoxGeometry(SLIP_W + 0.014, 0.0025, SLIP_D + 0.016), mat(PEOPLE[key].cloth, { roughness: 0.7 }));
+  cover.position.set(0, 0.00125, 0.002); g.add(cover);
+  const block = mesh(new THREE.BoxGeometry(SLIP_W + 0.002, NB_H - 0.0025, SLIP_D + 0.002), mat(C.papir, { roughness: 0.9 }));
+  block.position.y = 0.0025 + (NB_H - 0.0025) / 2; g.add(block);
+  const ringGeo = new THREE.TorusGeometry(0.0046, 0.0008, 6, 18); const ringM = mat('#9a958c', { metalness: 0.85, roughness: 0.3 });
+  for (let i = 0; i < 10; i++) { // spiral binding along the top edge, away from the writer
+    const r = mesh(ringGeo, ringM, { cast: false }); r.rotation.y = Math.PI / 2;
+    r.position.set(-SLIP_W / 2 + 0.006 + i * (SLIP_W - 0.012) / 9, NB_H * 0.55, SLIP_D / 2 + 0.003); g.add(r);
+  }
+  const r = SLIP_REST[key][0]; g.position.copy(localToWorld(key, V(r[0], TABLE_Y, r[1]))); g.rotation.y = SEATS[key] + Math.PI + r[2];
   scene.add(g); return g;
 }
-const PEN = {}; for (const k of ORDER) PEN[k] = makePen();
+const NOTEBOOK = {}; for (const k of ORDER) NOTEBOOK[k] = makeNotebook(k);
+
+/* ------------------------------------------------------------------ pencils (origin at the graphite point) */
+const PENCIL_R = 0.0042;
+function makePencil() {
+  const g = new THREE.Group(); const L = 0.115;
+  const lead = mesh(new THREE.ConeGeometry(0.0011, 0.004, 8), mat('#26262c', { roughness: 0.4, metalness: 0.3 }), { cast: false });
+  lead.rotation.x = Math.PI; lead.position.y = 0.002; g.add(lead);
+  const wood = mesh(new THREE.CylinderGeometry(PENCIL_R * 0.97, 0.0011, 0.014, 6), mat('#d9b68a', { roughness: 0.85 }));
+  wood.position.y = 0.004 + 0.007; g.add(wood);
+  const body = mesh(new THREE.CylinderGeometry(PENCIL_R, PENCIL_R, L, 6), mat(C.gull, { roughness: 0.45 }));
+  body.position.y = 0.018 + L / 2; g.add(body);
+  const ferrule = mesh(new THREE.CylinderGeometry(PENCIL_R * 1.06, PENCIL_R * 1.06, 0.008, 14), mat('#a9a49a', { metalness: 0.85, roughness: 0.3 }));
+  ferrule.position.y = 0.018 + L + 0.004; g.add(ferrule);
+  const eraser = mesh(new THREE.CylinderGeometry(PENCIL_R, PENCIL_R, 0.007, 14), mat(C.segl, { roughness: 0.8 }));
+  eraser.position.y = 0.018 + L + 0.008 + 0.0035; g.add(eraser);
+  scene.add(g); return g;
+}
+const PEN = {}; for (const k of ORDER) PEN[k] = makePencil();
 
 /* ------------------------------------------------------------------ the card (shown to the ordstyrer alone) */
 const CARD_W = 0.13, CARD_D = 0.19;
@@ -511,10 +546,8 @@ function drawCard(lang) {
     }); cardFace.tex.needsUpdate = true; cardFace.sig = sig; }
   { const { g, w, h } = cardBack; g.fillStyle = C.eik; g.fillRect(0, 0, w, h);
     g.strokeStyle = C.gull; g.lineWidth = 6; g.strokeRect(22, 22, w - 44, h - 44);
-    g.save(); g.translate(w / 2, h / 2); g.scale(2.6, 2.6); g.translate(-50, -60);
-    g.fillStyle = C.asur; g.strokeStyle = C.gull; g.lineWidth = 5; g.lineJoin = 'round';
-    const p = new Path2D('M10 8H90V62C90 90 72 105 50 113C28 105 10 90 10 62Z'); g.fill(p); g.stroke(p);
-    g.lineWidth = 9; g.beginPath(); g.arc(50, 59, 20.5, 0, TAU); g.stroke(); g.restore();
+    const img = document.getElementById('ecLogo'); const lw = 300, lh = 360;
+    if (img.complete && img.naturalWidth) g.drawImage(img, (w - lw) / 2, (h - lh) / 2, lw, lh);
     cardBack.tex.needsUpdate = true; }
 }
 
@@ -636,19 +669,27 @@ const TOKEN = { M: makeToken('M'), I: makeToken('I'), J: makeToken('J') };
 /* ------------------------------------------------------------------ cuts (timelines) */
 const T = (nb, en) => ({ nb, en });
 function trailerCut() {
+  const top = (a, b, z0, z1, e = easeSine) => ({ a, b, from: { pos: [0.02, z0[0], z0[1]], look: [0.02, 0.75, -0.06], fov: 40, up: [0, 0, -1] }, to: { pos: [0.0, z1[0], z1[1]], look: [0.02, 0.75, -0.07], fov: 40, up: [0, 0, -1] }, ease: e, shake: 0.0025 });
+  const face = (a, b, who, side = 0.1) => ({ a, b, from: { face: who, d: 1.15, h: 0.03, side, fov: 24 }, to: { face: who, d: 1.03, h: 0.03, side, fov: 24 }, ease: easeSine, shake: 0.0012 });
   return {
     dur: 48, fadeIn: [0, 1.6],
     shots: [
       { a: 0, b: 4, from: { orbit: [0.79, 1.18, 6.4], look: [0, 1.0, 0], fov: 46 }, to: { orbit: [0.79, 0.86, 5.2], look: [0, 0.94, 0], fov: 46 }, ease: easeIO, shake: 0.006 },
       { a: 4, b: 7.5, from: { pos: [0.5, 1.52, -0.25], look: [0, 1.06, 1.2], fov: 33 }, to: { pos: [0.38, 1.49, -0.1], look: [0, 1.08, 1.22], fov: 31 }, ease: easeSine, shake: 0.004 },
       { a: 7.5, b: 9.5, from: { pos: [0.6, 1.86, 1.5], look: [0.0, 0.96, 0.98], fov: 20 }, to: { pos: [0.57, 1.82, 1.46], look: [0.0, 0.96, 0.98], fov: 18.5 }, ease: easeSine, shake: 0.002 },
-      { a: 9.5, b: 13.5, from: { pos: [0.57, 1.32, 0.0], look: [0.65, 0.75, 0.0], fov: 31, up: [-1, 0, 0] }, to: { pos: [0.58, 1.25, 0.0], look: [0.65, 0.75, 0.0], fov: 30, up: [-1, 0, 0] }, ease: easeSine, shake: 0.0015 },
+      // Markus writes: over his shoulder, then close on the notebook
+      { a: 9.5, b: 11.3, ...OTS_M },
+      { a: 11.3, b: 13.5, ...CLOSE_M },
       { a: 13.5, b: 17, from: { orbit: [0.79, 0.78, 4.7], look: [0, 0.95, 0], fov: 44 }, to: { orbit: [0.98, 0.74, 4.5], look: [0, 0.95, 0], fov: 44 }, ease: easeSine, shake: 0.006 },
       { a: 17, b: 21.5, from: { pos: [0.85, 1.42, 1.05], look: [0, 0.84, 0], fov: 38 }, to: { pos: [0.66, 1.34, 0.86], look: [0, 0.84, 0], fov: 37 }, ease: easeSine, shake: 0.005 },
-      { a: 21.5, b: 25.5, from: { pos: [0.0, 1.72, 0.3], look: [0, 0.75, -0.06], fov: 40, up: [0, 0, -1] }, to: { pos: [0.0, 1.64, 0.25], look: [0, 0.75, -0.06], fov: 40, up: [0, 0, -1] }, ease: easeSine, shake: 0.003 },
-      { a: 25.5, b: 29, from: { pos: [-0.38, 1.46, 1.06], look: [1.3, 1.1, 0.0], fov: 31 }, to: { pos: [-0.12, 1.43, 0.88], look: [1.3, 1.12, 0.0], fov: 29 }, ease: easeSine, shake: 0.004 },
-      { a: 29, b: 33.5, from: { pos: [0.02, 1.72, 0.3], look: [0.02, 0.75, -0.06], fov: 40, up: [0, 0, -1] }, to: { pos: [0.0, 1.62, 0.25], look: [0.02, 0.75, -0.06], fov: 40, up: [0, 0, -1] }, ease: easeSine, shake: 0.003 },
-      { a: 33.5, b: 38, from: { pos: [0.0, 1.62, 0.25], look: [0.02, 0.75, -0.06], fov: 40, up: [0, 0, -1] }, to: { pos: [0.02, 1.5, 0.18], look: [0.02, 0.75, -0.08], fov: 40, up: [0, 0, -1] }, ease: easeIO, shake: 0.002 },
+      top(21.5, 24.9, [1.72, 0.3], [1.65, 0.26]),
+      { a: 24.9, b: 27.6, from: { pos: [-0.38, 1.46, 1.06], look: [1.3, 1.1, 0.0], fov: 31 }, to: { pos: [-0.14, 1.43, 0.9], look: [1.3, 1.12, 0.0], fov: 29 }, ease: easeSine, shake: 0.004 },
+      // pokerfjes: four faces, nobody gives anything away
+      face(27.6, 28.05, 'A', 0.1), face(28.05, 28.5, 'I', -0.12), face(28.5, 28.95, 'J', 0.12), face(28.95, 29.4, 'M', -0.1),
+      top(29.4, 33.5, [1.72, 0.3], [1.62, 0.25]),
+      top(33.5, 36.4, [1.62, 0.25], [1.52, 0.19], easeIO),
+      // the fooled: shock
+      face(36.4, 37.2, 'I', 0.16), face(37.2, 38.0, 'J', -0.16),
       { a: 38, b: 40, from: { pos: [-0.3, 1.45, 1.0], look: [1.3, 1.08, 0.0], fov: 30 }, to: { pos: [-0.2, 1.44, 0.9], look: [1.3, 1.1, 0.0], fov: 29 }, ease: easeSine, shake: 0.004 },
       { a: 40, b: 41.7, from: { pos: [0.55, 1.4, 0.05], look: [0, 1.08, -1.05], fov: 32 }, to: { pos: [0.5, 1.38, -0.02], look: [0, 1.08, -1.05], fov: 31 }, ease: easeSine, shake: 0.004 },
       { a: 41.7, b: 48, from: { pos: [0.5, 1.48, 0.78], look: [-1.3, 1.12, 0.0], fov: 31 }, to: { pos: [0.36, 1.46, 0.66], look: [-1.3, 1.12, 0.0], fov: 29 }, ease: easeSine, shake: 0.004 },
@@ -660,34 +701,41 @@ function trailerCut() {
       { a: 9.9, b: 13.3, k: 'Protokoll § 4', l1: T('Skriv en løgn.', 'Write a lie.') },
       { a: 13.8, b: 16.8, k: 'Protokoll § 5', l1: T('Én sannhet. Fire løgner.', 'One truth. Four lies.') },
       { a: 17.4, b: 21.3, k: 'Protokoll § 6', l1: T('Brettet, postet, stokket.', 'Folded, posted, shuffled.') },
-      { a: 21.9, b: 25.3, k: 'Protokoll § 7', l1: T('Fem svar. Ett er sant.', 'Five answers. One is true.') },
-      { a: 25.9, b: 28.8, k: 'Protokoll § 8', l1: T('Løgnere vet at du ser på øynene – så de holder blikket ditt.', 'Liars know you watch the eyes, so they hold yours.') },
-      { a: 29.4, b: 33.3, k: 'Protokoll § 9', l1: T('Stem på sannheten.', 'Vote for the truth.') },
-      { a: 34.4, b: 37.8, k: 'Protokoll § 10', l1: T('Lurte 2.', 'Fooled 2.'), l2: T('Løgnen får 1 poeng per stemme. Sannheten gir 2.', 'A lie scores 1 per vote. Finding the truth scores 2.'), l2a: 35.9 },
-      { a: 38.3, b: 43.5, k: 'Protokoll § 11', l1: T('Og rommet?', 'And the room?'),
+      { a: 21.7, b: 24.7, k: 'Protokoll § 7', l1: T('Fem svar. Ett er sant.', 'Five answers. One is true.') },
+      { a: 25.1, b: 27.4, k: 'Protokoll § 8', l1: T('Løgnere vet at du ser på øynene – så de holder blikket ditt.', 'Liars know you watch the eyes, so they hold yours.') },
+      { a: 27.7, b: 29.25, k: 'Protokoll § 9', l1: T('Pokerfjes.', 'Poker face.') },
+      { a: 29.6, b: 33.3, k: 'Protokoll § 10', l1: T('Stem på sannheten.', 'Vote for the truth.') },
+      { a: 34.4, b: 37.8, k: 'Protokoll § 11', l1: T('Lurte 2.', 'Fooled 2.'), l2: T('Løgnen får 1 poeng per stemme. Sannheten gir 2.', 'A lie scores 1 per vote. Finding the truth scores 2.'), l2a: 35.9 },
+      { a: 38.3, b: 43.5, k: 'Protokoll § 12', l1: T('Og rommet?', 'And the room?'),
         l2: T('Vi avslører en løgn omtrent <span class="seal">54 %</span> av gangene.', 'We catch a lie about <span class="seal">54%</span> of the time.'), l2a: 39.3,
         src: T('Bond &amp; DePaulo, 2006, metaanalyse av 206 studier', 'Bond &amp; DePaulo, 2006, meta-analysis of 206 studies'), srca: 39.8 },
     ],
     end: { a: 43.8, full: 44.6, logo: 44.3, title: 44.7, tag: 45.2, out: [47.0, 48.0], tag_text: T('Les rommet. · Read the room.', 'Les rommet. · Read the room.') },
     win: {
-      card: [4.0, 9.5], talk: { A: [[4.4, 7.2], [21.8, 25.3]] },
+      card: [4.0, 9.5], talk: { A: [[4.4, 7.2], [21.8, 24.8]] },
       write: { A: [[0, TRUTH, 10.0, 13.2], [1, DECOY, 13.6, 16.4]], M: [[0, LIE_M, 9.9, 13.2]], I: [[0, LIE_I, 10.3, 15.6]], J: [[0, LIE_J, 10.5, 16.0]] },
       writeSpan: [9.6, 16.9],
       post: { M: [17.6], J: [18.1], I: [18.6], A: [19.1, 19.5] }, shuffle: [20.4, 21.4], boxMove: 21.5,
       strips: { a: 21.8, gap: 0.62, dur: 0.55 },
-      votes: [{ who: 'J', opt: 1, t: 29.7, slot: 0 }, { who: 'I', opt: 1, t: 30.6, slot: 1 }, { who: 'M', opt: 3, t: 31.5, slot: 0 }],
+      votes: [{ who: 'J', opt: 1, t: 29.9, slot: 0 }, { who: 'I', opt: 1, t: 30.7, slot: 1 }, { who: 'M', opt: 3, t: 31.5, slot: 0 }],
       strikeAt: 34.0, foolAt: 34.4, sealAt: 35.2,
-      pops: [{ at: 35.8, opt: 1, text: '+2', who: 'M' }, { at: 36.1, opt: 3, text: '+2', who: 'M' }],
-      hold: [25.5, 29], sway: [25.5, 38], react: [38, 48],
+      pops: [{ at: 35.4, opt: 1, text: '+2', who: 'M' }, { at: 35.65, opt: 3, text: '+2', who: 'M' }],
+      hold: [24.9, 27.6], poker: [27.6, 29.4], sway: [24.9, 38],
+      shock: { I: [34.5, 38.5], J: [34.6, 38.5] }, smirk: [34.6, 43.6],
+      react: { M: [38, 48], I: [38.3, 48], J: [38.3, 48] },
     },
+    gazeEye: { M: [[34.8, 35.7, 'I'], [36.0, 36.9, 'J'], [38.15, 38.95, 'I'], [39.1, 39.85, 'J']] },
     gaze: {
-      A: [[0, 'table'], [2.4, 'M'], [4.0, 'card'], [5.6, 'I'], [6.1, 'card'], [6.8, 'J'], [7.3, 'card'], [9.6, 'pen'], [15.2, 'M'], [15.7, 'pen'], [17.0, 'box'], [21.5, 'strips'], [25.5, 'M'], [29, 'strips'], [30.0, 'J'], [30.7, 'I'], [31.4, 'M'], [32.2, 'strips'], [36.4, 'M'], [40, 'I'], [41.6, 'J'], [44, 'strips']],
-      M: [[0, 'table'], [3.0, 'A'], [4.0, 'A'], [9.6, 'pen'], [14.4, 'I'], [14.9, 'pen'], [16.3, 'A'], [17.0, 'box'], [21.5, 'strips'], [23.3, 'A'], [24.0, 'strips'], [25.4, 'A'], [29, 'strips'], [30.2, 'J'], [30.8, 'strips'], [33.5, 'strips'], [34.6, 'I'], [35.2, 'strips'], [36.0, 'J'], [38, 'I'], [39.2, 'J'], [41, 'A'], [44, 'strips']],
-      I: [[0, 'table'], [3.2, 'M'], [4.0, 'A'], [9.6, 'pen'], [13.0, 'J'], [13.5, 'pen'], [17, 'box'], [21.5, 'strips'], [23.6, 'M'], [24.4, 'strips'], [25.5, 'M'], [26.6, 'J'], [27.5, 'M'], [29, 'strips'], [29.8, 'M'], [30.3, 'strips'], [31.6, 'M'], [33.5, 'strips'], [35.8, 'M'], [38, 'M'], [39.6, 'table'], [44, 'strips']],
-      J: [[0, 'table'], [2.8, 'I'], [4.0, 'A'], [9.6, 'pen'], [14.0, 'M'], [14.5, 'pen'], [17, 'box'], [21.5, 'strips'], [22.9, 'M'], [23.6, 'strips'], [25.5, 'M'], [27.0, 'I'], [28, 'M'], [29, 'strips'], [29.4, 'M'], [29.9, 'strips'], [31.6, 'M'], [33.5, 'strips'], [35.8, 'M'], [38, 'M'], [44, 'strips']],
+      A: [[0, 'table'], [2.4, 'M'], [4.0, 'card'], [5.6, 'I'], [6.1, 'card'], [6.8, 'J'], [7.3, 'card'], [9.6, 'pen'], [15.2, 'M'], [15.7, 'pen'], [17.0, 'box'], [21.5, 'strips'], [24.9, 'M'], [27.4, 'cam'], [29.4, 'strips'], [30.2, 'J'], [30.9, 'I'], [31.6, 'M'], [32.3, 'strips'], [36.4, 'M'], [40, 'I'], [41.6, 'J'], [44, 'strips']],
+      M: [[0, 'table'], [3.0, 'A'], [4.0, 'A'], [9.6, 'pen'], [14.4, 'I'], [14.9, 'pen'], [16.3, 'A'], [17.0, 'box'], [21.5, 'strips'], [23.3, 'A'], [24.0, 'strips'], [24.8, 'A'], [27.4, 'cam'], [29.4, 'strips'], [30.3, 'J'], [30.9, 'strips'], [33.5, 'strips'], [38, 'center'], [41, 'A'], [44, 'strips']],
+      I: [[0, 'table'], [3.2, 'M'], [4.0, 'A'], [9.6, 'pen'], [13.0, 'J'], [13.5, 'pen'], [17, 'box'], [21.5, 'strips'], [23.6, 'M'], [24.4, 'strips'], [24.9, 'M'], [26.1, 'J'], [26.9, 'M'], [27.4, 'cam'], [29.4, 'strips'], [30.0, 'M'], [30.5, 'strips'], [31.7, 'M'], [33.5, 'strips'], [36.1, 'cam'], [37.1, 'M'], [38.3, 'M'], [39.6, 'table'], [44, 'strips']],
+      J: [[0, 'table'], [2.8, 'I'], [4.0, 'A'], [9.6, 'pen'], [14.0, 'M'], [14.5, 'pen'], [17, 'box'], [21.5, 'strips'], [22.9, 'M'], [23.6, 'strips'], [24.9, 'M'], [26.4, 'I'], [27.0, 'M'], [27.4, 'cam'], [29.4, 'M'], [29.7, 'strips'], [31.7, 'M'], [33.5, 'strips'], [36.9, 'cam'], [37.85, 'M'], [38.3, 'M'], [44, 'strips']],
     },
   };
 }
+// Markus writing: over his left shoulder, then close on the pad (shared by both cuts)
+const OTS_M = { from: { pos: [1.62, 1.78, 0.36], look: [0.66, 0.76, 0.02], fov: 24 }, to: { pos: [1.56, 1.74, 0.33], look: [0.66, 0.76, 0.02], fov: 22 }, ease: easeSine, shake: 0.0015 };
+const CLOSE_M = { from: { pos: [0.61, 1.1, 0.02], look: [0.665, 0.76, 0.0], fov: 35, up: [-1, 0, 0] }, to: { pos: [0.615, 1.06, 0.02], look: [0.665, 0.76, 0.0], fov: 34, up: [-1, 0, 0] }, ease: easeSine, shake: 0.001 };
 
 function introCut() {
   return {
@@ -695,31 +743,35 @@ function introCut() {
     shots: [
       { a: 0, b: 1.3, from: { pos: [0.48, 1.52, -0.22], look: [0, 1.06, 1.2], fov: 33 }, to: { pos: [0.4, 1.5, -0.12], look: [0, 1.08, 1.22], fov: 32 }, ease: easeSine, shake: 0.003 },
       { a: 1.3, b: 2.6, from: { pos: [0.6, 1.86, 1.5], look: [0.0, 0.96, 0.98], fov: 20 }, to: { pos: [0.58, 1.83, 1.47], look: [0.0, 0.96, 0.98], fov: 19 }, ease: easeSine, shake: 0.002 },
-      { a: 2.6, b: 5.4, from: { pos: [0.57, 1.32, 0.0], look: [0.65, 0.75, 0.0], fov: 31, up: [-1, 0, 0] }, to: { pos: [0.58, 1.26, 0.0], look: [0.65, 0.75, 0.0], fov: 30, up: [-1, 0, 0] }, ease: easeSine, shake: 0.0015 },
+      { a: 2.6, b: 3.7, ...OTS_M },
+      { a: 3.7, b: 5.4, ...CLOSE_M },
       { a: 5.4, b: 7.0, from: { pos: [0.85, 1.42, 1.05], look: [0, 0.84, 0], fov: 38 }, to: { pos: [0.7, 1.36, 0.9], look: [0, 0.84, 0], fov: 37 }, ease: easeSine, shake: 0.004 },
-      { a: 7.0, b: 12, from: { pos: [0.0, 1.76, 0.31], look: [0.0, 0.75, -0.07], fov: 40, up: [0, 0, -1] }, to: { pos: [0.0, 1.69, 0.26], look: [0.0, 0.75, -0.08], fov: 40, up: [0, 0, -1] }, ease: easeIO, shake: 0.002 },
+      { a: 7.0, b: 9.0, from: { pos: [0.0, 1.76, 0.31], look: [0.0, 0.75, -0.07], fov: 40, up: [0, 0, -1] }, to: { pos: [0.0, 1.7, 0.27], look: [0.0, 0.75, -0.08], fov: 40, up: [0, 0, -1] }, ease: easeIO, shake: 0.002 },
+      { a: 9.0, b: 12, from: { face: 'M', d: 1.2, h: 0.03, side: -0.12, fov: 24 }, to: { face: 'M', d: 1.04, h: 0.03, side: -0.12, fov: 24 }, ease: easeSine, shake: 0.0012 },
     ],
     captions: [
       { a: 0.25, b: 2.5, k: '', l1: T('Ordet: dvergmål', 'The word: dvergmål') },
       { a: 2.8, b: 5.3, k: '', l1: T('Skriv en løgn.', 'Write a lie.') },
-      { a: 7.1, b: 8.35, k: '', l1: T('Stem på sannheten.', 'Vote for the truth.') },
-      { a: 8.5, b: 9.75, k: '', l1: T('Lurte 2.', 'Fooled 2.') },
+      { a: 7.1, b: 8.1, k: '', l1: T('Stem på sannheten.', 'Vote for the truth.') },
+      { a: 8.25, b: 9.9, k: '', l1: T('Lurte 2.', 'Fooled 2.') },
     ],
-    end: { a: 9.6, full: 10.4, logo: 9.9, title: 10.2, tag: 10.5, out: null, tag_text: T('Les rommet.', 'Read the room.') },
+    end: { a: 10.0, full: 10.7, logo: 10.15, title: 10.35, tag: 10.5, out: null, tag_text: T('Les rommet.', 'Read the room.') },
     win: {
       card: [0, 2.6], talk: { A: [[0.2, 1.3]] },
-      write: { A: [[0, TRUTH, 2.7, 4.6], [1, DECOY, 4.6, 5.3]], M: [[0, LIE_M, 2.75, 5.0]], I: [[0, LIE_I, 2.8, 5.1]], J: [[0, LIE_J, 2.8, 5.2]] },
+      write: { A: [[0, TRUTH, 2.7, 4.0], [1, DECOY, 4.3, 5.15]], M: [[0, LIE_M, 2.75, 4.7]], I: [[0, LIE_I, 2.8, 5.0]], J: [[0, LIE_J, 2.8, 4.9]] },
       writeSpan: [2.6, 5.35],
       post: { M: [5.5], J: [5.62], I: [5.74], A: [5.86, 5.98] }, shuffle: null, boxMove: 7.0,
       strips: { a: 6.99, gap: 0, dur: 0 },
-      votes: [{ who: 'J', opt: 1, t: 7.25, slot: 0 }, { who: 'I', opt: 1, t: 7.75, slot: 1 }],
-      strikeAt: 8.35, foolAt: 8.45, sealAt: null,
-      pops: [{ at: 8.7, opt: 1, text: '+2', who: 'M' }],
-      hold: null, sway: null, react: null,
+      votes: [{ who: 'J', opt: 1, t: 7.2, slot: 0 }, { who: 'I', opt: 1, t: 7.65, slot: 1 }],
+      strikeAt: 8.1, foolAt: 8.2, sealAt: null,
+      pops: [{ at: 8.35, opt: 1, text: '+2', who: 'M' }],
+      hold: null, sway: null, poker: null,
+      shock: { I: [8.25, 12], J: [8.3, 12] }, smirk: [8.6, 12], react: null,
     },
+    gazeEye: { M: [[9.35, 9.95, 'I']] },
     gaze: {
       A: [[0, 'card'], [0.7, 'M'], [1.2, 'card'], [2.6, 'pen'], [5.4, 'box'], [7, 'strips']],
-      M: [[0, 'A'], [2.6, 'pen'], [5.4, 'box'], [7, 'strips'], [8.4, 'I']],
+      M: [[0, 'A'], [2.6, 'pen'], [5.4, 'box'], [7, 'strips'], [8.9, 'cam']],
       I: [[0, 'A'], [2.6, 'pen'], [5.4, 'box'], [7, 'strips'], [8.5, 'M']],
       J: [[0, 'A'], [2.6, 'pen'], [5.4, 'box'], [7, 'strips'], [8.5, 'M']],
     },
@@ -754,18 +806,46 @@ function writeState(key, t) {
 function slipText(key, idx, t) {
   const W = CUT.win.write; const e = W && W[key] && W[key].find((x) => x[0] === idx);
   if (!e) return ['', 0]; const [, text, a, b] = e;
-  return [text, Math.floor(text.length * clamp((t - a) / (b - a)))];
+  return [text, text.length * clamp((t - a) / (b - a))];
 }
 function slipWorldRest(key, idx) {
-  const r = SLIP_REST[key][idx]; return localToWorld(key, V(r[0], TABLE_Y + 0.0013, r[1]));
+  const r = SLIP_REST[key][idx]; return localToWorld(key, V(r[0], TABLE_Y + NB_H + 0.0013, r[1]));
+}
+// when a page is torn off its pad: Åse's first page as soon as it is written, every other page
+// just before it is folded and posted
+function tearTime(key, idx) {
+  const w = CUT.win; const e = w.write && w.write[key] && w.write[key].find((x) => x[0] === idx);
+  if (key === 'A' && idx === 0) return e ? e[3] + 0.15 : null;
+  const tp = w.post && w.post[key] ? w.post[key][idx] : null;
+  return tp != null ? tp - 0.62 : null;
+}
+// pose of a page before it is posted: on the pad, then torn off (lifted toward the writer, or laid aside)
+function slipPose(key, idx, t) {
+  const r = SLIP_REST[key][idx]; const rest = slipWorldRest(key, idx); const yaw0 = SEATS[key] + Math.PI + r[2];
+  const tt = tearTime(key, idx); const out = { pos: rest, yaw: yaw0, pitch: 0, visible: true };
+  if (key === 'A' && idx === 1) { const t0 = tearTime('A', 0); out.visible = t0 != null && t >= t0; }
+  if (tt == null || t < tt) return out;
+  const u = smooth(tt, tt + 0.32, t);
+  if (key === 'A' && idx === 0) {
+    const aside = localToWorld(key, V(A_ASIDE[0], TABLE_Y + 0.0013, A_ASIDE[1]));
+    out.pos = rest.clone().lerp(aside, u); out.pos.y += 0.03 * Math.sin(Math.PI * u); out.yaw = lerp(yaw0, SEATS[key] + Math.PI + A_ASIDE[2], u);
+  } else {
+    const held = localToWorld(key, V(r[0] + 0.01, TABLE_Y + NB_H + 0.012, r[1] - 0.1));
+    out.pos = rest.clone().lerp(held, u); out.yaw = yaw0 + 0.12 * u; out.pitch = -0.35 * u;
+  }
+  return out;
 }
 function penTipWorld(key, t) {
   const ws = writeState(key, t);
   if (ws && !ws.idle) {
     const s = WSLIP[key][ws.idx]; const [txt, nn] = slipText(key, ws.idx, t); const pen = drawSlip(s, txt, nn);
-    let [px, py] = pen;
-    if (ws.p > 0 && ws.p < 1) { px += 6 * Math.sin(t * 47 + ORDER.indexOf(key)); py += 5 * Math.sin(t * 31); }
-    return s.m.localToWorld(canvasToLocal(px, py, SLIP_CW, SLIP_CH, SLIP_W, SLIP_D, 0.0016));
+    let [px, py] = pen; let lift = 0.0016;
+    if (ws.p > 0 && ws.p < 1) {
+      const ki = ORDER.indexOf(key);
+      px += 3 * Math.sin(t * 41 + ki); py += 10 * Math.sin(t * 23 + ki) * Math.abs(Math.sin(t * 9.3)); // letter strokes
+      if (txt[Math.floor(nn)] === ' ') lift += 0.005; // the pencil lifts between words
+    }
+    return s.m.localToWorld(canvasToLocal(px, py, SLIP_CW, SLIP_CH, SLIP_W, SLIP_D, lift));
   }
   return localToWorld(key, V(-0.02, TABLE_Y + 0.02, 0.62));
 }
@@ -789,6 +869,7 @@ function targetPos(key, name, t) {
   if (name === 'box') return boxPos(t).add(V(0, 0.08, 0));
   if (name === 'card') return localToWorld('A', cardLocal());
   if (name === 'pen') return penTipWorld(key, t);
+  if (name === 'cam') return camera.position.clone();
   return headPosWorld(name, t);
 }
 function gazeAt(key, t, speed) {
@@ -802,7 +883,9 @@ function gazeAt(key, t, speed) {
 function blinkAt(key, t) {
   const r = mulberry32(1000 + ORDER.indexOf(key) * 77); let bt = 0.6 + r() * 1.6; let c = 0; const w = CUT.win;
   while (bt < t + 0.2) {
-    const suppressed = key === 'M' && w.hold && bt > w.hold[0] - 0.3 && bt < w.hold[1];
+    const suppressed = (key === 'M' && w.hold && bt > w.hold[0] - 0.3 && bt < w.hold[1])
+      || (w.poker && bt > w.poker[0] - 0.3 && bt < w.poker[1])
+      || (w.shock && w.shock[key] && bt > w.shock[key][0] - 0.2 && bt < w.shock[key][0] + 1.6);
     if (!suppressed && t >= bt && t <= bt + 0.17) c = Math.max(c, Math.sin(Math.PI * (t - bt) / 0.17));
     bt += 1.9 + r() * 3.0;
   }
@@ -810,12 +893,16 @@ function blinkAt(key, t) {
 }
 
 /* ------------------------------------------------------------------ poses */
+const reactOf = (key, t, r = 0.35) => { const R = CUT.win.react; return R && R[key] ? inWin(t, R[key], r) : 0; };
+const shockOf = (key, t) => { const S = CUT.win.shock; return S && S[key] ? inWin(t, S[key], 0.18) : 0; };
+const smirkOf = (key, t) => (key === 'M' && CUT.win.smirk ? inWin(t, CUT.win.smirk, 0.35) : 0);
 function leanOf(key, t) {
   const w = CUT.win; let lean = 0.06;
   const ws = writeState(key, t); if (ws) lean += ws.idle ? 0.05 : 0.15;
   if (key === 'M') lean -= 0.03;
   const v = voteFor(key); if (v) lean += 0.12 * win(t, v.t - 0.45, v.t + 0.35, 0.2);
-  const react = inWin(t, w.react, 0.4);
+  const react = reactOf(key, t, 0.4);
+  lean -= 0.07 * shockOf(key, t); // the recoil
   if (key === 'M') lean -= 0.12 * react;
   if (key === 'I') lean += 0.24 * react;
   if (key === 'J') lean -= 0.05 * react;
@@ -826,9 +913,11 @@ function leanOf(key, t) {
 function poseAvatar(key, t) {
   const a = AV[key]; const P = a.P; const w = CUT.win; const ki = ORDER.indexOf(key);
   const hold = key === 'M' ? inWin(t, w.hold, 0.25) : 0;
-  const react = inWin(t, w.react, 0.35);
+  const poker = inWin(t, w.poker, 0.15);
+  const react = reactOf(key, t);
+  const shock = shockOf(key, t), smirk = smirkOf(key, t);
   const ws = writeState(key, t); const writing = ws && !ws.idle ? 1 : 0;
-  const stillness = hold;
+  const stillness = Math.max(hold, poker, 0.7 * shock);
 
   const breath = Math.sin(TAU * t / (3.6 + ki * 0.35) + ki) * (1 - 0.85 * stillness);
   const lean = leanOf(key, t);
@@ -839,7 +928,10 @@ function poseAvatar(key, t) {
   a.torso.scale.set(1 + 0.014 * breath, 1, 0.62 * (1 + 0.02 * breath));
   for (const s of a.shoulders) s.position.y = 0.5 + 0.006 * breath;
 
-  const gHead = gazeAt(key, t, 0.5), gEye = gazeAt(key, t, 0.11);
+  const gHead = gazeAt(key, t, 0.5); let gEye = gazeAt(key, t, 0.11);
+  for (const [ga, gb, tgt] of (CUT.gazeEye && CUT.gazeEye[key]) || []) { // eyes-only glances (the head stays put)
+    const f = win(t, ga, gb, 0.12); if (f > 0) gEye = gEye.clone().lerp(targetPos(key, tgt, t), f);
+  }
   const lp = a.root.worldToLocal(gHead.clone());
   const piv = V(0, 0.5 + Math.cos(lean) * 0.66, Math.sin(lean) * 0.66);
   const d = lp.sub(piv);
@@ -851,6 +943,8 @@ function poseAvatar(key, t) {
   if (writing) pitchGain = 0.8;
   if (key === 'I') { extraPitch += 0.35 * react; }
   if (key === 'J') { extraPitch -= react * (0.18 + 0.06 * Math.sin(t * 8.5)); roll -= 0.06 * react; }
+  extraPitch -= 0.1 * shock; // chin pulls back
+  if (key === 'M') { roll += 0.05 * smirk; }
   const talking = inAny(t, w.talk && w.talk[key]);
   if (talking) extraPitch += 0.025 * Math.sin(t * 5.3) * talking;
   a.headPivot.rotation.set(
@@ -868,7 +962,10 @@ function poseAvatar(key, t) {
   if (key === 'M') open += 0.3 * react;
   if (key === 'J') open += 0.55 * react;
   if (key === 'I') open += 1.6 * react;
-  const lidA = lerp(open, 1.68, blink);
+  open = lerp(open, -0.92, poker); // the poker face: lids level, nothing given away
+  open -= 0.5 * shock;              // shock: eyes wide
+  if (key === 'M') open += 0.32 * smirk; // the sly half-lidded look
+  const lidA = lerp(Math.max(-1.4, open), 1.68, blink);
   for (const l of a.lids) l.rotation.x = Math.min(1.68, lidA);
 
   // brows
@@ -878,21 +975,32 @@ function poseAvatar(key, t) {
   if (key === 'I') { raise = 0.3 * react; inner = 0.6 * react; }
   if (key === 'J') raise = 0.4 * react;
   if (writing) inner -= 0.12;
-  for (const b of a.brows) { b.position.y = b.userData.by + raise * HR * 0.12; b.rotation.z = -b.userData.sx * inner * 0.5; }
+  raise = lerp(raise, 0, poker); inner = lerp(inner, 0, poker);
+  raise += 1.5 * shock; inner += 0.55 * shock;
+  for (const b of a.brows) {
+    const one = key === 'M' ? smirk * (b.userData.sx > 0 ? 0.75 : -0.25) : 0; // one brow up, the other down
+    b.position.y = b.userData.by + (raise + one) * HR * 0.12; b.rotation.z = -b.userData.sx * (inner - (key === 'M' ? 0.25 * smirk * b.userData.sx : 0)) * 0.5;
+  }
 
   // mouth
   let smile = P.smile, openM = 0;
-  if (key === 'M') { smile = lerp(smile, 0.05, hold); smile = lerp(smile, 0.85, react); }
+  if (key === 'M') { smile = lerp(smile, 0.05, hold); smile = lerp(smile, 0.6, react); smile = lerp(smile, 0.5, smirk); }
   if (key === 'M' && writing) smile = 0.12;
   if (key === 'J') { smile = lerp(smile, 1.0, react); openM = Math.max(openM, react * (0.45 + 0.5 * Math.abs(Math.sin(t * 8.5)))); }
   if (key === 'I') smile = lerp(smile, -0.25, react);
   if (talking) openM = Math.max(openM, talking * clamp(0.15 + 0.85 * Math.abs(Math.sin(t * 10.3) * Math.sin(t * 3.7 + 1))));
-  const pressed = key === 'M' ? hold : 0;
+  smile = lerp(smile, 0, poker);
+  smile = lerp(smile, -0.12, shock); openM = Math.max(openM, 0.9 * shock); // the jaw drops
+  const pressed = key === 'M' ? Math.max(hold, poker) : 0.6 * poker;
   const sy = Math.abs(smile) < 0.07 ? 0.07 * Math.sign(smile || 1) : smile * 0.7;
-  a.mouth.scale.set(1 - 0.12 * pressed + 0.1 * Math.max(0, smile - 0.5), sy * (1 - 0.5 * openM), 1);
-  a.mouthIn.scale.set(HR * 0.17, HR * 0.17 * openM + 0.00001, HR * 0.05);
-  a.mouthIn.position.y = -HR * 0.06 * openM;
-  a.mouthIn.visible = openM > 0.01; a.teeth.visible = openM > 0.3;
+  a.mouth.scale.set((1 - 0.12 * pressed + 0.1 * Math.max(0, smile - 0.5)) * (1 - 0.3 * shock), sy * (1 - 0.5 * openM), 1);
+  // the opening lives inside the lip group; in shock, undo the lip's flat squash so the jaw-drop reads as an O
+  const msy = Math.abs(a.mouth.scale.y), kY = lerp(1, 0.55 / Math.max(0.03, msy), shock);
+  a.mouthIn.scale.set(HR * 0.17 * (1 - 0.3 * shock), HR * 0.17 * openM * kY + 0.00001, HR * 0.05);
+  a.mouth.rotation.z = key === 'M' ? 0.24 * smirk : 0; a.mouth.position.x = key === 'M' ? HR * 0.06 * smirk : 0; // the smirk sits on one side
+  a.mouthIn.position.y = -HR * 0.06 * openM * kY * Math.sign(a.mouth.scale.y || 1);
+  a.teeth.scale.y = HR * 0.035 * lerp(1, 0.4 / Math.max(0.03, msy), shock);
+  a.mouthIn.visible = openM > 0.01; a.teeth.visible = openM > 0.3 && shock < 0.3;
   if (key === 'J') a.mouth.position.z = a.mouth.userData.z0 + 0.012 * react;
 
   // hands
@@ -907,12 +1015,13 @@ function poseAvatar(key, t) {
     if (ws) { // writing beat: right hand holds the pen, left hand steadies (Markus: shields) the slip
       if (sx === -1) {
         const tip = a.root.worldToLocal(penTipWorld(key, t));
-        hp = tip.clone().add(V(-0.04, 0.045, -0.09)); hroll = -0.5;
+        hp = tip.clone().add(V(-0.075, 0.05, -0.055)); hroll = -0.5; // beside the line, not over it
       } else if (key === 'M') { hp = V(0.165, 0.8, 0.6); hroll = 1.35; }
       else { const r = SLIP_REST[key][0]; hp = V(r[0] + 0.085, 0.785, r[1] - 0.02); hroll = 0.4; }
     }
     const v = voteFor(key);
     if (v && sx === -1) { const f = win(t, v.t - 0.45, v.t + 0.25, 0.18); hp.lerp(V(-0.1, 0.79, 0.72), f); hroll = lerp(hroll, -0.1, f); }
+    if (shock > 0) { hp.y += 0.035 * shock; hp.z -= 0.03 * shock; }
     if (key === 'I' && react > 0) { hp.lerp(V(sx * 0.06, 1.23, 0.36), react); hroll = lerp(hroll, -sx * 1.4, react); }
     if (key === 'J' && react > 0) { hp.lerp(V(sx * 0.2, 0.79 + (sx > 0 ? 0.0 : 0.02 * Math.abs(Math.sin(t * 8.5))), 0.5), react); }
     if (key === 'M' && react > 0) { hp.lerp(V(sx * 0.2, 0.785, 0.42), react); hroll = lerp(hroll, sx * 0.2, react); }
@@ -924,11 +1033,11 @@ function poseAvatar(key, t) {
   const pen = PEN[key];
   if (ws) {
     const tip = penTipWorld(key, t); pen.position.copy(tip);
-    const dirL = V(-0.035, 0.08, -0.085).normalize();
+    const dirL = V(-0.06 + 0.008 * Math.sin(t * 23), 0.085, -0.05).normalize();
     const dirW = dirL.applyQuaternion(a.root.quaternion);
     pen.quaternion.setFromUnitVectors(UP, dirW);
   } else {
-    pen.position.copy(localToWorld(key, V(-0.13, TABLE_Y + 0.006, 0.6)));
+    pen.position.copy(localToWorld(key, V(-0.13, TABLE_Y + PENCIL_R, 0.6)));
     const dirW = V(0, 0, 1).applyQuaternion(a.root.quaternion);
     pen.quaternion.setFromUnitVectors(UP, dirW);
   }
@@ -975,10 +1084,9 @@ function poseProps(t) {
     WSLIP[key].forEach((s, idx) => {
       const [text, n] = slipText(key, idx, t);
       if (text) s.pen = drawSlip(s, text, n); else drawSlip(s, '', 0);
-      const rest = slipWorldRest(key, idx); const r = SLIP_REST[key][idx];
-      const yaw = SEATS[key] + Math.PI + r[2];
+      const sp = slipPose(key, idx, t); const rest = sp.pos; const yaw = sp.yaw;
       const tp = w.post && w.post[key] ? w.post[key][idx] : null;
-      s.m.visible = true; s.m.scale.set(1, 1, 1); s.m.position.copy(rest); s.m.rotation.set(0, yaw, 0);
+      s.m.visible = sp.visible; s.m.scale.set(1, 1, 1); s.m.position.copy(rest); s.m.rotation.set(sp.pitch, yaw, 0, 'YXZ');
       if (tp != null) {
         const fold = smooth(tp - 0.35, tp, t);
         s.m.scale.set(1, 1 + fold, 1 - 0.5 * fold);
@@ -1026,7 +1134,13 @@ function poseProps(t) {
 }
 
 /* ------------------------------------------------------------------ camera */
-function resolveCam(c) {
+function resolveCam(c, t) {
+  if (c.face) { // close-up on a player's face, from the table side: { face, d, h, side, fov }
+    const hp = headPosWorld(c.face, t).add(V(0, 0.02, 0)); const dir = V(-hp.x, 0, -hp.z).normalize();
+    const side = V(dir.z, 0, -dir.x);
+    const pos = hp.clone().addScaledVector(dir, c.d).addScaledVector(side, c.side || 0).add(V(0, c.h || 0, 0));
+    return { pos, look: hp.clone().add(V(0, -0.07, 0)), fov: c.fov }; // face sits above the caption band
+  }
   let pos;
   if (c.orbit) { const [az, el, dist] = c.orbit; pos = V(Math.sin(az) * Math.cos(el) * dist, 0.95 + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist); }
   else pos = V(...c.pos);
@@ -1036,7 +1150,7 @@ function cameraAt(t) {
   const shots = CUT.shots; let s = shots[shots.length - 1];
   for (const sh of shots) if (t >= sh.a && t < sh.b) { s = sh; break; }
   const u = s.ease((t - s.a) / (s.b - s.a));
-  const A = resolveCam(s.from), B = resolveCam(s.to);
+  const A = resolveCam(s.from, t), B = resolveCam(s.to, t);
   let pos;
   if (s.from.orbit && s.to.orbit) pos = resolveCam({ orbit: s.from.orbit.map((x, i) => lerp(x, s.to.orbit[i], u)), look: [0, 0, 0] }).pos;
   else pos = A.pos.lerp(B.pos, u);
@@ -1052,8 +1166,7 @@ function cameraAt(t) {
 
 /* ------------------------------------------------------------------ overlay */
 const $ = (id) => document.getElementById(id);
-const SHIELD = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 2 92 117"><path d="M10 8H90V62C90 90 72 105 50 113C28 105 10 90 10 62Z" fill="#23408E" stroke="#D9A93C" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="59" r="20.5" fill="none" stroke="#D9A93C" stroke-width="9"/><g transform="translate(50 59) rotate(-50)" fill="#D9A93C" stroke="#23408E" stroke-width="3.2" paint-order="stroke"><rect x="-37" y="-4.5" width="58" height="9" rx="4.5"/><rect x="18" y="-13.5" width="15" height="27" rx="3.5"/></g></svg>`;
-$('ecLogo').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SHIELD);
+// the arms come from logo-lurendreier.svg (loaded in __ready, also drawn on the card back)
 const grainURL = grainDataURL(); $('grain').style.backgroundImage = `url(${grainURL})`;
 
 function fadePart(el, t, a, b, rise = 10) {
@@ -1131,11 +1244,13 @@ window.setCut = setCut;
 window.__dbg = { THREE, scene, camera, renderer, AV };
 window.__ready = (async () => {
   await Promise.all([
-    document.fonts.load('400 48px Gloock', 'Ordføreren dvergmål'),
+    document.fonts.load('400 48px Gloock', 'Lurendreier dvergmål'),
     document.fonts.load('400 30px "Atkinson Hyperlegible"', 'Les rommet å'),
     document.fonts.load('700 17px "Atkinson Hyperlegible"', 'PROTOKOLL Å'),
   ]);
-  await new Promise((r) => { const img = $('ecLogo'); img.complete ? r() : (img.onload = r); });
+  // the arms: logo-lurendreier.svg, given an explicit pixel size so canvas drawImage is crisp
+  const svg = (await (await fetch('logo-lurendreier.svg')).text()).replace('<svg ', '<svg width="500" height="600" ');
+  await new Promise((r) => { const img = $('ecLogo'); img.onload = r; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
   const q = new URLSearchParams(location.search);
   setCut(q.get('cut') || 'trailer', q.get('lang') || 'nb');
   renderAt(0);
