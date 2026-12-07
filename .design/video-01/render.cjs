@@ -14,11 +14,11 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, arr) =>
   return acc;
 }, []));
 const CUT = args.cut || 'trailer';
-const LANG = args.lang || 'en';
+const LANG = args.lang || 'nb';
 const OUT = path.resolve(args.out || 'frames');
 const WORKERS = Number(args.workers || 3);
 const FPS = 30;
-const DUR = { trailer: 36, intro: 8 }[CUT];
+const DUR = { trailer: 48, intro: 12 }[CUT];
 const REPO = path.resolve(__dirname, '..', '..');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
