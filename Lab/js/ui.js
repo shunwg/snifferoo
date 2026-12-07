@@ -693,6 +693,9 @@ function shell(inner, { gm = false } = {}) {
 const SCREENS = {};
 export function render() {
   pkUrneStop();
+  // Screen readers pick voice and pronunciation from <html lang>; the en build must not
+  // be read aloud with Norwegian phonetics (QA ISSUE-002).
+  document.documentElement.lang = U.lang === "en" ? "en" : "nb";
   document.body.className = THEMES[U.theme].cssClass;
   if (skinOn()) document.body.dataset.pkScreen = U.screen;
   else delete document.body.dataset.pkScreen;
@@ -827,13 +830,13 @@ SCREENS.MODE = () => {
   shell(`<h2>${t("mode")}</h2>
    <button class="btn modebtn" data-mode="hotseat">
      ${modeIco("phone", 1)}
-     <span><b>${t("hotseatName")}</b><small>${t("hotseatSub")}</small></span></button>
+     <span><b>${t("hotseatName")}</b><span class="sr-only">. </span><small>${t("hotseatSub")}</small></span></button>
    <button class="btn modebtn" data-mode="friends">
      ${modeIco("phones", 3)}
-     <span><b>${t("modeFriends")}</b><small>${t("modeFriendsSub")}</small></span></button>
+     <span><b>${t("modeFriends")}</b><span class="sr-only">. </span><small>${t("modeFriendsSub")}</small></span></button>
    <button class="btn modebtn" data-mode="open">
      ${modeIco("globe", 3)}
-     <span><b>${t("modeOpen")}</b><small>${t("modeOpenSub")}</small></span></button>
+     <span><b>${t("modeOpen")}</b><span class="sr-only">. </span><small>${t("modeOpenSub")}</small></span></button>
    <div style="flex:1"></div>`);
   app.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => {
     play("confirm");
@@ -1267,12 +1270,22 @@ function hand(name, after) {
   U.afterHand = after;
   const d = document.createElement("div");
   d.className = "handover"; d.id = "hand";
-  d.innerHTML = `<h1>${skinOn() ? mkIcon("phone", 64) : "📱"}</h1><h2>${t("giveTo", esc(name))}</h2><p class="sub">${t("noPeek")}</p>
+  d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "handto");
+  d.innerHTML = `<h1 aria-hidden="true">${skinOn() ? mkIcon("phone", 64) : "📱"}</h1><h2 id="handto">${t("giveTo", esc(name))}</h2><p class="sub">${t("noPeek")}</p>
     <button class="holdbtn" id="hb"><span class="inner">${t("hold")} 1s</span></button>`;
   document.body.appendChild(d);
+  // The last player's screen is still in the DOM under the cover. Make it unreachable:
+  // no Tab stop, no screen-reader cursor, until the next player has taken the phone
+  // (QA ISSUE-003 — privacy, PRD 5.2#2).
+  app.inert = true; app.setAttribute("aria-hidden", "true");
   const hb = d.querySelector("#hb");
-  let t0 = null, raf = null;
-  const complete = () => { cancelAnimationFrame(raf); d.remove(); play("cardDraw"); U.afterHand(); };
+  let t0 = null, raf = null, done = false;
+  const complete = () => {
+    if (done) return; done = true;
+    cancelAnimationFrame(raf); d.remove();
+    app.inert = false; app.removeAttribute("aria-hidden");
+    play("cardDraw"); U.afterHand();
+  };
   const step = () => {
     const p = Math.min(100, (Date.now() - t0) / 10);
     hb.style.setProperty("--p", p);
@@ -1305,7 +1318,7 @@ SCREENS.BLUFF = () => {
   const p = G.players[U.cur];
   shell(`
    ${skinOn() ? holderBand(U.cur, esc(p.name), t("roundN", G.round)) : `<div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">${esc(p.name)}</div>`}
-   <div class="card">${skinOn() ? `<div class="ts-sketchwrap" id="tssketch">${tsSketch({ seat: U.cur, length: (U.draftBluff ?? "").length })}</div>` : ""}<div class="word" style="font-size:36px">${esc(G.card.prompt)}</div></div>
+   <div class="card">${skinOn() ? `<div class="ts-sketchwrap" id="tssketch">${tsSketch({ seat: U.cur, length: (U.draftBluff ?? "").length })}</div>` : ""}<div class="word" style="font-size:clamp(24px, 10vw, 36px)">${esc(G.card.prompt)}</div></div>
    <p>${t("yourBluff", esc(G.card.prompt))}</p>
    ${clockHtml("clockBluff")}
    <textarea id="btxt" maxlength="140" placeholder="${t("bluffPh")}">${esc(U.draftBluff)}</textarea>
@@ -1362,8 +1375,7 @@ SCREENS.WAIT = () => {
    ${skinOn() ? `
    <div class="ts-tablewrap">
      ${tsTable({ seats: tsSeats(), slips: slipsIn, label: t("tableLabel") })}
-     ${tsMirror()}
-     <p class="small pk-urne-cap">${t("urneSlips", slipsIn)}</p>
+     <div class="ts-tablefoot"><p class="small pk-urne-cap">${t("urneSlips", slipsIn)}</p>${tsMirror(true)}</div>
    </div>` : `
    <div style="flex:1;display:flex;align-items:center;justify-content:center;">
      ${badge({ color: myColor(), size: 60, bob: true })}
@@ -1586,7 +1598,7 @@ SCREENS.REVEAL = () => {
 };
 
 /* Protokoll's minutes entry (spec §Components, 13). A bluff's LETTER is struck
-   (Strykningen) and "Forkastet" is set by its author; the proposal itself stays
+   (Strykningen) and "Avslørt" is set by its author; the proposal itself stays
    unstruck so the lie can still be re-read in the argument. The decoy is dashed
    asur with the gavel. The truth is the only entry in Gloock, inside a double
    segl rule, and the seal lands on it (Klubbeslaget). Only the entry that just

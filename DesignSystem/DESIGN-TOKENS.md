@@ -282,7 +282,7 @@ Display: **Gloock** — Title, the word, ballot letters, the truth, headings. Ne
 
 | Role | Size | Family |
 |---|---|---|
-| `hero` | `clamp(42px, 13vw, 58px)` | display |
+| `hero` | `clamp(30px, 13vw, 58px)` | display |
 | `h1` | `clamp(30px, 8.5vw, 38px)` | display |
 | `h2` | 26 px | display |
 | `word` | `clamp(38px, 11vw, 50px)` | display |

@@ -234,7 +234,7 @@
   /* type */
   --pk-font-display: 'Gloock', Georgia, 'Times New Roman', serif;
   --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
-  --pk-type-hero-size: clamp(42px, 13vw, 58px);
+  --pk-type-hero-size: clamp(30px, 13vw, 58px);
   --pk-type-hero-line-height: 1;
   --pk-type-h1-size: clamp(30px, 8.5vw, 38px);
   --pk-type-h1-line-height: 1.08;

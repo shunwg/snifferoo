@@ -147,7 +147,7 @@ export const STR = {
     // Protokoll — the opt-in skin (.design/remake-01/spec.md §Copy). The council
     // is a farce everyone is in on: bluffs are struck, the truth is carried.
     skinLabel: "Utseende", skinClassic: "Klassisk", skinProtokoll: "Protokoll",
-    verdictStruck: "Forkastet", verdictCarried: "Vedtatt",
+    verdictStruck: "Avslørt", verdictCarried: "Sant",
     fooled: (n) => `lurte ${n}`, foundIt: "fant den",
     privateMeeting: "Lukket møte",
     urneSlips: (n) => `${n} ${n === 1 ? "lapp" : "lapper"} i urna`,
@@ -304,7 +304,7 @@ export const STR = {
     backToLobby: "← Back to the lobby",
     setupForRoom: "You're the host. This applies to the whole room.",
     skinLabel: "Look", skinClassic: "Classic", skinProtokoll: "Minutes",
-    verdictStruck: "Struck", verdictCarried: "Carried",
+    verdictStruck: "Exposed", verdictCarried: "True",
     fooled: (n) => `fooled ${n}`, foundIt: "found it",
     privateMeeting: "Closed session",
     urneSlips: (n) => `${n} ${n === 1 ? "slip" : "slips"} in the box`,

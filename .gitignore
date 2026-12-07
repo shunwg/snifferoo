@@ -34,3 +34,6 @@ dist/*.artifact.html
 # comments recording which source file a sound is PLANNED to be promoted from.
 # ASSETS.md carries the pack list and download URLs — restore from there.
 AssetsIncoming/
+
+# gstack QA evidence (screenshots, probe checkpoints) — local only
+.gstack/

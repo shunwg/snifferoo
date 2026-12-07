@@ -689,4 +689,13 @@
   [data-skin="protokoll"] .ts-facemenu { transition: none; }
 }
 [data-skin="protokoll"] .ts-mirror.ts-mirror-inline { position: static; align-self: center; }
-[data-skin="protokoll"] .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* QA ISSUE-005. The mirror sits in the caption row under the table, never over it:
+   at large text a corner overlay covered the nearest name. Below ~340 px of layout
+   width (a small phone, or any phone at large text) the notebook stops floating
+   beside the word and sits under it, so the word keeps its whole line. */
+[data-skin="protokoll"] .ts-tablefoot { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+[data-skin="protokoll"] .ts-tablefoot .pk-urne-cap { margin: 0; }
+@media (max-width: 340px) {
+  [data-skin="protokoll"] .ts-sketchwrap { float: none; margin: 0 auto 4px; }
+}
