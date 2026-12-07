@@ -746,6 +746,13 @@ test("the friends door offers joining, not only hosting", async () => {
   assert.ok(screen, "there must be a FRIENDS screen behind that door");
   assert.match(screen, /netDoHost\(/, "…offering to create a room");
   assert.match(screen, /netDoJoin\(/, "…and to join one, on the same screen");
+  // Added 2026-12-07 at Shun's request: a demo needs no other people. The bots
+  // door must stay on loopback; a broker call here would make the demo fail
+  // offline and in the claude.ai Artifact, the two places it is shown from.
+  const bots = screen.match(/getElementById\("dobots"\)\.onclick = \(\) => \{([\s\S]*?)\n  \};/)?.[1];
+  assert.ok(bots, "…and to play against bots without anyone else");
+  assert.match(bots, /netLoopback\(\)/, "the bots door plays over loopback");
+  assert.ok(!/netDoHost|netDoJoin|netOpen|netHost\(|netJoin\(/.test(bots), "the bots door never touches the network");
 });
 
 /* ---------- auth.js — the identity seam (added 2026-08-15) ----------

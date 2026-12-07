@@ -541,7 +541,8 @@ function backTarget() {
   if (s === "HOME") return null;                       // nowhere left to go
   if (s === "RULES" || s === "ABOUT" || s === "PROFILE") return { to: U.rulesReturn || "HOME" };
   if (s === "LANG" || s === "MODE") return { to: "HOME" };
-  if (s === "PLAYERS" || s === "PARTYSETUP") return { to: "MODE" };
+  if (s === "PARTYSETUP") return { to: U.partyFrom ?? "MODE" };
+  if (s === "PLAYERS") return { to: "MODE" };
   if (s === "SETUP") return { to: online() ? "HOST_LOBBY" : (ownScreen() ? "PARTYSETUP" : "PLAYERS") };
   // Back out of a room and you land on the mode menu, not on the bots-setup
   // screen. That used to point at PARTYSETUP because party was the neighbouring
@@ -2440,6 +2441,10 @@ SCREENS.FRIENDS = () => {
           style="text-transform:uppercase;letter-spacing:4px;font-weight:700">
    <button class="btn secondary" id="dojoin" ${ready && code.length >= 4 ? "" : "disabled"}>
      ${U.joining ? t("joinConnecting") : t("joinGo")}</button>
+
+   <h2>${t("friendsBotsTitle")}</h2>
+   <p class="small" style="margin:-2px 0 10px">${t("friendsBotsSub")}</p>
+   <button class="btn secondary" id="dobots">${t("friendsBotsGo")}</button>
    <div style="flex:1"></div>`);
 
   // Both fields re-render on input because two buttons watch them. Cheap: this
@@ -2451,6 +2456,14 @@ SCREENS.FRIENDS = () => {
 
   document.getElementById("dohost").onclick = () => netDoHost();
   document.getElementById("dojoin").onclick = () => netDoJoin();
+  // A demo with nobody else in the room: the same own-screen game over loopback,
+  // bots in the other seats (PRD §4 practice). No broker, so it also works offline
+  // and inside the claude.ai Artifact, where WebRTC is not available.
+  document.getElementById("dobots").onclick = () => {
+    netLoopback(); U.mode = "party"; U.partyFrom = "FRIENDS";
+    if (!(U.botCount >= 2 && U.botCount <= 5)) U.botCount = 3;
+    U.screen = "PARTYSETUP"; play("confirm"); render();
+  };
 };
 
 SCREENS.JOIN = () => {
@@ -2474,7 +2487,7 @@ SCREENS.JOIN = () => {
   document.getElementById("joinbots").onclick = () => {
     // Always an exit. A broker outage or a hostile network must never be a dead
     // end — there is a whole game here that needs no network at all.
-    netLoopback(); U.mode = "party"; U.screen = "PARTYSETUP"; play("back"); render();
+    netLoopback(); U.mode = "party"; U.partyFrom = null; U.screen = "PARTYSETUP"; play("back"); render();
   };
 };
 

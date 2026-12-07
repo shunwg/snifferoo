@@ -42,7 +42,7 @@ Skjermene er *poserte*: faste spillere (Åse, Markus, Ingrid, Jonas), faste poen
 | 21 | `JOIN` | Bli med | Kodefelt (fylles av delelenka), navn, kobler-til/feilet — og alltid en vei ut til robotspill | [21](png/21-join.png) |
 | 22 | `LOBBY_WAIT` | Venter på verten | Klientens lobby: romkode + hvem som er inne | [22](png/22-lobby_wait.png) |
 | 23 | `CONNLOST` | Mistet kontakten | 30 s nedtelling, prøv igjen, «fortsett på én telefon» | [23](png/23-connlost.png) |
-| 24 | `FRIENDS` | Spill med venner | Inngangen til «Spill med venner»: navn én gang, så «Lag rom» og «Bli med» side om side. Ligger foran 20 i flyten, men fikk 24 fordi numre er permanente | [24](png/24-friends.png) |
+| 24 | `FRIENDS` | Spill med venner | Inngangen til «Spill med venner»: navn én gang, så «Lag rom» og «Bli med» side om side, og «Spill mot roboter» under (demo uten andre folk, uten nett). Ligger foran 20 i flyten, men fikk 24 fordi numre er permanente | [24](png/24-friends.png) |
 | 25 | `SIGNIN` | Logg inn | Google/Apple foran nett-modusene. **Inert til `AUTH_CONFIG` er fylt ut** (`AUTH-SETUP.md`) — uten oppsett vises den aldri. Har alltid en vei ut til én telefon | [25](png/25-signin.png) |
 
 **Filer:** alle skjermene tegnes av `Lab/js/ui.js` (`SCREENS.<ID>`); utseendet bor i `Lab/css/screens.css` + `components.css` (og `themes.css` for 14). Tekstene bor i `Lab/js/state.js` (`STR`, nb + en). Endrer du utseende: kjør `node --test Lab/js/fixtures.test.mjs`, sjekk galleriet, og `node Tools/snap-screens.mjs NN`.
