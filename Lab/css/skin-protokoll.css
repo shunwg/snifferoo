@@ -605,3 +605,88 @@
 [data-skin="protokoll"] .pk-modeic { width: 48px; justify-content: center; align-items: center; color: var(--pk-blekk); }
 [data-skin="protokoll"] .modebtn[data-mode="friends"] .pk-modeic,
 [data-skin="protokoll"] .modebtn[data-mode="open"] .pk-modeic { color: var(--pk-asur); }
+
+/* ---------- the people at the table (table-scene.js) ----------
+   Ink on paper like every other mark; the table itself is the one oak surface on a
+   paper screen, under the lamp's pale pool. Faces animate nothing but the
+   thinking dots and the pencil, and both stop under Reduced Motion. */
+[data-skin="protokoll"] .ts { display: block; overflow: visible; }
+[data-skin="protokoll"] .ts .ts-line { stroke: var(--pk-blekk); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+[data-skin="protokoll"] .ts .ts-face { stroke: var(--pk-blekk); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-skin="protokoll"] .ts .ts-ink { fill: var(--pk-blekk); stroke: none; }
+[data-skin="protokoll"] .ts .ts-skin { fill: var(--pk-papir-lys); }
+[data-skin="protokoll"] .ts .ts-hair { fill: var(--pk-blekk); }
+[data-skin="protokoll"] .ts .ts-sweat { fill: var(--pk-papir-lys); stroke: var(--pk-asur); }
+[data-skin="protokoll"] .ts .ts-page { fill: var(--pk-papir-lys); }
+[data-skin="protokoll"] .ts .ts-rule { stroke: var(--pk-papir-linje); stroke-width: 1; fill: none; }
+[data-skin="protokoll"] .ts .ts-scrib { stroke: var(--pk-blekk); stroke-width: 1.2; fill: none; stroke-linecap: round; }
+[data-skin="protokoll"] .ts .ts-pencil { fill: var(--pk-gull); }
+[data-skin="protokoll"] .ts .ts-slip { fill: var(--pk-papir-lys); }
+[data-skin="protokoll"] .ts .ts-bubble { fill: var(--pk-papir-lys); }
+[data-skin="protokoll"] .ts .ts-wood { fill: var(--pk-eik); }
+[data-skin="protokoll"] .ts .ts-pool { fill: var(--pk-eik2); }
+[data-skin="protokoll"] .ts .ts-under { fill: var(--pk-papir-linje); }
+[data-skin="protokoll"] .ts .ts-gavel { stroke: var(--pk-gull); stroke-width: 2; fill: none; stroke-linecap: round; }
+[data-skin="protokoll"] .ts .ts-name { fill: var(--pk-papir); font: 700 11px var(--pk-font-body); }
+[data-skin="protokoll"] .ts-st-gm .ts-line:first-child { stroke: var(--pk-asur); stroke-width: 2.4; }
+
+[data-skin="protokoll"] .ts-tablewrap { position: relative; margin: auto; width: 100%; max-width: 440px; }
+[data-skin="protokoll"] .ts-tablewrap .ts-table { width: 100%; height: auto; }
+[data-skin="protokoll"] .ts-sketchwrap { float: right; margin: -6px -6px 0 8px; width: 120px; height: 96px; }
+
+/* The thinking dots take turns; the pencil wiggles only while you are typing. */
+@keyframes ts-dot { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
+[data-skin="protokoll"] .ts-think .ts-d1 { animation: ts-dot 1.2s ease-in-out infinite; }
+[data-skin="protokoll"] .ts-think .ts-d2 { animation: ts-dot 1.2s ease-in-out .2s infinite; }
+[data-skin="protokoll"] .ts-think .ts-d3 { animation: ts-dot 1.2s ease-in-out .4s infinite; }
+@keyframes ts-scribble { 0% { transform: translate(0, 0); } 25% { transform: translate(-1.6px, .8px); } 50% { transform: translate(.6px, -.8px); } 75% { transform: translate(1.4px, .6px); } 100% { transform: translate(0, 0); } }
+[data-skin="protokoll"] .ts-sketch.writing .ts-pen > g { animation: ts-scribble .24s linear infinite; transform-box: fill-box; }
+
+/* The face mirror: your own face, the one way into the expression menu. Tucked in
+   the corner of the table, unlabelled to the eye (it has an accessible name). */
+[data-skin="protokoll"] .ts-mirror {
+  position: absolute; right: 6px; bottom: 30px; width: 48px; height: 48px; padding: 2px;
+  border-radius: 999px; border: var(--pk-stroke-gold) solid var(--pk-blekk); background: var(--pk-papir-lys);
+  display: grid; place-items: center; cursor: pointer; overflow: hidden;
+}
+[data-skin="protokoll"] .ts-mirror:focus-visible, [data-skin="protokoll"] .ts-face-opt:focus-visible { outline: 3px solid var(--pk-asur); outline-offset: 3px; }
+[data-skin="protokoll"] .ts-mirror .ts-avatar { margin-top: 10px; }
+[data-skin="protokoll"] .ts-mirror-top { min-width: 44px; min-height: 44px; }
+
+[data-skin="protokoll"] .ts-facemenu {
+  position: fixed; inset: auto 0 0 0; z-index: 900; background: var(--pk-papir);
+  border-top: var(--pk-stroke-gold) solid var(--pk-blekk); border-radius: 14px 14px 0 0;
+  padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  transform: translateY(0); transition: transform var(--pk-motion-sideskift-duration) ease-out;
+}
+[data-skin="protokoll"] .ts-facemenu.closing { transform: translateY(100%); }
+[data-skin="protokoll"] .ts-facemenu h3 { font: 400 22px var(--pk-font-display); margin: 0 0 10px; color: var(--pk-blekk); }
+[data-skin="protokoll"] .ts-facegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+[data-skin="protokoll"] .ts-face-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 88px; padding: 6px 4px;
+  border-radius: var(--pk-radius-plate); border: 1px solid var(--pk-papir-linje); background: var(--pk-papir-lys);
+  font: 700 14px var(--pk-font-body); color: var(--pk-blekk); cursor: pointer;
+}
+[data-skin="protokoll"] .ts-face-opt[aria-pressed="true"] { background: var(--pk-gull-lys); border: var(--pk-stroke-gold) solid var(--pk-blekk); }
+[data-skin="protokoll"] .ts-face-opt:active { transform: translateY(2px); }
+[data-skin="protokoll"] .ts-facestrip { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 2px 0 6px; position: relative; }
+[data-skin="protokoll"] .ts-facestrip figure { margin: 0; display: flex; flex-direction: column; align-items: center; font: 700 12px var(--pk-font-body); color: var(--pk-blekk2); }
+
+/* Someone pulled a face: a small card that drops in at the top and leaves. */
+[data-skin="protokoll"] .ts-toast {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 64px); z-index: 950;
+  display: flex; align-items: center; gap: 8px; padding: 4px 14px 4px 6px; border-radius: 999px;
+  background: var(--pk-papir-lys); border: var(--pk-stroke-gold) solid var(--pk-blekk); color: var(--pk-blekk);
+  font: 700 15px var(--pk-font-body); transform: translate(-50%, -8px); opacity: 0;
+  transition: transform var(--pk-motion-bytte-duration, 280ms) cubic-bezier(.16, 1, .3, 1), opacity var(--pk-motion-bytte-duration, 280ms) ease-out;
+  pointer-events: none;
+}
+[data-skin="protokoll"] .ts-toast.in { transform: translate(-50%, 0); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"] .ts-think circle, [data-skin="protokoll"] .ts-sketch.writing .ts-pen > g { animation: none; }
+  [data-skin="protokoll"] .ts-think circle { opacity: 1; }
+  [data-skin="protokoll"] .ts-toast { transition: opacity 160ms linear; transform: translate(-50%, 0); }
+  [data-skin="protokoll"] .ts-facemenu { transition: none; }
+}
+[data-skin="protokoll"] .ts-mirror.ts-mirror-inline { position: static; align-self: center; }
+[data-skin="protokoll"] .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

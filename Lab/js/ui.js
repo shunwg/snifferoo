@@ -34,6 +34,7 @@ import {
 } from "./lottie.js";
 import { getFixture, FX_NOW } from "./fixtures.js";
 import { mountUrne } from "./hairline.js";
+import { TS_FACES, tsAvatar, tsSketch, tsTable } from "./table-scene.js";
 import {
   mkIcon, mkLogo, mkShield, mkSeal, mkRoundel, mkKryss, mkGavel, mkLink, mkCrown, mkCheck, mkSeatOf,
 } from "./marks.js";
@@ -1104,6 +1105,7 @@ function newRound() {
     lang: U.lang,
   });
   G.bluffs = {}; G.votes = {}; G.decoys = ["", ""]; G.doubles = []; G.deltas = null; G.gmStole = false;
+  G.faces = {};                              // everyone sits down with a poker face each round
   G.options = null;
   G.timedOut = { bluff: [], vote: [] };     // a missed deadline never outlives its round (D4)
   G.deadline = null;
@@ -1155,6 +1157,7 @@ function scheduleBotBluffs() {
       // human's answer.
       if (!isBot(i) || G.bluffs[i] !== undefined) return;
       G.bluffs[i] = takeFakeText(); play("tickIn");
+      if (Math.random() < 0.45) applyFace(i, Math.random() < 0.6 ? "lur" : "svett", { quiet: true });
       botTickUI(i);
       maybeAllBluffsIn();
     }, offsets[k]);
@@ -1302,7 +1305,7 @@ SCREENS.BLUFF = () => {
   const p = G.players[U.cur];
   shell(`
    ${skinOn() ? holderBand(U.cur, esc(p.name), t("roundN", G.round)) : `<div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">${esc(p.name)}</div>`}
-   <div class="card"><div class="word" style="font-size:36px">${esc(G.card.prompt)}</div></div>
+   <div class="card">${skinOn() ? `<div class="ts-sketchwrap" id="tssketch">${tsSketch({ seat: U.cur, length: (U.draftBluff ?? "").length })}</div>` : ""}<div class="word" style="font-size:36px">${esc(G.card.prompt)}</div></div>
    <p>${t("yourBluff", esc(G.card.prompt))}</p>
    ${clockHtml("clockBluff")}
    <textarea id="btxt" maxlength="140" placeholder="${t("bluffPh")}">${esc(U.draftBluff)}</textarea>
@@ -1315,7 +1318,7 @@ SCREENS.BLUFF = () => {
   // lie. ckPaint deliberately avoids render(), but a bot tick-in or an arriving
   // broadcast still can — and losing a sentence you were mid-way through is the
   // kind of bug that ends a game night. Same trick the decoy inputs already use.
-  ta.oninput = () => { U.draftBluff = ta.value; };
+  ta.oninput = () => { U.draftBluff = ta.value; tsPaintSketch(); };
   document.getElementById("lock").onclick = () => {
     const v = document.getElementById("btxt").value;
     if (!isValidBluff(v)) { document.getElementById("berr").textContent = t("emptyBluff"); play("error"); return; }
@@ -1345,7 +1348,8 @@ SCREENS.WAIT = () => {
    <div class="card"><div class="word" style="font-size:34px">${esc(G.card.prompt)}</div>
      ${watching ? watchingBanner("margin:10px 0 0") : `<div class="banner ok" style="margin:10px 0 0">${tick()}${skinOn() ? ` ${t("bluffIn")}` : ""}</div>`}</div>
    ${clockHtml("clockWait")}
-   <div class="card">
+   ${tsOn() ? `<ul class="sr-only">${tsSeats().filter((x) => !x.me).map((x) => `<li>${esc(x.name)}: ${x.state === "gm" ? t("gmComposing", esc(x.name)) : x.state === "done" ? t("tsDone") : t("thinkingDots")}</li>`).join("")}</ul>
+   <p class="small" style="margin:4px 0 0">${t("shuffling")}</p>` : `<div class="card">
      <div class="chiprow">
        ${bluffOrder().map((i) => {
          const p = G.players[i]; const done = G.bluffs[i] !== undefined;
@@ -1354,16 +1358,17 @@ SCREENS.WAIT = () => {
        <span class="pchip">${dot(gm.color, gm.name)}${markGm(11)} <span class="thinking">${t("gmComposing", esc(gm.name))}</span></span>
      </div>
      <p class="small" style="margin:8px 0 0">${t("shuffling")}</p>
-   </div>
+   </div>`}
    ${skinOn() ? `
-   <div class="pk-urne-wrap">
-     <div class="urne-stage" data-urne-value="${slipsIn}" aria-hidden="true"></div>
+   <div class="ts-tablewrap">
+     ${tsTable({ seats: tsSeats(), slips: slipsIn, label: t("tableLabel") })}
+     ${tsMirror()}
      <p class="small pk-urne-cap">${t("urneSlips", slipsIn)}</p>
    </div>` : `
    <div style="flex:1;display:flex;align-items:center;justify-content:center;">
      ${badge({ color: myColor(), size: 60, bob: true })}
    </div>`}`);
-  if (skinOn()) pkUrneMount(app.querySelector(".urne-stage"), slipsIn, "papir");
+  tsWireMirror();
 };
 
 /* ---------- voting ---------- */
@@ -1483,6 +1488,7 @@ SCREENS.VOTEWAIT = () => {
    <h2>${t("votesIn")} <span class="small">${n}/${total}</span></h2>
    ${wordChip()}
    ${userIsGm() ? "" : (benched() ? watchingBanner() : `<div class="banner ok">${t("youVoted")}</div>`)}
+   ${tsStrip()}
    ${clockHtml("clockVote")}
    ${G.options.map((o, oi) => {
      const c = netTally(G, o.id);
@@ -1495,6 +1501,7 @@ SCREENS.VOTEWAIT = () => {
          <div class="votedots">${"<span class='dot land' style='background:var(--color-text-secondary)'></span>".repeat(c)}
            <span class="small">${t("votes", c)}</span></div></div></div>`;
    }).join("")}`, { gm: userIsGm() });
+  tsWireMirror();
 };
 
 /* ---------- scoring (engine call — the only place scores change) ---------- */
@@ -1524,6 +1531,7 @@ SCREENS.REVEAL = () => {
   shell(`
    <h2>${t("revealTitle")} <span class="small">· ${G.inOmkamp ? t("omkamp") : t("roundN", G.round)}</span></h2>
    ${wordChip()}
+   ${tsStrip()}
    ${done ? "" : clockHtml("clockReveal")}
    <div class="reveal ${done ? "truth-shown" : ""}">
    ${G.doubles.map((i) => `<div class="banner ok">${t("doubleHit", esc(G.players[i].name))}</div>`).join("")}
@@ -1649,6 +1657,7 @@ function doRevealStep() {
   if (G.revealIdx >= seq.length) return;
   const isTruth = G.revealIdx === seq.length - 1;
   G.revealIdx++;
+  botsReact(seq[G.revealIdx - 1]);
   if (isTruth) {
     play("truthReveal");
     if (G.gmStole) {
@@ -2114,6 +2123,13 @@ function netOnClientMessage(msg, conn) {
       netPush(); maybeAllVotesIn();
       return;
     }
+    // A face is not a move: no phase check beyond "a round is on", no clock, and
+    // the engine never sees it. Still re-judged: only a known face is accepted.
+    case "face": {
+      if (!TS_FACES.includes(msg.face)) return;
+      applyFace(seat, msg.face);
+      return;
+    }
     // Another game, in the same room. Only a WINNER may ask — the winner-picks
     // rule is the reward, and without the check any client could restart a game
     // the moment it ended. Still an INTENT: the host applies it, because only
@@ -2152,7 +2168,9 @@ function netStartNextGame(target, theme) {
 // Client: adopt what the host says. This is the whole client-side game loop.
 function netOnHostState(msg) {
   if (!msg.g) return;
+  const facesBefore = G?.faces ?? {};
   G = msg.g;
+  tsToastChanges(facesBefore, G.faces ?? {});
   // A client never walked through mode selection, so U.mode is still null and
   // ownScreen() would report false — which shows it a GM's "Neste" button it must
   // not have, and routes it down the hotseat handover path. Online IS the
@@ -2771,6 +2789,138 @@ render();
    Reduced Motion, under a fixture, on a join link and on file:// (the one-file
    bundle carries no video); a film that has not started within 1.5 s gives up,
    and nothing holds the screen past 9 s. ?intro=1 forces it for review. */
+/* ---------- the people at the table: faces, the table view, the notebook ----------
+   Protokoll skin only, and only where each player holds their own screen (party
+   and online): in hotseat there is one face at the table, the phone's. A face is
+   public state in G.faces, set by the player or a bot, carried by netProject like
+   everything else public, and invisible to the engine. */
+function tsOn() { return skinOn() && ownScreen() && !!G && !seatless(); }
+function tsFace(i) { return TS_FACES.includes(G?.faces?.[i]) ? G.faces[i] : "pokerfjes"; }
+
+// Timer and busy flags live on a function-held object, not top-level lets: the boot
+// render() runs above this block, and a let would still be in its dead zone.
+function tsState() { return (tsState.s ??= { pen: 0, toast: false }); }
+
+function tsSeats() {
+  const me = mySeat();
+  const inSet = new Set([...(G.bluffsIn ?? []), ...Object.keys(G.bluffs ?? {}).map(Number)]);
+  return G.players.map((p, i) => ({
+    seat: i, name: p.name, face: tsFace(i), me: i === me,
+    state: i === G.gm ? "gm" : (inSet.has(i) ? "done" : "thinking"),
+  }));
+}
+
+function tsMirror(inline = false) {
+  if (!tsOn()) return "";
+  return `<button type="button" class="ts-mirror${inline ? " ts-mirror-inline" : ""}" id="tsmirror" aria-haspopup="dialog" aria-label="${t("faceMirror")}">${tsAvatar({ seat: mySeat(), face: tsFace(mySeat()), size: 46 })}</button>`;
+}
+
+function tsStrip() {
+  if (!tsOn()) return "";
+  const me = mySeat();
+  const others = G.players.map((p, i) => [p, i]).filter(([, i]) => i !== me);
+  return `<div class="ts-facestrip" role="group" aria-label="${t("faceStripLabel")}">${others.map(([p, i]) =>
+    `<figure aria-label="${esc(t("faceToast", p.name, t("face_" + tsFace(i))))}">${tsAvatar({ seat: i, face: tsFace(i), size: 40 })}<figcaption aria-hidden="true">${esc(p.name)}</figcaption></figure>`).join("")}${tsMirror(true)}</div>`;
+}
+
+function tsWireMirror() {
+  const b = document.getElementById("tsmirror");
+  if (b) b.onclick = () => tsOpenFaceMenu(b);
+}
+
+// Repaint whatever shows faces without a full render where a render would replay
+// an entrance (13) or eat input; WAIT has neither, so it simply re-renders.
+function tsRepaint() {
+  if (U.screen === "WAIT") { render(); return; }
+  const strip = app.querySelector(".ts-facestrip");
+  if (strip) { strip.outerHTML = tsStrip(); tsWireMirror(); }
+}
+
+function tsPaintSketch() {
+  const TS = tsState();
+  const el = document.getElementById("tssketch");
+  if (!el) return;
+  el.innerHTML = tsSketch({ seat: U.cur, length: (U.draftBluff ?? "").length });
+  const svg = el.firstElementChild;
+  svg?.classList.add("writing");
+  clearTimeout(TS.pen);
+  TS.pen = setTimeout(() => svg?.classList.remove("writing"), 420);
+}
+
+/** Set a seat's face. The host keeps the room in step; a client calls this only for itself (optimistic). */
+function applyFace(seat, face, { quiet = false } = {}) {
+  if (!G || !TS_FACES.includes(face)) return;
+  G.faces = G.faces ?? {};
+  if (G.faces[seat] === face) return;
+  G.faces[seat] = face;
+  if (!quiet && seat !== mySeat()) tsToast(seat, face);
+  netPush();
+  if (skinOn()) tsRepaint();
+}
+
+function tsSetMyFace(face) {
+  if (online() && !isHost()) NET.send({ t: "face", pid: U.myPid, face });
+  applyFace(mySeat(), face, { quiet: true });
+}
+
+function tsOpenFaceMenu(opener) {
+  if (document.querySelector(".ts-facemenu")) return;
+  const me = mySeat();
+  const box = document.createElement("div");
+  box.className = "ts-facemenu"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", t("faceMenu"));
+  box.innerHTML = `<h3>${t("faceMenu")}</h3><div class="ts-facegrid">${TS_FACES.map((f) =>
+    `<button type="button" class="ts-face-opt" data-face="${f}" aria-pressed="${tsFace(me) === f}">${tsAvatar({ seat: me, face: f, size: 54 })}${t("face_" + f)}</button>`).join("")}</div>`;
+  document.body.appendChild(box);
+  const close = () => {
+    document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOut, true);
+    box.classList.add("closing");
+    setTimeout(() => box.remove(), reduceMotion() ? 0 : msToken("--pk-motion-sideskift-duration", 200));
+    document.getElementById("tsmirror")?.focus({ preventScroll: true });
+  };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  const onOut = (e) => { if (!box.contains(e.target) && e.target !== opener) close(); };
+  box.querySelectorAll("[data-face]").forEach((b) => b.onclick = () => { play("confirm"); tsSetMyFace(b.dataset.face); close(); });
+  document.addEventListener("keydown", onKey);
+  document.addEventListener("pointerdown", onOut, true);
+  box.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+
+function tsToast(seat, face) {
+  const TS = tsState();
+  if (!skinOn() || TS.toast || !G?.players[seat]) return;
+  TS.toast = true;
+  const el = document.createElement("div");
+  el.className = "ts-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+  el.innerHTML = `${tsAvatar({ seat, face, size: 34 })}<span>${esc(t("faceToast", G.players[seat].name, t("face_" + face)))}</span>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("in"));
+  setTimeout(() => { el.classList.remove("in"); setTimeout(() => { el.remove(); TS.toast = false; }, 300); }, 1600);
+}
+
+// A client learns of faces from the host's state; show the most telling change.
+function tsToastChanges(before, after) {
+  const me = mySeat();
+  const changed = Object.keys(after).map(Number).filter((i) => i !== me && after[i] !== before[i] && TS_FACES.includes(after[i]));
+  if (!changed.length) return;
+  const pick = changed.find((i) => after[i] === "lur") ?? changed[0];
+  tsToast(pick, after[pick]);
+}
+
+// Bots read the reveal like people do: the author of a lie that worked looks
+// smug, the ones it fooled look caught out, the ones who found the truth laugh.
+function botsReact(o) {
+  if (!o || !G?.votes) return;
+  const voters = Object.entries(G.votes).filter(([, id]) => id === o.id).map(([v]) => +v);
+  if (o.kind === "truth") {
+    voters.filter(isBot).forEach((v) => applyFace(v, "ler", { quiet: true }));
+    if (G.gmStole && isBot(G.gm)) applyFace(G.gm, "lur");
+    return;
+  }
+  if (!voters.length) return;
+  voters.filter(isBot).forEach((v) => applyFace(v, Math.random() < 0.6 ? "sjokk" : "svett", { quiet: true }));
+  (o.authors ?? []).filter(isBot).forEach((a) => applyFace(a, "lur"));
+}
+
 function pkIntro() {
   const force = new URLSearchParams(location.search).has("intro");
   if (!force && (bootFx || bootRoom || !skinOn() || reduceMotion() || location.protocol === "file:")) return;
