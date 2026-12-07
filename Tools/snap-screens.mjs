@@ -109,7 +109,13 @@ async function main() {
   try {
     for (const f of targets) {
       const png = join(OUT, `${f.id}-${f.screen.toLowerCase()}.png`);
+      // Remove the old picture first. Success is judged by the file, so a browser
+      // that never ran used to leave last month's PNG in place and report it as a
+      // fresh ✓ (the registry still showed the old name for a day, 2026-12-07).
+      await rm(png, { force: true });
       const args = [
+        // Chromium refuses to start as root without this (cloud containers run as root).
+        ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []),
         "--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
         "--disable-extensions", "--mute-audio", "--hide-scrollbars",
         `--user-data-dir=${profile}`,
