@@ -737,3 +737,46 @@
   [data-skin="protokoll"] .t3-think circle { animation: none; opacity: 1; }
   [data-skin="protokoll"] .t3-write.writing { animation: none; background-position-x: 20%; }
 }
+
+/* --- 09 → 10: your own hand posts the slip (table3d.js t3Table post) ------------------------- */
+[data-skin="protokoll"] .t3-post { position: absolute; background-repeat: no-repeat; background-position: 0% 0; pointer-events: none; }
+@keyframes t3-post { from { background-position-x: 0%; } to { background-position-x: 100%; } }
+/* the view lifts from the notebook to the table as the slip leaves your hand */
+@keyframes t3-lift { from { transform: translateY(-5%) scale(1.05); } to { transform: none; } }
+[data-skin="protokoll"] .t3-posting .t3-stage { transform-origin: 50% 70%; animation: t3-lift var(--pk-motion-innlevering-lift) var(--pk-motion-innlevering-ease) var(--t3-lift-delay, 0ms) both; }
+@keyframes t3-mine { from { opacity: 0; } to { opacity: 1; } }
+[data-skin="protokoll"] .t3-mine { animation: t3-mine 160ms ease-out both; }
+
+/* --- 14: the score board on the wall (table3d.js t3Board) ------------------------------------ */
+[data-skin="protokoll"] .ts-tavlewrap { margin: 4px 0 12px; }
+[data-skin="protokoll"] .t3-board { border-radius: var(--pk-radius-plate); background: var(--pk-eik); isolation: isolate; }
+[data-skin="protokoll"] .t3-world { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 720 / 560; transform-origin: var(--t3-zo); transform: var(--t3-z1); }
+[data-skin="protokoll"] .t3-near { position: absolute; display: block; }
+[data-skin="protokoll"] .t3-card { position: absolute; overflow: visible; }
+[data-skin="protokoll"] .t3-hand { position: absolute; left: 0; top: 0; max-width: none; height: auto; pointer-events: none; opacity: 0; will-change: transform; }
+@keyframes t3-zoom { from { transform: var(--t3-z0); } to { transform: var(--t3-z1); } }
+@keyframes t3-nearin { 0%, 45% { opacity: 0; } 85%, 100% { opacity: 1; } }
+@keyframes t3-cardin { from { opacity: 0; } to { opacity: 1; } }
+[data-skin="protokoll"] .t3-zoom-in .t3-world { animation: t3-zoom var(--pk-motion-tavlezoom-duration) var(--pk-motion-tavlezoom-ease) var(--pk-motion-tavlezoom-hold) both; }
+[data-skin="protokoll"] .t3-zoom-in .t3-near { animation: t3-nearin var(--pk-motion-tavlezoom-duration) linear var(--pk-motion-tavlezoom-hold) both; }
+[data-skin="protokoll"] .t3-zoom-in .t3-card { animation: t3-cardin 220ms ease-out calc(var(--pk-motion-tavlezoom-hold) + var(--pk-motion-tavlezoom-duration)) both; }
+[data-skin="protokoll"] .t3-cname { fill: var(--pk-blekk); font-family: var(--pk-font-body); font-weight: 700; }
+[data-skin="protokoll"] .t3-ctotal { fill: var(--pk-blekk); font-family: var(--pk-font-display); font-variant-numeric: tabular-nums; }
+[data-skin="protokoll"] .t3-chead { fill: var(--pk-blekk2); font: 700 15px var(--pk-font-body); letter-spacing: .05em; text-transform: uppercase; }
+[data-skin="protokoll"] .t3-goaltxt { fill: var(--pk-segl); }
+[data-skin="protokoll"] .t3-goal { stroke: var(--pk-segl); stroke-width: 2; stroke-dasharray: 6 5; opacity: .7; }
+[data-skin="protokoll"] .t3-rule { stroke: var(--pk-papir-linje); stroke-width: 1.5; }
+[data-skin="protokoll"] .t3-cgavel { fill: none; stroke: var(--pk-blekk2); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-skin="protokoll"] .t3-tally { stroke: var(--pk-blekk); stroke-width: 3.4; stroke-linecap: round; }
+/* a fresh stroke draws from its first point to its last (pathLength normalises the dash) */
+[data-skin="protokoll"] .t3-tally.fresh { stroke-dasharray: 1; stroke-dashoffset: 1; animation: t3-ink var(--pk-motion-tellestrek-duration) var(--pk-motion-tellestrek-ease) forwards; }
+@keyframes t3-ink { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"] .t3-posting .t3-stage { animation: none; }
+  [data-skin="protokoll"] .t3-mine { animation-duration: var(--pk-motion-reduced-duration); animation-delay: 0ms !important; }
+  [data-skin="protokoll"] .t3-zoom-in .t3-world, [data-skin="protokoll"] .t3-zoom-in .t3-near { animation: none; }
+  [data-skin="protokoll"] .t3-zoom-in .t3-card { animation-duration: var(--pk-motion-reduced-duration); animation-delay: 0ms; }
+  [data-skin="protokoll"] .t3-tally.fresh { animation-duration: var(--pk-motion-reduced-duration); animation-timing-function: linear; }
+  [data-skin="protokoll"] .t3-hand { display: none; }
+}

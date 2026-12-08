@@ -38,3 +38,21 @@ test("ISSUE-004: the verdicts speak the game's language in both nb and en", () =
   assert.deepEqual([STR.nb.verdictStruck, STR.nb.verdictCarried], ["Avslørt", "Sant"]);
   assert.deepEqual([STR.en.verdictStruck, STR.en.verdictCarried], ["Exposed", "True"]);
 });
+
+test("2026-12-08: a fixture of 14 renders while ui.js is still loading, so the board's helpers must be hoisted", () => {
+  // A const read by the BOARD path and declared below the module's own render() call
+  // threw a TDZ ReferenceError and left 14 blank in the screen registry.
+  const firstRender = UI.search(/^render\(\);$/m);
+  assert.ok(firstRender > 0);
+  assert.ok(UI.indexOf('const T3_BASE = "media/table3d"') < firstRender, "T3_BASE is declared before the first render");
+  assert.match(UI, /^function tavleM\(\)/m, "tavleM is a hoisted function");
+  for (const name of ["tavleHtml", "tavleSync", "tavleLeadMs", "t3PostState"]) assert.ok(fn(name));
+});
+
+test("2026-12-08: the hops write the tallies, and the zoom's lead comes out of the board's 20 s budget", () => {
+  const ab = fn("animateBoard");
+  assert.match(ab, /tavleSync\(/, "each hop asks the Chair's hand to write");
+  assert.match(ab, /- pre\b/, "the zoom lead is taken out of the cap");
+  assert.match(fn("goBoard"), /animateBoard\(pre\)/);
+  for (const k of ["tavleLabel", "tallyPlayer", "tallyTotal", "tallyGoal"]) assert.ok(STR.nb[k] && STR.en[k], `${k} in nb and en`);
+});

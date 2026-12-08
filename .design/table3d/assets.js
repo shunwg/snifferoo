@@ -324,5 +324,234 @@ TB.layout = () => {
     toPx(wc, WPAGE.m.localToWorld(canvasToLocal(px, py, SLIP_CW, SLIP_CH, SLIP_W, SLIP_D, 0.00125)), W2, H2).map(r1));
   return { size: [w, h], seats, box: { x: r1(bx), y: r1(by) }, near: { x: r1(nx), y: r1(ny) }, head: { cx: r1(hx), cy: r1(hy), r: r1(rpx) }, pad };
 };
-TB.faces = FACES; TB.T3 = T3;
+/* ======================================================================================
+   v2 (2026-12-08): your own hand posting the slip (09 -> 10), and the score board on the
+   wall that the camera zooms into (14). Both from the same table camera, so every layer
+   lines up with back.webp / front.webp and the busts.
+   ====================================================================================== */
+
+/* ------------------------------------------------ a hand with a sleeve (yours, or the GM's at the board) */
+function makeHand() {
+  const g = new THREE.Group(); scene.add(g);
+  const cloth = mat('#ffffff', { roughness: 0.82 }), cuffM = mat('#ffffff', { roughness: 0.8 }), skin = mat('#ffffff', { roughness: 0.6 });
+  const fa = limb(0.05, 0.043, cloth); g.add(fa);
+  const cuff = mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.026, 24), cuffM); g.add(cuff);
+  const hand = new THREE.Group(); g.add(hand);                      // local -Z points along the fingers, +Y is the back of the hand
+  const palm = mesh(new THREE.SphereGeometry(0.05, 24, 16), skin); palm.scale.set(0.95, 0.46, 1.08); palm.position.set(0, 0, -0.045); hand.add(palm);
+  const fgeo = new THREE.CapsuleGeometry(0.0098, 0.034, 6, 12);
+  const fingers = [-0.029, -0.0095, 0.0095, 0.028].map((x, i) => {
+    const p = new THREE.Group(); p.position.set(x, 0.003, -0.086 + Math.abs(i - 1.2) * 0.004); hand.add(p);
+    const f = mesh(fgeo, skin); f.rotation.x = Math.PI / 2; f.position.z = -0.022; p.add(f);
+    if (i === 3) f.scale.setScalar(0.85);
+    return p;
+  });
+  const thumb = new THREE.Group(); thumb.position.set(-0.045, -0.01, -0.035); hand.add(thumb);
+  const th = mesh(new THREE.CapsuleGeometry(0.0115, 0.032, 6, 12), skin); th.rotation.x = Math.PI / 2; th.position.z = -0.022; thumb.add(th);
+  const pinch = new THREE.Object3D(); pinch.position.set(0, -0.014, -0.05); fingers[0].add(pinch); // between index tip and thumb
+  return { g, fa, cuff, hand, fingers, thumb, pinch, cloth, cuffM, skin };
+}
+function dressHand(H, n) { const P = CAST[n]; H.cloth.color.set(P.cloth); H.cuffM.color.set(new THREE.Color(P.cloth).multiplyScalar(0.6)); H.skin.color.set(P.skin); }
+// open: 0 = pinching, 1 = fingers spread. armDir: world direction from the wrist back to the elbow.
+function poseHand(H, wrist, yaw, pitch, roll, open, armDir, len = 1.4) {
+  H.hand.position.copy(wrist); H.hand.rotation.set(pitch, yaw, roll, 'YXZ');
+  const curls = [-0.55, -0.75, -1.55, -1.7];
+  H.fingers.forEach((f, i) => f.rotation.set(lerp(curls[i], i < 2 ? 0.08 : -0.45, open), 0, 0));
+  H.thumb.rotation.set(lerp(-0.25, 0.1, open), lerp(-0.6, 0.3, open), 0, 'YXZ');
+  const back = armDir.clone().normalize();
+  placeLimb(H.fa, wrist.clone().addScaledVector(back, 0.008), wrist.clone().addScaledVector(back, len));
+  H.cuff.position.copy(wrist).addScaledVector(back, 0.02); H.cuff.quaternion.setFromUnitVectors(UP, back);
+  H.g.updateMatrixWorld(true);
+}
+
+/* ------------------------------------------------ the post: your hand tosses the folded slip into the valgurne */
+const POST = { frames: 20, ms: 1250, release: 0.36, fly: 0.78, land: 0.88 };
+const FPH = makeHand(); const FP_ARM = 0.34; // forearm length: ends off-frame, short of the camera plane
+const FSLIP = mesh(new THREE.BoxGeometry(SLIP_W, 0.005, SLIP_D / 2), paperSide); scene.add(FSLIP);
+const CATCH = mesh(new THREE.CircleGeometry(TABLE_R, 96), new THREE.ShadowMaterial({ opacity: 0.3 }), { cast: false, receive: true });
+CATCH.rotation.x = -Math.PI / 2; CATCH.position.y = TABLE_Y + 0.0006; scene.add(CATCH);
+const SLOT_W = V(0.02, TABLE_Y + BOX_H + 0.004, -BOX_D / 2 + BOX_D * 0.46);
+const POSTK = [ // u, wrist, yaw, pitch, roll, open
+  [0.00, V(0.31, 0.78, 1.30), 0.22, 0.05, -0.25, 0],
+  [0.20, V(0.20, 0.99, 1.24), 0.30, 0.6, -0.15, 0],
+  [0.33, V(0.14, 1.04, 1.12), 0.32, -0.3, -0.1, 0],
+  [0.40, V(0.13, 1.02, 1.09), 0.32, -0.55, -0.1, 1],
+  [0.58, V(0.16, 0.95, 1.14), 0.28, -0.35, -0.15, 1],
+  [0.82, V(0.32, 0.74, 1.30), 0.22, -0.1, -0.25, 0.6],
+  [1.00, V(0.40, 0.62, 1.36), 0.2, 0, -0.25, 0.6],
+];
+function keyAt(K, u) {
+  let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++;
+  const a = K[i], b = K[i + 1]; const k = easeIO((u - a[0]) / (b[0] - a[0]));
+  return [a[1].clone().lerp(b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k), lerp(a[4], b[4], k), lerp(a[5], b[5], k)];
+}
+function posePost(u) {
+  const [w, yaw, pitch, roll, open] = keyAt(POSTK, u);
+  poseHand(FPH, w, yaw, pitch, roll, open, V(0.35, -0.45, 1).applyAxisAngle(UP, yaw * 0.6), FP_ARM);
+  const held = () => {
+    const p = FPH.pinch.getWorldPosition(V(0, 0, 0)); const q = FPH.hand.getWorldQuaternion(new THREE.Quaternion());
+    return { p: p.add(V(0, 0, -0.02).applyQuaternion(q)), q };
+  };
+  if (u <= POST.release) { const h = held(); FSLIP.visible = true; FSLIP.position.copy(h.p); FSLIP.quaternion.copy(h.q); return; }
+  const save = [w, yaw, pitch, roll, open];
+  const [w0, y0, p0, r0, o0] = keyAt(POSTK, POST.release);
+  poseHand(FPH, w0, y0, p0, r0, o0, V(0.35, -0.45, 1).applyAxisAngle(UP, y0 * 0.6), FP_ARM); const h0 = held();
+  poseHand(FPH, save[0], save[1], save[2], save[3], save[4], V(0.35, -0.45, 1).applyAxisAngle(UP, save[1] * 0.6), FP_ARM);
+  const top = SLOT_W.clone().add(V(0, 0.085, 0)); const inside = SLOT_W.clone().add(V(0, -0.07, 0));
+  FSLIP.visible = u < POST.land + 0.04;
+  if (u < POST.fly) {
+    const k = (u - POST.release) / (POST.fly - POST.release);
+    FSLIP.position.copy(h0.p.clone().lerp(top, k)); FSLIP.position.y += 0.2 * Math.sin(Math.PI * k);
+    FSLIP.rotation.set(lerp(p0, TAU + Math.PI / 2, easeOut(k)), lerp(y0, 0, easeOut(k)), 0, 'YXZ');
+  } else {
+    const k = clamp((u - POST.fly) / (POST.land - POST.fly));
+    FSLIP.position.copy(top.clone().lerp(inside, k * k)); FSLIP.rotation.set(Math.PI / 2, 0, 0, 'YXZ');
+  }
+}
+const DEPTH_ONLY = new THREE.MeshBasicMaterial({ colorWrite: false });
+function withDepthBox(fn) { // the box hides the slip as it goes in, but draws nothing itself
+  const saved = []; box.traverse((o) => { if (o.isMesh) { saved.push([o, o.material, o.castShadow]); o.material = DEPTH_ONLY; o.castShadow = false; } });
+  lid.rotation.x = 0; box.position.set(0, TABLE_Y, 0); box.rotation.set(0, 0, 0);
+  try { return fn(); } finally { for (const [o, m, c] of saved) { o.material = m; o.castShadow = c; } }
+}
+const alphaBox = (cv) => { // tight bbox of non-transparent pixels
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 6) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x1 < 0 ? null : [x0, y0, x1, y1];
+};
+function postFrames(n) {
+  dressHand(FPH, n); const [w, h] = T3.size; const cam = tableCamera(); const out = [];
+  withDepthBox(() => {
+    FILL.intensity = 1.4;
+    for (let f = 0; f < POST.frames; f++) {
+      posePost(f / (POST.frames - 1));
+      showOnly([FPH.g, FSLIP, box, CATCH]);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(renderTo(cam, w, h, { clear: true, fog: true }), 0, 0); out.push(c);
+    }
+    FILL.intensity = 0;
+  });
+  return out;
+}
+TB.postFrame = (n, f, q = 0.85) => { const fr = postFrames(n); const [w, h] = T3.size; return encode(fr[f], w, h, q); };
+TB.post = (n, q = 0.78) => {
+  const fr = postFrames(n);
+  if (!TB.postCrop) { // one crop for every colour (the geometry is the same), padded and even
+    let u = null; for (const c of fr) { const b = alphaBox(c); if (b) u = u ? [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])] : b; }
+    const [w, h] = T3.size; const x0 = Math.max(0, u[0] - 4), y0 = Math.max(0, u[1] - 4);
+    TB.postCrop = [x0, y0, Math.min(w, u[2] + 5) - x0, Math.min(h, u[3] + 5) - y0];
+  }
+  const [cx, cy, cw, ch] = TB.postCrop; const sheet = document.createElement('canvas'); sheet.width = cw * fr.length; sheet.height = ch;
+  const sg = sheet.getContext('2d'); fr.forEach((c, i) => sg.drawImage(c, cx, cy, cw, ch, i * cw, 0, cw, ch));
+  return sheet.toDataURL('image/webp', q);
+};
+
+/* ------------------------------------------------ the score board on the wall (a protocol card, no letters) */
+const TAVLE = { az: -22 * Math.PI / 180, y: 2.05, r: 3.4, w: 0.8, h: 0.58, cw: 0.7, ch: 0.48 };
+const tavle = new THREE.Group(); scene.add(tavle);
+const CARDC = canvasTex(1024, Math.round(1024 * TAVLE.ch / TAVLE.cw));
+{
+  const { w, h, cw, ch } = TAVLE; const t = 0.04;
+  const frameM = mat('#3a2112', { roughness: 0.5 }); const backM = mat('#2e1d12', { roughness: 0.85 });
+  const add = (geo, m, x, y, z) => { const o = mesh(geo, m); o.position.set(x, y, z); tavle.add(o); return o; };
+  add(new THREE.BoxGeometry(w, h, 0.025), backM, 0, 0, 0);
+  for (const sy of [-1, 1]) add(new THREE.BoxGeometry(w + t, t, 0.05), frameM, 0, sy * h / 2, 0.0125);
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(t, h, 0.05), frameM, sx * w / 2, 0, 0.0125);
+  // the card: paper, a header rule, the name column and the totals column. Rows and every mark are live.
+  const { g, w: W, h: H } = CARDC; paper(g, W, H);
+  g.strokeStyle = 'rgba(29,31,43,0.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(24, H * 0.13); g.lineTo(W - 24, H * 0.13); g.stroke();
+  g.lineWidth = 1.5; g.beginPath(); g.moveTo(24, H * 0.13 + 7); g.lineTo(W - 24, H * 0.13 + 7); g.stroke();
+  g.strokeStyle = 'rgba(156,42,34,0.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(W * 0.3, 18); g.lineTo(W * 0.3, H - 18); g.stroke();
+  g.strokeStyle = 'rgba(29,31,43,0.25)'; g.beginPath(); g.moveTo(W * 0.88, H * 0.13 + 7); g.lineTo(W * 0.88, H - 18); g.stroke();
+  CARDC.tex.needsUpdate = true;
+  const cardM = mat('#ffffff', { map: CARDC.tex, roughness: 0.85, emissive: '#ffffff', emissiveMap: CARDC.tex, emissiveIntensity: 0.12 });
+  const cardMesh = add(new THREE.PlaneGeometry(cw, ch), cardM, 0, 0, 0.0135); cardMesh.castShadow = false; tavle.userData.card = cardMesh;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) add(new THREE.SphereGeometry(0.008, 14, 10), goldM, sx * (cw / 2 - 0.02), sy * (ch / 2 - 0.02), 0.017);
+  // a brass picture lamp over the frame
+  const arm = add(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 10), goldM, 0, h / 2 + 0.05, 0.055); arm.rotation.x = Math.PI / 2;
+  const bar = add(new THREE.CylinderGeometry(0.02, 0.02, 0.34, 20), goldM, 0, h / 2 + 0.055, 0.11); bar.rotation.z = Math.PI / 2;
+  const glow = add(new THREE.BoxGeometry(0.3, 0.005, 0.016), new THREE.MeshStandardMaterial({ color: '#fff4d6', emissive: '#ffe2a0', emissiveIntensity: 2.5 }), 0, h / 2 + 0.036, 0.11); glow.castShadow = false;
+}
+tavle.position.set(TAVLE.r * Math.sin(TAVLE.az), TAVLE.y, -TAVLE.r * Math.cos(TAVLE.az)); tavle.lookAt(T3.cam.pos); tavle.updateMatrixWorld(true);
+const PIC = new THREE.SpotLight('#ffd9a0', 0, 0, 0.95, 0.95, 2); // off unless a board render turns it on
+PIC.position.copy(tavle.localToWorld(V(0, TAVLE.h / 2 + 0.14, 0.5))); PIC.target.position.copy(tavle.localToWorld(V(0, -0.05, 0))); scene.add(PIC); scene.add(PIC.target);
+TB.picLux = 1.6;
+// a soft fill from your own side, only for the post frames (your sleeve and the slip face away from the lamp)
+const FILL = new THREE.PointLight('#ffd9a0', 0, 1.6, 2); FILL.position.set(0.12, 1.4, 1.5); scene.add(FILL);
+
+// the close-up: the same camera with a view offset, so it is an exact, sharper crop of the wide shot
+function tavleRegion() {
+  const [w, h] = T3.size; const cam = tableCamera(); const m = 0.06; const { w: tw, h: th } = TAVLE;
+  const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => toPx(cam, tavle.localToWorld(V(sx * (tw / 2 + m), sy * (th / 2 + m), 0.03)), w, h));
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys); return [x0, y0, Math.max(...xs) - x0, Math.max(...ys) - y0];
+}
+const NEAR_W = 780, NEAR_M = 0.05;
+// the close-up turns your head to the board (same eye, narrower lens), so the card reads square-on
+function nearBase() {
+  const c = tavle.getWorldPosition(V(0, 0, 0)); const d = c.distanceTo(T3.cam.pos);
+  const fov = 2 * Math.atan((TAVLE.h / 2 + NEAR_M) / d) * 180 / Math.PI; const aspect = (TAVLE.w + 2 * NEAR_M) / (TAVLE.h + 2 * NEAR_M);
+  return { c, fov, aspect, nh: Math.round(NEAR_W / aspect) };
+}
+function nearCamera(offset) {
+  const B = nearBase(); const cam = new THREE.PerspectiveCamera(B.fov, B.aspect, 0.05, 40);
+  cam.position.copy(T3.cam.pos); cam.up.copy(UP); cam.lookAt(B.c);
+  if (offset) cam.setViewOffset(NEAR_W, B.nh, offset[0], offset[1], offset[2], offset[3]);
+  cam.updateMatrixWorld(true); cam.updateProjectionMatrix(); return cam;
+}
+function renderOffset(cam, w, h, opts) { // renderTo() resets the aspect; keep the view offset's own projection
+  renderer.setSize(w, h, false);
+  scene.background = opts.clear ? null : new THREE.Color(C.natt); scene.fog = new THREE.FogExp2(C.natt, 0.075);
+  renderer.setClearColor(0x000000, opts.clear ? 0 : 1); cam.updateProjectionMatrix(); renderer.render(scene, cam); return renderer.domElement;
+}
+TB.backBoard = (q = 0.8) => { // back.webp with the board on the wall
+  showOnly([floor, room, tavle], { lampMeshes: true }); PIC.intensity = TB.picLux;
+  const [w, h] = T3.size; const cam = tableCamera();
+  try { return encode(renderTo(cam, w, h, { clear: false, fog: true }), w, h, q); } finally { PIC.intensity = 0; }
+};
+TB.near = (q = 0.84) => {
+  showOnly([floor, room, tavle], { lampMeshes: true }); PIC.intensity = TB.picLux;
+  const nh = nearBase().nh; const cam = nearCamera();
+  try { return encode(renderOffset(cam, NEAR_W, nh, { clear: false }), NEAR_W, nh, q); } finally { PIC.intensity = 0; }
+};
+
+/* ------------------------------------------------ the GM's hand writing on the card */
+const GMH = makeHand(); const GPEN = makePencil(); TB.gmRoll = 0.8;
+const HAND_IMG = { scale: 2, tip: [0.22, 0.24] }; // image is 2x the close-up, the pencil point at 22 % / 24 %
+function poseGM(n) {
+  dressHand(GMH, n);
+  const tip = tavle.localToWorld(V(0, 0, 0.016));
+  const toL = (x, y, z) => V(x, y, z).applyQuaternion(tavle.quaternion);   // board frame: x right, y up, z out of the card
+  const pdir = toL(0.78, 0.3, 0.55).normalize();                            // pencil top up-right and out, lying along the board
+  GPEN.scale.setScalar(1.7); GMH.hand.scale.setScalar(1.3);   // read at board scale: a bigger pencil and hand than life
+  GPEN.position.copy(tip); GPEN.quaternion.setFromUnitVectors(UP, pdir);
+  const grip = tip.clone().addScaledVector(pdir, 0.045);                      // fingers close here; the point sticks out past them
+  const wrist = grip.clone().addScaledVector(pdir, 0.13).add(toL(0.0, -0.075, 0.03));
+  const f = grip.clone().sub(wrist).normalize();
+  const yaw = Math.atan2(-f.x, -f.z), pitch = Math.asin(clamp(f.y, -1, 1));
+  poseHand(GMH, wrist, yaw, pitch, TB.gmRoll, 0, toL(0.62, -0.62, 0.48));
+  return tip;
+}
+TB.hand = (n, q = 0.82) => {
+  const tip = poseGM(n);
+  showOnly([GMH.g, GPEN]); PIC.intensity = TB.picLux;
+  const nh = nearBase().nh; const HW = Math.round(NEAR_W * HAND_IMG.scale), HH = Math.round(nh * HAND_IMG.scale);
+  const [tx, ty] = toPx(nearCamera(), tip, NEAR_W, nh);
+  const cam = nearCamera([tx - HAND_IMG.tip[0] * NEAR_W * HAND_IMG.scale, ty - HAND_IMG.tip[1] * nh * HAND_IMG.scale, NEAR_W * HAND_IMG.scale, nh * HAND_IMG.scale]);
+  try { return encode(renderOffset(cam, HW, HH, { clear: true }), HW, HH, q); } finally { PIC.intensity = 0; }
+};
+TB.boardLayout = () => {
+  const R = tavleRegion(); const nh = nearBase().nh; const cam = nearCamera();
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const c = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([sx, sy]) => { const v = tavle.localToWorld(V(sx * TAVLE.cw / 2, sy * TAVLE.ch / 2, 0.0135)).project(cam); return [(v.x * 0.5 + 0.5) * NEAR_W, (-v.y * 0.5 + 0.5) * nh]; });
+  const xs = c.map((p) => p[0]), ys = c.map((p) => p[1]);
+  const HW = Math.round(NEAR_W * HAND_IMG.scale), HH = Math.round(nh * HAND_IMG.scale);
+  return {
+    region: R.map(r1), near: [NEAR_W, nh],
+    card: [r1(Math.min(...xs)), r1(Math.min(...ys)), r1(Math.max(...xs) - Math.min(...xs)), r1(Math.max(...ys) - Math.min(...ys))],
+    cols: { name: 0.3, total: 0.88, head: 0.13 },
+    hand: { size: [HW, HH], tip: [r1(HAND_IMG.tip[0] * HW), r1(HAND_IMG.tip[1] * HH)] },
+  };
+};
+
+TB.faces = FACES; TB.T3 = T3; TB.POST = POST;
 TB.ready = window.__ready.then(() => true);

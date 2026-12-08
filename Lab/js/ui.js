@@ -35,10 +35,12 @@ import {
 import { getFixture, FX_NOW } from "./fixtures.js";
 import { mountUrne } from "./hairline.js";
 import { TS_FACES, tsAvatar, tsSketch, tsTable } from "./table-scene.js";
-import { t3Ready, t3Bust, t3Table, t3Write } from "./table3d.js";
+import { t3Ready, t3Bust, t3Table, t3Write, t3PostSrc, t3HasBoard, t3Board, t3TallyLayout, t3TallySvg } from "./table3d.js";
 import {
   mkIcon, mkLogo, mkShield, mkSeal, mkRoundel, mkKryss, mkGavel, mkLink, mkCrown, mkCheck, mkSeatOf,
 } from "./marks.js";
+// Declared up here: a fixture renders while the module is still loading (see render() below).
+const T3_BASE = "media/table3d";
 
 /* ---------- state ---------- */
 let U = freshUi();       // screen flow (Lane B)
@@ -1332,6 +1334,7 @@ SCREENS.BLUFF = () => {
    <button class="btn" id="lock">${t("lockIn")}</button>`);
   const ta = document.getElementById("btxt");
   ta.focus();
+  if (skinOn() && ownScreen() && t3M()?.post) { const im = new Image(); im.src = t3PostSrc(T3_BASE, U.cur); }   // ready for the toss
   // Mirror every keystroke into U so a re-render can never eat a half-written
   // lie. ckPaint deliberately avoids render(), but a bot tick-in or an arriving
   // broadcast still can — and losing a sentence you were mid-way through is the
@@ -1343,6 +1346,7 @@ SCREENS.BLUFF = () => {
     if (G.timedOut.bluff.includes(U.cur)) { document.getElementById("berr").textContent = t("tooLate"); play("error"); return; }
     // On a client this is an INTENT, not a fact: the host re-judges it against
     // its own clock and its own state, then tells us what happened.
+    if (ownScreen()) { U.postAt = Date.now(); U.postSeat = U.cur; }   // your hand posts the slip on 10 (t3PostState)
     if (!isHost()) {
       NET.send({ t: "bluff", pid: U.myPid, text: v.trim() });
       U.draftBluff = ""; play("tickIn"); U.screen = "WAIT"; render();
@@ -1379,7 +1383,7 @@ SCREENS.WAIT = () => {
    </div>`}
    ${skinOn() ? `
    <div class="ts-tablewrap">
-     ${tsTableAny({ seats: tsSeats(), slips: slipsIn, label: t("tableLabel") })}
+     ${tsTableAny({ seats: tsSeats(), slips: slipsIn, label: t("tableLabel"), post: t3PostState() })}
      <div class="ts-tablefoot"><p class="small pk-urne-cap">${t("urneSlips", slipsIn)}</p>${tsMirror(true)}</div>
    </div>` : `
    <div style="flex:1;display:flex;align-items:center;justify-content:center;">
@@ -1713,7 +1717,8 @@ function goBoard() {
   // would clobber a client halfway through its own identical animation, so the
   // room goes quiet until finishRound sends one authoritative state.
   NET.quiet = true;
-  setTimeout(animateBoard, 400);
+  const pre = tavleLeadMs();
+  setTimeout(() => animateBoard(pre), 400 + pre);
 }
 
 /* ---------- board ceremony ---------- */
@@ -1725,6 +1730,7 @@ SCREENS.BOARD = () => {
   const marks = {};
   marks[Math.floor(T / 3)] = th[0]; marks[Math.floor(2 * T / 3)] = th[1]; marks[T] = th[2];
   let cells = "";
+  const tavle = tavleHtml();
   for (let i = 0; i <= T; i++) {
     const { row, col } = cellPos(i);
     cells += `<div class="space ${i === T ? "goal" : ""}" data-i="${i}" style="grid-row:${row + 1};grid-column:${col + 1}">
@@ -1732,8 +1738,9 @@ SCREENS.BOARD = () => {
   }
   shell(`
    <h2>${t("board")}</h2><p class="sub">${t("boardSub", T)}</p>
+   ${tavle ? `<div class="ts-tavlewrap">${tavle}</div>` : ""}
    <div class="boardwrap"><svg class="track-path" id="trackpath" preserveAspectRatio="none"></svg><div class="board">${cells}</div><div id="pawns"></div></div>
-   <div style="margin-top:10px">
+   <div ${tavle ? 'class="sr-only"' : 'style="margin-top:10px"'}>
      ${G.players.map((p, i) => `<div class="scoreline">
         <span>${skinOn() ? dot(p.color, p.name) : `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${p.color}"></span>`}
         ${esc(p.name)} ${i === G.gm ? markGm(11) : ""} <span class="small">${markBacking(10)} ${p.backing}</span>
@@ -1743,6 +1750,7 @@ SCREENS.BOARD = () => {
    <div style="flex:1"></div>
    <button class="btn" id="nextbtn" ${G.awaitingNext ? "" : "disabled"}>${t("nextRound")}</button>`);
   placePawns();
+  tavleSync();
   if (G.awaitingNext) {                  // re-render after the round already finished → keep it live
     const btn = document.getElementById("nextbtn");
     if (btn) btn.onclick = advanceRound;
@@ -1816,7 +1824,7 @@ function msToken(name, fallback) {
   return Number.isFinite(n) ? (raw.endsWith("ms") || !raw.endsWith("s") ? n : n * 1000) : fallback;
 }
 
-function animateBoard() {
+function animateBoard(pre = 0) {
   const earners = G.players.map((_, i) => i).filter((i) => G.deltas?.[i] > 0);
   const lead = 300, gap = 250;
   const totalHops = earners.reduce((s, i) => s + G.deltas[i], 0);
@@ -1829,7 +1837,7 @@ function animateBoard() {
      below that the squash-and-stretch stops reading as a hop at all. */
   const cap = msToken("--motion-dur-board-phase-cap", 20000);
   const want = msToken("--motion-dur-pawn-hop-cadence", 330);
-  const budget = cap - lead - gap * earners.length;
+  const budget = cap - lead - pre - gap * earners.length;
   const cadence = totalHops > 0
     ? Math.max(90, Math.min(want, Math.floor(budget / totalHops)))
     : want;
@@ -1895,6 +1903,7 @@ function animateBoard() {
       }
       const sc = document.getElementById("sc" + i);
       if (sc) sc.textContent = after + " " + t("pts");
+      tavleSync(cadence);                  // the chair's pencil marks the same point on the wall
       setTimeout(hop, cadence);   // from the token, compressed to fit the 20 s cap
     };
     hop();
@@ -2834,7 +2843,6 @@ function tsState() { return (tsState.s ??= { pen: 0, toast: false }); }
 // scene, fetched once per session in the Protokoll skin on hosted builds. Until
 // the manifest lands, or if it never does (the single offline file carries no
 // media), every call falls back to the drawn table in table-scene.js.
-const T3_BASE = "media/table3d";
 function t3M() {
   const S = tsState();
   if (!S.t3tried && skinOn() && location.protocol !== "file:" && typeof fetch === "function") {
@@ -2842,7 +2850,7 @@ function t3M() {
     fetch(`${T3_BASE}/table3d.json`).then((r) => (r.ok ? r.json() : null)).then((m) => {
       if (!t3Ready(m)) return;
       S.t3 = m;
-      for (const f of ["back", "front"]) { const im = new Image(); im.src = `${T3_BASE}/${f}.webp`; }
+      for (const f of ["back", "front", "tavle-near"]) { const im = new Image(); im.src = `${T3_BASE}/${f}.webp`; }
       t3Refresh();
     }).catch(() => {});
   }
@@ -2851,11 +2859,100 @@ function t3M() {
 function t3Refresh() {
   if (!skinOn()) return;
   if (U.screen === "BLUFF") { const el = document.getElementById("tssketch"); if (el) el.innerHTML = tsSketchAny({ seat: U.cur, length: (U.draftBluff ?? "").length }); return; }
+  // Landed on 14 before the manifest did (a reload, a late join): swap the list for the card.
+  if (U.screen === "BOARD" && !document.getElementById("t3card") && tavleM()) { render(); return; }
   tsRepaint();
 }
 function tsFaceIcon(o) { const m = t3M(); return m ? t3Bust({ m, base: T3_BASE, ...o }) : tsAvatar(o); }
 function tsTableAny(o) { const m = t3M(); return m ? t3Table({ m, base: T3_BASE, ...o }) : tsTable(o); }
 function tsSketchAny(o) { const m = t3M(); return m ? t3Write({ m, base: T3_BASE, ...o }) : tsSketch(o); }
+
+/* ---------- the room in motion: your hand posts the slip (10), the score board (14) ---------- */
+// Your own toss, while it is still in the air: re-renders keep its place in time.
+function t3PostState() {
+  const m = t3M(); if (!m?.post || !U.postAt || !tsOn()) return null;
+  const ms = msToken("--pk-motion-innlevering-duration", m.post.ms);
+  const t = Date.now() - U.postAt;
+  if (t > ms + 400) { U.postAt = 0; return null; }
+  return { seat: U.postSeat, t, ms, still: reduceMotion() };
+}
+function tavleM() { const m = skinOn() ? t3M() : null; return m && t3HasBoard(m) ? m : null; }
+// How long the move in from your chair takes; the hops wait for it (0 when it does not play).
+function tavleLeadMs() {
+  if (!tavleM() || reduceMotion()) return 0;
+  return msToken("--pk-motion-tavlezoom-hold", 350) + msToken("--pk-motion-tavlezoom-duration", 1100);
+}
+function tavleRows() {
+  const T = U.tally;
+  return G.players.map((p, i) => ({ name: p.name, gm: i === G.gm, count: Math.min(T.shown[i] ?? p.score, p.score), total: Math.min(T.shown[i] ?? p.score, p.score) }));
+}
+function tavleLayout(m) {
+  const most = Math.max(0, ...G.players.map((p, i) => p.score + (G.deltas?.[i] ?? 0)));
+  return t3TallyLayout({ m, rows: G.players.length, most, target: G.target });
+}
+function tavleHtml() {
+  const m = tavleM(); if (!m) return "";
+  // A new round on the board: start every row at the score it came in with, and move in from the chair.
+  // (Keyed by round and table, not by object: a client's G is a fresh copy on every broadcast.)
+  const key = `${G.round}/${G.target}/${G.players.map((p) => p.name).join("|")}`;
+  if (!U.tally || U.tally.key !== key || G.players.some((p, i) => (U.tally.shown[i] ?? 0) > p.score)) {
+    U.tally = { key, shown: G.players.map((p) => p.score), zoomAt: Date.now(), busy: false, exit: 0 };
+  }
+  const T = U.tally;
+  const zoom = !reduceMotion() && Date.now() - T.zoomAt < 200;          // only on the first paint, not on re-renders
+  const me = mySeat();
+  const seats = G.players.map((p, i) => ({ seat: i, name: p.name, face: tsFace(i), me: ownScreen() && i === me }));
+  const most = Math.max(0, ...G.players.map((p, i) => p.score + (G.deltas?.[i] ?? 0)));
+  return t3Board({ m, base: T3_BASE, seats, rows: tavleRows(), target: G.target, most, zoom, gmSeat: G.gm,
+    labels: { player: t("tallyPlayer"), total: t("tallyTotal"), goal: t("tallyGoal") }, label: t("tavleLabel") });
+}
+// Draw every point not yet on the card, one stroke at a time, the chair's hand moving with the pen.
+// The host calls it per hop; a client calls it when the final scores arrive (it never runs the hops).
+function tavleSync(pace) {
+  const T = U.tally; const m = tavleM(); const svg = document.getElementById("t3card");
+  if (!T || !m || !svg || T.busy) return;
+  const wait = T.zoomAt + tavleLeadMs() - Date.now();
+  if (wait > 0) { T.busy = true; setTimeout(() => { T.busy = false; tavleSync(pace); }, wait); return; }
+  const i = G.players.findIndex((p, j) => p.score > (T.shown[j] ?? p.score));
+  const hand = document.getElementById("t3hand");
+  if (i < 0) {                          // nothing left: the hand leaves the card a moment later
+    clearTimeout(T.exit);
+    T.exit = setTimeout(() => tavleHand(hand, null), 700);
+    return;
+  }
+  clearTimeout(T.exit);
+  const k = (T.shown[i] ?? 0) + 1; T.shown[i] = k;
+  const L = tavleLayout(m);
+  svg.insertAdjacentHTML("beforeend", t3TallySvg(L, i, k, "fresh"));
+  const tot = document.getElementById("t3tot" + i); if (tot) tot.textContent = String(k);
+  const ln = svg.lastElementChild;
+  tavleHand(hand, [Number(ln.getAttribute("x1")), Number(ln.getAttribute("y1")), Number(ln.getAttribute("x2")), Number(ln.getAttribute("y2"))], L);
+  // the host's next hop calls back in; a client catching up paces itself
+  const dur = msToken("--pk-motion-tellestrek-duration", 200);
+  T.busy = true;
+  setTimeout(() => { T.busy = false; if (G.players.some((p, j) => p.score > (T.shown[j] ?? p.score))) tavleSync(pace); else tavleSync(); }, Math.max(dur, pace ? 0 : 180));
+}
+// Move the chair's hand so the pencil point runs along a stroke (card px), or off the card (null).
+function tavleHand(hand, line, L) {
+  if (!hand || reduceMotion() || !hand.animate) return;
+  const board = hand.parentElement; const bw = board.clientWidth, bh = board.clientHeight;
+  const [tx, ty] = hand.dataset.tip.split(",").map(Number); const [cx, cy, cw, ch] = hand.dataset.card.split(",").map(Number);
+  const at = (x, y) => `translate(${((cx + (x / L.cw) * cw - tx) * bw).toFixed(1)}px, ${((cy + (y / L.ch) * ch - ty) * bh).toFixed(1)}px)`;
+  const now = hand.style.transform || `translate(${bw}px, ${bh}px)`;
+  const dur = msToken("--pk-motion-tellestrek-duration", 200);
+  if (!line) {
+    hand.animate([{ transform: now, opacity: 1 }, { transform: `translate(${bw}px, ${bh * 0.9}px)`, opacity: 0 }], { duration: 420, easing: "cubic-bezier(.4,0,1,1)" });
+    hand.style.transform = `translate(${bw}px, ${bh * 0.9}px)`; hand.style.opacity = "0";
+    return;
+  }
+  const a = at(line[0], line[1]), b = at(line[2], line[3]);
+  const first = hand.style.opacity !== "1";
+  hand.animate(first
+    ? [{ transform: `translate(${bw * 0.9}px, ${bh * 0.8}px)`, opacity: 0 }, { transform: a, opacity: 1, offset: 0.6 }, { transform: b, opacity: 1 }]
+    : [{ transform: now, opacity: 1 }, { transform: a, opacity: 1, offset: 0.35 }, { transform: b, opacity: 1 }],
+  { duration: first ? dur * 2.2 : dur * 1.35, easing: "cubic-bezier(.3,.7,.4,1)" });
+  hand.style.transform = b; hand.style.opacity = "1";      // where each move ends; the animation only travels there
+}
 
 function tsSeats() {
   const me = mySeat();

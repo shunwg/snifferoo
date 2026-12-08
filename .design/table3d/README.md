@@ -7,7 +7,8 @@ This folder renders the game's 3D look as images from the video-01 film scene: t
 ```
 NODE_PATH=$(npm root -g) node render-table3d.cjs              # every asset + table3d.json + contact.jpg
 NODE_PATH=$(npm root -g) node render-table3d.cjs --only busts  # back, front, busts, write, json, contact
-NODE_PATH=$(npm root -g) node render-table3d.cjs --test <dir> --probe back,front,b3:sjokk,w2   # quick probes
+NODE_PATH=$(npm root -g) node render-table3d.cjs --only board,post   # score board close-up + hands, the toss strips
+NODE_PATH=$(npm root -g) node render-table3d.cjs --test <dir> --probe back,front,b3:sjokk,w2,backboard,near,hand3,post3,pf3:10   # quick probes
 ```
 
 The output goes to `Lab/media/table3d/` (WebP plus `table3d.json`), and the check sheet goes to `contact.jpg` here.
@@ -32,6 +33,9 @@ Nothing is copied from the film, so a change to the film's avatars or light carr
 | **Table camera** | One camera for back, front and the seat maths: eye at (0, 1.22, 1.62) m, 10° down, 54° vertical field of view. |
 | **Bust camera** | A near-orthographic 9° lens, 10° above the eyes. It pins world height 0.60 m (under the table line) to the bottom edge and frames 0.90 m. At that height the cut is hidden behind the table at every seat. |
 | **Seats** | k = 2..7 players sit on the far arc, spread ±24° to ±64°. `x,y` is the projected bust bottom-centre, `h` is the frame span at that depth, and `z` is the depth in metres. Draw the largest `z` first. |
+| **Toss strip** | `post-<n>.webp`: 20 frames over 1250 ms of your own forearm and hand (first person, sleeve in your colour) flicking the folded slip in an arc into the valgurne. The box draws depth-only, so the slip disappears into the slot; a shadow catcher puts the hand's shadow on the table. One crop for all frames (`post.crop`), and `post.land` is the frame where the slip is in. |
+| **Score board** | A framed card on the back wall at 22° left, with pins and a brass picture lamp; it is baked into `back.webp`. `tavle-near.webp` is the same card from a frontal camera at the same eye (`board.near`), ruled but blank. `board.region` is where it sits in the table frame, `board.card` is the writable area in the close-up, and `board.cols` holds the column lines (name, totals, header). |
+| **Chair's hand** | `tavle-hand-<n>.webp`: a hand holding a pencil, drawn at 2× the close-up's scale, with the pencil tip at `board.hand.tip`. The app moves it over the card and draws the strokes itself. |
 | **Write sheet** | Three-quarter view from the front-right, with the notebook drawn 1.6× the film's size. The page is blank, with rules only. Frame 0 rests the pencil; frames 1–5 are a closed stroke loop. |
 
 `pad` lists the page corners as the writer reads the page: TL, TR, BR, BL. The camera looks from across the table, so TL and TR are the edge nearest the camera, at the bottom of the frame.

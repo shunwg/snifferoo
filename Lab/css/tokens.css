@@ -292,4 +292,12 @@
   --pk-motion-sideskift-rise: 8px;
   --pk-motion-sideskift-ease: ease-out;
   --pk-motion-reduced-duration: 200ms;
+  --pk-motion-innlevering-duration: 1250ms;
+  --pk-motion-innlevering-lift: 700ms;
+  --pk-motion-innlevering-ease: cubic-bezier(.16,1,.3,1);
+  --pk-motion-tavlezoom-hold: 350ms;
+  --pk-motion-tavlezoom-duration: 1100ms;
+  --pk-motion-tavlezoom-ease: cubic-bezier(.65,0,.35,1);
+  --pk-motion-tellestrek-duration: 200ms;
+  --pk-motion-tellestrek-ease: cubic-bezier(.3,.7,.4,1);
 }

@@ -32,8 +32,13 @@ export function t3Bust({ m, base, seat = 0, face = "pokerfjes", size = 46, cls =
     + `style="width:${w.toFixed(1)}px;left:${(size / 2 - cx * k).toFixed(1)}px;top:${(size / 2 - cy * k).toFixed(1)}px"></span>`;
 }
 
-/** The table from your chair. seats: [{seat, name, face, state: "thinking"|"done"|"gm", me}] */
-export function t3Table({ m, base, seats = [], slips = 0, label = "" } = {}) {
+/** The post sprite for a seat (preload it while they write). */
+export const t3PostSrc = (base, seat) => `${base}/post-${t3N(seat)}.webp`;
+
+/** The table from your chair. seats: [{seat, name, face, state: "thinking"|"done"|"gm", me}]
+ *  post: {seat, t (ms since the slip left your hand), ms, still} plays your own hand tossing
+ *  the folded slip into the box (still: Reduced Motion, the slip only lands). */
+export function t3Table({ m, base, seats = [], slips = 0, label = "", post = null } = {}) {
   const [W, H] = m.size;
   const meAt = seats.findIndex((s) => s.me);
   const others = meAt < 0 ? seats : [...seats.slice(meAt + 1), ...seats.slice(0, meAt)];
@@ -62,20 +67,127 @@ export function t3Table({ m, base, seats = [], slips = 0, label = "" } = {}) {
   // Far before near (z is depth in metres), so neighbours overlap the right way round.
   const people = busts.sort((a, b) => b[0] - a[0]).map((b) => b[1]).join("");
   // Slips already in the box stand up out of its slot.
-  const box = Array.from({ length: Math.min(slips, 8) }, (_, j) =>
-    `<path d="M${(m.box.x - 8 + j * 2.4).toFixed(1)} ${(m.box.y - 2 - j * 0.6).toFixed(1)}l9 -3.6 2 -9 -9 3.6z" class="t3-slip"/>`).join("");
+  const P = post && m.post ? { ...m.post, ...post, ms: post.ms ?? m.post.ms } : null;
+  const n = Math.min(slips, 8);
+  // Your own slip is the newest one in the box: it appears as the tossed one goes in.
+  const landIn = P ? Math.max(0, Math.round(P.ms * P.land - P.t)) : 0;
+  const box = Array.from({ length: n }, (_, j) =>
+    `<path d="M${(m.box.x - 8 + j * 2.4).toFixed(1)} ${(m.box.y - 2 - j * 0.6).toFixed(1)}l9 -3.6 2 -9 -9 3.6z" class="t3-slip${P && j === n - 1 ? " t3-mine" : ""}"`
+    + `${P && j === n - 1 ? ` style="animation-delay:${P.still ? 0 : landIn}ms"` : ""}/>`).join("");
+  let hand = "";
+  if (P && !P.still && P.t < P.ms) {
+    const [cx, cy, cw, ch] = P.crop;
+    hand = `<div class="t3-post" aria-hidden="true" style="left:${t3Pct(cx, W)};top:${t3Pct(cy, H)};width:${t3Pct(cw, W)};height:${t3Pct(ch, H)};`
+      + `background-image:url(${t3PostSrc(base, P.seat)});background-size:${P.frames * 100}% 100%;`
+      + `animation:t3-post ${P.ms}ms steps(${P.frames}, jump-none) -${Math.round(P.t)}ms both"></div>`;
+  }
   // Frame the people, not the near half of the table: one crop for every table
   // size, so the picture keeps its shape from round to round.
   const all = Object.values(m.seats).flat();
   const y0 = Math.max(0, Math.min(...all.map((p) => p.y - p.h)) - 40);
   const y1 = Math.min(H, Math.max(...all.map((p) => p.y)) + 110);
-  return `<div class="t3 t3-table" role="img" aria-label="${t3Esc(label)}" style="aspect-ratio:${W}/${(y1 - y0).toFixed(1)}">`
-    + `<div class="t3-stage" style="top:${t3Pct(-y0, y1 - y0)};height:${t3Pct(H, y1 - y0)}">`
+  const lift = !!(P && !P.still && P.t < P.ms);
+  return `<div class="t3 t3-table${lift ? " t3-posting" : ""}" role="img" aria-label="${t3Esc(label)}" style="aspect-ratio:${W}/${(y1 - y0).toFixed(1)}">`
+    + `<div class="t3-stage" style="top:${t3Pct(-y0, y1 - y0)};height:${t3Pct(H, y1 - y0)}${lift ? ";--t3-lift-delay:-" + Math.round(P.t) + "ms" : ""}">`
     + `<img class="t3-l" src="${base}/back.webp" alt="" draggable="false" decoding="async">`
     + people
     + `<img class="t3-l" src="${base}/front.webp" alt="" draggable="false" decoding="async">`
     + `<svg class="t3-over" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${marks}${box}</svg>`
+    + hand
     + `</div></div>`;
+}
+
+/* ------------------------------------------------ the score board (14) */
+
+/** True when a manifest carries the board and the post (older asset sets have neither). */
+export const t3HasBoard = (m) => !!(m && m.board && m.board.card && m.board.region);
+
+/** Where every tally stroke sits on the card, in card pixels. Pure, so node pins it.
+ *  rows: how many players; most: the highest count any row will reach; target: the goal. */
+export function t3TallyLayout({ m, rows, most = 0, target = 15 }) {
+  const [, , cw, ch] = m.board.card; const C = m.board.cols;
+  const top = ch * C.head + 12, bottom = ch - 10;
+  const rowH = (bottom - top) / Math.max(rows, 5);
+  const x0 = cw * C.name + 14, x1 = cw * C.total - 10;
+  const groups = Math.max(2, Math.min(8, Math.ceil(Math.max(target, most, 1) / 5)));
+  const gw = Math.min(64, (x1 - x0) / groups);
+  const gap = gw * 0.17, sh = Math.min(rowH * 0.62, 34);
+  const font = Math.max(22, Math.min(34, rowH * 0.6));
+  const at = (k) => (x0 + Math.floor((k - 1) / 5) * gw + ((k - 1) % 5) * gap);  // x of stroke k (1-based)
+  return { cw, ch, top, rowH, x0, x1, gw, gap, sh, font, groups, totalX: cw * (C.total + 1) / 2 - 6, nameX: 22,
+    goalX: target % 5 === 0 ? at(target) + gap * 1.5 : at(target) + gap * 0.5, at };
+}
+
+// a little wobble per stroke, the same on every phone (seeded by row and count)
+const t3Jit = (r, k, s) => { const x = Math.sin(r * 127.1 + k * 311.7 + s * 74.7) * 43758.5453; return x - Math.floor(x) - 0.5; };
+
+/** Stroke k (1-based) of row r as [x1, y1, x2, y2]: four uprights, then the fifth across them. */
+export function t3TallyLine(L, r, k) {
+  const cy = L.top + L.rowH * (r + 0.5), h = L.sh;
+  if (k % 5 === 0) {
+    const a = L.at(k - 4) - L.gap * 0.55, b = L.at(k - 1) + L.gap * 0.55;
+    return [a, cy + h * 0.3 + t3Jit(r, k, 1) * 3, b, cy - h * 0.32 + t3Jit(r, k, 2) * 3];
+  }
+  const x = L.at(k) + t3Jit(r, k, 3) * 1.6;
+  return [x + t3Jit(r, k, 4) * 2.2, cy - h / 2 + t3Jit(r, k, 5) * 2, x - t3Jit(r, k, 6) * 2.2, cy + h / 2 + t3Jit(r, k, 7) * 2];
+}
+export const t3TallySvg = (L, r, k, cls = "") => {
+  const [a, b, c, d] = t3TallyLine(L, r, k);
+  return `<line class="t3-tally${cls ? " " + cls : ""}" pathLength="1" data-r="${r}" data-k="${k}" x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}"/>`;
+};
+
+/** The board scene: the room from your chair, zoomed into the score card on the wall, with the
+ *  names, every tally already on it and each total. rows: [{name, count, total, gm}], one per player.
+ *  zoom: play the move in from the wide shot (else start on the card). gmSeat: whose hand writes. */
+export function t3Board({ m, base, seats = [], rows = [], target = 15, most = 0, zoom = false, gmSeat = 0, labels = {}, label = "" } = {}) {
+  const [W, H] = m.size; const B = m.board; const [nw, nh] = B.near;
+  // the wide region, grown or shrunk vertically to the close-up's shape (the close-up turns your head a little)
+  const [rx, ry0, rw, rh0] = B.region; const rh = rw * nh / nw; const ry = ry0 + (rh0 - rh) / 2;
+  // Zoom about the board's own centre, so it travels to the middle in a straight line while it grows
+  // (scaling about the corner bends the path and drags the heads below through the frame).
+  const k = W / rw, bx = (rx + rw / 2) / W, by = (ry + rh / 2) / H, vh = (nh / nw) / (H / W);   // viewport height / world height
+  const z1 = `translate(${((0.5 - bx) * 100).toFixed(3)}%, ${((vh / 2 - by) * 100).toFixed(3)}%) scale(${k.toFixed(4)})`;
+  const z0 = `translate(0%, ${(-(1 - vh) / 2 * 100).toFixed(3)}%) scale(1)`;
+  const origin = `${(bx * 100).toFixed(3)}% ${(by * 100).toFixed(3)}%`;
+  // people at the table, far to near, no names (the card carries them)
+  const meAt = seats.findIndex((s) => s.me);
+  const others = meAt < 0 ? seats : [...seats.slice(meAt + 1), ...seats.slice(0, meAt)];
+  const spots = m.seats[String(Math.max(2, Math.min(7, others.length)))] ?? [];
+  const people = others.slice(0, spots.length).map((s, i) => [spots[i].z ?? 0,
+    `<img class="t3-p" src="${base}/av-${t3N(s.seat)}-${t3Face(s.face)}.webp" alt="" draggable="false" decoding="async" `
+    + `style="left:${t3Pct(spots[i].x, W)};top:${t3Pct(spots[i].y - spots[i].h, H)};height:${t3Pct(spots[i].h, H)}">`])
+    .sort((a, b) => b[0] - a[0]).map((p) => p[1]).join("");
+  const L = t3TallyLayout({ m, rows: rows.length, most, target });
+  let ink = "";
+  rows.forEach((row, r) => {
+    const cy = L.top + L.rowH * (r + 0.5);
+    if (r) ink += `<line class="t3-rule" x1="10" y1="${(L.top + L.rowH * r).toFixed(1)}" x2="${(L.cw - 10).toFixed(1)}" y2="${(L.top + L.rowH * r).toFixed(1)}"/>`;
+    const nm = String(row.name ?? ""); const short = [...nm].length > 12 ? [...nm].slice(0, 11).join("") + "…" : nm;
+    // a long name steps down in size rather than running into the tallies
+    const room = L.x0 - L.nameX - (row.gm ? 40 : 12); const fs = Math.max(16, Math.min(L.font, room / ([...short].length * 0.56)));
+    ink += `<text class="t3-cname" x="${L.nameX}" y="${(cy + fs * 0.35).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${t3Esc(short)}</text>`;
+    if (row.gm) ink += `<g class="t3-cgavel" transform="translate(${(L.x0 - 34).toFixed(1)} ${(cy - 14).toFixed(1)}) scale(0.9)"><path d="M13.6 11.2l7.2-7.2 7.2 7.2-7.2 7.2z"/><path d="M17.2 14.8L5.3 26.7"/></g>`;
+    for (let c = 1; c <= row.count; c++) ink += t3TallySvg(L, r, c);
+    ink += `<text class="t3-ctotal" id="t3tot${r}" x="${L.totalX.toFixed(1)}" y="${(cy + L.font * 0.36).toFixed(1)}" text-anchor="middle" style="font-size:${(L.font * 1.05).toFixed(1)}px">${t3Esc(row.total)}</text>`;
+  });
+  const head = (L.top - 12) * 0.62;
+  ink += `<text class="t3-chead" x="${L.nameX}" y="${head.toFixed(1)}">${t3Esc(labels.player ?? "")}</text>`
+    + `<text class="t3-chead" x="${L.totalX.toFixed(1)}" y="${head.toFixed(1)}" text-anchor="middle">${t3Esc(labels.total ?? "")}</text>`
+    + `<line class="t3-goal" x1="${L.goalX.toFixed(1)}" y1="${(L.top - 6).toFixed(1)}" x2="${L.goalX.toFixed(1)}" y2="${(L.ch - 12).toFixed(1)}"/>`
+    + `<text class="t3-chead t3-goaltxt" x="${L.goalX.toFixed(1)}" y="${head.toFixed(1)}" text-anchor="middle">${t3Esc(labels.goal ?? "")}</text>`;
+  const [cx, cy, cw, ch] = B.card;
+  const hs = B.hand.size;
+  return `<div class="t3 t3-board${zoom ? " t3-zoom-in" : ""}" role="img" aria-label="${t3Esc(label)}" style="aspect-ratio:${nw}/${nh};--t3-z0:${z0};--t3-z1:${z1};--t3-zo:${origin}">`
+    + `<div class="t3-world">`
+    + `<img class="t3-l" src="${base}/back.webp" alt="" draggable="false" decoding="async">${people}`
+    + `<img class="t3-l" src="${base}/front.webp" alt="" draggable="false" decoding="async">`
+    + `<img class="t3-near" src="${base}/tavle-near.webp" alt="" draggable="false" decoding="async" style="left:${t3Pct(rx, W)};top:${t3Pct(ry, H)};width:${t3Pct(rw, W)};height:${t3Pct(rh, H)}">`
+    + `</div>`
+    + `<svg class="t3-card" id="t3card" viewBox="0 0 ${cw} ${ch}" aria-hidden="true" focusable="false" style="left:${t3Pct(cx, nw)};top:${t3Pct(cy, nh)};width:${t3Pct(cw, nw)};height:${t3Pct(ch, nh)}">${ink}</svg>`
+    + `<img class="t3-hand" id="t3hand" src="${base}/tavle-hand-${t3N(gmSeat)}.webp" alt="" draggable="false" decoding="async" `
+    + `data-tip="${(B.hand.tip[0] / nw).toFixed(4)},${(B.hand.tip[1] / nh).toFixed(4)}" data-card="${(cx / nw).toFixed(4)},${(cy / nh).toFixed(4)},${(cw / nw).toFixed(4)},${(ch / nh).toFixed(4)}" `
+    + `style="width:${t3Pct(hs[0], nw)}">`
+    + `</div>`;
 }
 
 /** You at your notebook. The scribble shows HOW MUCH you wrote, never what. */

@@ -349,3 +349,6 @@ Only transform, opacity, clip-path and stroke-dashoffset animate. Reduced Motion
 | `trykket` | duration 90ms, color-duration 140ms, translate 2px | Every button sinks 2 px, gold darkens |
 | `sideskift` | duration 200ms, fade-duration 120ms, rise 8px, ease ease-out | Screen change: crossfade + rise of the main column |
 | `reduced` | duration 200ms | Reduced Motion ceiling: opacity crossfade only |
+| `innlevering` | duration 1250ms, lift 700ms, ease cubic-bezier(.16,1,.3,1) | First-person toss: your hand posts the folded slip into the valgurne, the view lifting from the notebook (09 → 10). Sprite steps; the slip lands at 88 % |
+| `tavlezoom` | hold 350ms, duration 1100ms, ease cubic-bezier(.65,0,.35,1) | From your chair into the score card on the wall (14): hold the room, move in, the close-up takes over in the last 40 % |
+| `tellestrek` | duration 200ms, ease cubic-bezier(.3,.7,.4,1) | One tally stroke in ink, the GM's hand moving with the point (14); one per point, paced by the pawn-hop cadence |

@@ -1,6 +1,6 @@
 // Renders the table3d image set from the video-01 film scene (same avatars, table, lamp, light).
 //
-//   NODE_PATH=$(npm root -g) node render-table3d.cjs [--out ../../Lab/media/table3d] [--only back,front,busts,write,json,contact]
+//   NODE_PATH=$(npm root -g) node render-table3d.cjs [--out ../../Lab/media/table3d] [--only back,front,busts,write,board,post,json,contact]
 //                                                    [--test <dir>]   (renders a few probes into <dir> and stops)
 //
 // How it works: ../video-01/scene.html is read and its module script is extended with assets.js, which
@@ -63,20 +63,25 @@ const save = (file, dataURL) => { fs.writeFileSync(file, Buffer.from(dataURL.spl
     const probes = String(args.probe || 'back,front,b1,w1').split(',');
     for (const p of probes) {
       let d;
-      if (p === 'back') d = await page.evaluate(() => window.__table3d.back(0.9));
+      if (p.startsWith('pf')) d = await page.evaluate(([n, f]) => window.__table3d.postFrame(n, f, 0.9), [Number(p[2]), Number(p.split(':')[1] || 0)]);
+      else if (p === 'backboard') d = await page.evaluate(() => window.__table3d.backBoard(0.9));
+      else if (p === 'near') d = await page.evaluate(() => window.__table3d.near(0.9));
+      else if (p.startsWith('hand')) d = await page.evaluate(([n, r]) => { if (r !== null) window.__table3d.gmRoll = r; return window.__table3d.hand(n, 0.9); }, [Number(p[4]), p.includes('~') ? Number(p.split('~')[1]) : null]);
+      else if (p.startsWith('post')) d = await page.evaluate((n) => window.__table3d.post(n, 0.85), Number(p.slice(4)));
+      else if (p === 'back') d = await page.evaluate(() => window.__table3d.back(0.9));
       else if (p === 'front') d = await page.evaluate(() => window.__table3d.front(0.9));
       else if (p[0] === 'b') d = await page.evaluate(([n, f]) => window.__table3d.bust(n, f, 0.9), [Number(p[1]), p.split(':')[1] || 'pokerfjes']);
       else if (p[0] === 'w') d = await page.evaluate((n) => window.__table3d.write(n, 0.9), Number(p[1]));
       save(path.join(dir, p.replace(':', '-') + '.webp'), d);
     }
-    console.log(JSON.stringify(await page.evaluate(() => window.__table3d.layout())));
+    console.log(JSON.stringify(await page.evaluate(() => ({ ...window.__table3d.layout(), board: window.__table3d.boardLayout(), postCrop: window.__table3d.postCrop }))));
     await browser.close(); srv.close(); return;
   }
 
   fs.mkdirSync(OUT, { recursive: true });
   const sizes = {};
   const faces = await page.evaluate(() => window.__table3d.faces);
-  if (want('back')) sizes['back.webp'] = save(path.join(OUT, 'back.webp'), await page.evaluate(() => window.__table3d.back()));
+  if (want('back')) sizes['back.webp'] = save(path.join(OUT, 'back.webp'), await page.evaluate(() => window.__table3d.backBoard()));
   if (want('front')) sizes['front.webp'] = save(path.join(OUT, 'front.webp'), await page.evaluate(() => window.__table3d.front()));
   if (want('busts')) for (let n = 1; n <= 8; n++) for (const f of faces) {
     const name = `av-${n}-${f}.webp`; sizes[name] = save(path.join(OUT, name), await page.evaluate(([n, f]) => window.__table3d.bust(n, f), [n, f]));
@@ -84,7 +89,19 @@ const save = (file, dataURL) => { fs.writeFileSync(file, Buffer.from(dataURL.spl
   if (want('write')) for (let n = 1; n <= 8; n++) {
     const name = `write-${n}.webp`; sizes[name] = save(path.join(OUT, name), await page.evaluate((n) => window.__table3d.write(n), n));
   }
+  if (want('board')) {
+    sizes['tavle-near.webp'] = save(path.join(OUT, 'tavle-near.webp'), await page.evaluate(() => window.__table3d.near()));
+    for (let n = 1; n <= 8; n++) { const name = `tavle-hand-${n}.webp`; sizes[name] = save(path.join(OUT, name), await page.evaluate((n) => window.__table3d.hand(n), n)); }
+  }
+  if (want('post')) for (let n = 1; n <= 8; n++) {
+    const name = `post-${n}.webp`; sizes[name] = save(path.join(OUT, name), await page.evaluate((n) => window.__table3d.post(n), n));
+  }
   const layout = await page.evaluate(() => window.__table3d.layout());
+  layout.board = await page.evaluate(() => window.__table3d.boardLayout());
+  { // the post sprite's frame count, length and crop (the crop is measured on the first render)
+    const T = await page.evaluate(() => { if (!window.__table3d.postCrop) window.__table3d.post(1); const P = window.__table3d.POST; return { frames: P.frames, ms: P.ms, land: P.land, crop: window.__table3d.postCrop }; });
+    layout.post = T;
+  }
   if (want('json')) fs.writeFileSync(path.join(OUT, 'table3d.json'), JSON.stringify(layout, null, 1) + '\n');
 
   if (want('contact')) { // every asset, read back from disk so the sheet shows what ships
