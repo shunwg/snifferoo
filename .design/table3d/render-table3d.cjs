@@ -2,6 +2,12 @@
 //
 //   NODE_PATH=$(npm root -g) node render-table3d.cjs [--out ../../Lab/media/table3d] [--only back,front,busts,write,board,post,json,contact]
 //                                                    [--test <dir>]   (renders a few probes into <dir> and stops)
+//                                                    [--look <name>]  (re-lights the room for a look; see below)
+//
+// --look nattmote|hyttekveld|sendetid|rosetrykk (2026-12-09, .design/looks/spec.md): the same room, camera and
+// seats, re-lit and re-tinted by looks/<name>.js, which runs after assets.js and kit.js with the look's palette
+// from DesignSystem/tokens.json as LOOK. Only the three room pictures are written (back, front, tavle-near), to
+// ../../Lab/media/table3d-<name>; the cast, the kit and table3d.json stay shared with Protokoll.
 //
 // How it works: ../video-01/scene.html is read and its module script is extended with assets.js, which
 // runs in the film's own scope. The patched page is served from memory next to the real repo files, so
@@ -17,7 +23,9 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, arr) =>
   return acc;
 }, []));
 const REPO = path.resolve(__dirname, '..', '..');
-const OUT = path.resolve(__dirname, args.out || '../../Lab/media/table3d');
+const LOOKNAME = typeof args.look === 'string' ? args.look : null;
+if (LOOKNAME && !/^[a-z]+$/.test(LOOKNAME)) throw new Error('--look takes a look name');
+const OUT = path.resolve(__dirname, args.out || (LOOKNAME ? `../../Lab/media/table3d-${LOOKNAME}` : '../../Lab/media/table3d'));
 const ONLY = args.only ? new Set(String(args.only).split(',')) : null;
 const want = (k) => !ONLY || ONLY.has(k);
 
@@ -28,7 +36,14 @@ function stagePage() {
   patch('new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })',
     'new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true })');
   patch("fetch('logo-lurendreier.svg')", "fetch('../video-01/logo-lurendreier.svg')");
-  const assets = fs.readFileSync(path.join(__dirname, 'assets.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, 'kit.js'), 'utf8');
+  let assets = fs.readFileSync(path.join(__dirname, 'assets.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, 'kit.js'), 'utf8');
+  if (LOOKNAME) {
+    const sk = JSON.parse(fs.readFileSync(path.join(REPO, 'DesignSystem/tokens.json'), 'utf8')).skins[LOOKNAME];
+    if (!sk || sk.meta.extends !== 'protokoll') throw new Error(`tokens.json has no look skins.${LOOKNAME}`);
+    const LOOK = { name: LOOKNAME, palette: sk.palette, own: sk.own || {} };
+    assets += `\nconst LOOK = ${JSON.stringify(LOOK)};\n` + fs.readFileSync(path.join(__dirname, 'looks', 'common.js'), 'utf8')
+      + '\n' + fs.readFileSync(path.join(__dirname, 'looks', `${LOOKNAME}.js`), 'utf8');
+  }
   const end = html.lastIndexOf('</script>');
   return html.slice(0, end) + '\n' + assets + '\n' + html.slice(end);
 }
@@ -79,6 +94,14 @@ const save = (file, dataURL) => { fs.writeFileSync(file, Buffer.from(dataURL.spl
     await browser.close(); srv.close(); return;
   }
 
+  if (LOOKNAME) { // a look: the three room pictures only, into its own folder
+    fs.mkdirSync(OUT, { recursive: true }); const sizes = {};
+    for (const [file, fn] of [['back.webp', 'backBoard'], ['front.webp', 'front'], ['tavle-near.webp', 'near']]) {
+      sizes[file] = save(path.join(OUT, file), await page.evaluate((f) => window.__table3d[f](), fn));
+    }
+    console.log(JSON.stringify({ look: LOOKNAME, out: path.relative(REPO, OUT), sizes }));
+    await browser.close(); srv.close(); return;
+  }
   fs.mkdirSync(OUT, { recursive: true }); const KD = path.join(OUT, 'kit'); fs.mkdirSync(KD, { recursive: true });
   const sizes = {};
   const put = (name, url) => { sizes[name] = save(path.join(OUT, name), url); };

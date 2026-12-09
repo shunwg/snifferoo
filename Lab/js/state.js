@@ -156,7 +156,7 @@ export const STR = {
     // fooled someone is not "exposed": it is a lie, and it misled n. The truth was seen.
     skinLabel: "Stil", skinClassic: "Klassisk", skinProtokoll: "Protokoll",
     skinNattmote: "Nattmøte", skinHyttekveld: "Hyttekveld", skinSendetid: "Sendetid", skinRosetrykk: "Rosetrykk",
-    verdictStruck: "Løgn", verdictCarried: "Sant",
+    verdictStruck: "Løgn", verdictCarried: "Sant", stampLie: "LØGN",
     fooled: (n) => `villedet ${n}`, foundIt: "så den",
     privateMeeting: "Lukket møte",
     urneSlips: (n) => `${n} ${n === 1 ? "lapp" : "lapper"} i urna`,
@@ -363,7 +363,7 @@ export const STR = {
     setupForRoom: "You're the host. This applies to the whole room.",
     skinLabel: "Style", skinClassic: "Classic", skinProtokoll: "Minutes",
     skinNattmote: "Night Session", skinHyttekveld: "Cabin Night", skinSendetid: "Airtime", skinRosetrykk: "Rose Print",
-    verdictStruck: "Lie", verdictCarried: "True",
+    verdictStruck: "Lie", verdictCarried: "True", stampLie: "LIE",
     fooled: (n) => `misled ${n}`, foundIt: "saw it",
     privateMeeting: "Closed session",
     urneSlips: (n) => `${n} ${n === 1 ? "slip" : "slips"} in the box`,

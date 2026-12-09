@@ -136,6 +136,9 @@ export function t3TallyLine(L, r, k) {
   const x = L.at(k) + t3Jit(r, k, 3) * 1.6;
   return [x + t3Jit(r, k, 4) * 2.2, cy - h / 2 + t3Jit(r, k, 5) * 2, x - t3Jit(r, k, 6) * 2.2, cy + h / 2 + t3Jit(r, k, 7) * 2];
 }
+/* One marker a look may hang on the start of each stroke (Hyttekveld's match head). Unused unless a
+   look's CSS sets marker-start: url(#t3-tip); its fill comes from CSS (.t3-tip). */
+const T3_TIP = `<defs><marker id="t3-tip" viewBox="-5 -5 10 10" markerWidth="1.5" markerHeight="1.5" markerUnits="strokeWidth" orient="auto"><ellipse class="t3-tip" rx="4.6" ry="3.4"/></marker></defs>`;
 export const t3TallySvg = (L, r, k, cls = "") => {
   const [a, b, c, d] = t3TallyLine(L, r, k);
   return `<line class="t3-tally${cls ? " " + cls : ""}" pathLength="1" data-r="${r}" data-k="${k}" x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}"/>`;
@@ -187,7 +190,7 @@ export function t3Board({ m, base, seats = [], rows = [], target = 15, most = 0,
     + `<img class="t3-l" src="${base}/front.webp" alt="" draggable="false" decoding="async">`
     + `<img class="t3-near" src="${base}/tavle-near.webp" alt="" draggable="false" decoding="async" style="left:${t3Pct(rx, W)};top:${t3Pct(ry, H)};width:${t3Pct(rw, W)};height:${t3Pct(rh, H)}">`
     + `</div>`
-    + `<svg class="t3-card" id="t3card" viewBox="0 0 ${cw} ${ch}" aria-hidden="true" focusable="false" style="left:${t3Pct(cx, nw)};top:${t3Pct(cy, nh)};width:${t3Pct(cw, nw)};height:${t3Pct(ch, nh)}">${ink}</svg>`
+    + `<svg class="t3-card" id="t3card" viewBox="0 0 ${cw} ${ch}" aria-hidden="true" focusable="false" style="left:${t3Pct(cx, nw)};top:${t3Pct(cy, nh)};width:${t3Pct(cw, nw)};height:${t3Pct(ch, nh)}">${T3_TIP}${ink}</svg>`
     + (handSrc ? `<img class="t3-hand" id="t3hand" src="${t3Esc(handSrc)}" alt="" draggable="false" decoding="async" `
     + `data-tip="${(B.hand.tip[0] / nw).toFixed(4)},${(B.hand.tip[1] / nh).toFixed(4)}" data-card="${(cx / nw).toFixed(4)},${(cy / nh).toFixed(4)},${(cw / nw).toFixed(4)},${(ch / nh).toFixed(4)}" `
     + `style="width:${t3Pct(hs[0], nw)}">` : "")

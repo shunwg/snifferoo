@@ -1680,7 +1680,8 @@ function pkEntry(o, isLast, order) {
       ? `<span class="pk-verdict gm">${mkGavel(16)}${t("gmDecoy")}</span>`
       : `<span class="pk-verdict">${t("verdictStruck")}</span>`;
   const backers = n === 0 ? "" : `${isT ? `<span class="pk-vlabel">${t("foundIt")}</span>` : ""}<span class="pk-vtoks" role="group" aria-label="${label}">${toks}</span>`;
-  return `<div class="pk-ent ${kind}${isLast ? " enter" : ""}">
+  // data-stamp: the word a look may stamp across a lie (Nattmøte's «LØGN»); unused by Protokoll.
+  return `<div class="pk-ent ${kind}${isLast ? " enter" : ""}"${isT ? "" : ` data-stamp="${esc(t("stampLie"))}"`}>
      ${isT ? `<span class="pk-seal">${mkSeal(t("verdictCarried"), 76)}</span>` : ""}
      <span class="pk-ltr">${mkRoundel(o.letter, { struck: !isT })}</span>
      <div class="pk-ent-body">

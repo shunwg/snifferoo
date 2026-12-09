@@ -18,6 +18,15 @@ const BUILD = read("../../Tools/build-standalone.mjs");
 const UI = read("./ui.js");
 const lookCss = (n) => new URL(`../css/look-${n}.css`, import.meta.url);
 const BUILT = LK_LOOKS.filter((n) => existsSync(lookCss(n)));
+// Split a selector list at its top-level commas (not the ones inside :is(…) or :not(…)).
+const topLevel = (list) => {
+  const out = []; let depth = 0, cur = "";
+  for (const ch of list) {
+    if (ch === "(") depth++; else if (ch === ")") depth--;
+    if (ch === "," && depth === 0) { out.push(cur.trim()); cur = ""; } else cur += ch;
+  }
+  return [...out, cur.trim()];
+};
 
 test("six styles: Klassisk, Protokoll and the four looks, each named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
@@ -125,12 +134,18 @@ test("look CSS: tokens only, a Reduced Motion end state, and linked + bundled", 
     }
     assert.doesNotMatch(body, /transition\s*:\s*all\b/, `look-${n}.css: transition: all`);
     assert.match(body, /@media \(prefers-reduced-motion: reduce\)/, `look-${n}.css: Reduced Motion block`);
-    for (const m of body.matchAll(/^([^@{}][^{}]*)\{/gm)) {
-      for (const sel of m[1].split(",").map((s) => s.trim()).filter((s) => s && !/^(from|to|\d+%)$/.test(s))) {
+    for (const m of body.matchAll(/^\s*([^@{}\s][^{}]*)\{/gm)) {
+      for (const sel of topLevel(m[1]).filter((s) => s && !/^(from|to|\d+%)$/.test(s))) {
         assert.ok(sel.includes(`[data-look="${n}"]`), `look-${n}.css: selector not scoped to the look: ${sel}`);
       }
     }
     assert.match(INDEX, new RegExp(`href="css/look-${n}.css"`), `index.html links look-${n}.css`);
     assert.match(BUILD, new RegExp(`"look-${n}.css"`), `build-standalone inlines look-${n}.css`);
   }
+});
+
+test("Nattmøte's stamp: every lie carries its word in both languages; the truth carries none", () => {
+  assert.equal(STR.nb.stampLie, "LØGN");
+  assert.equal(STR.en.stampLie, "LIE");
+  assert.match(UI, /\$\{isT \? "" : ` data-stamp="\$\{esc\(t\("stampLie"\)\)\}"`\}/);
 });
