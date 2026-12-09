@@ -220,3 +220,94 @@
   40%  { transform: scale(1.55) rotate(-12deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
+
+/* ---------- Your look (26), the photo match, player cards, track record (19) ---------- */
+/* The composed bust: a round face (t3-bust) or the whole head and shoulders (t3-portrait).
+   Composed in this browser from the 3D kit, so a slot holds its size while it waits. */
+.avslot { display: inline-flex; flex: none; vertical-align: middle; }
+.t3-bust, .t3-portrait { position: relative; display: block; overflow: hidden; flex: none; background: var(--color-bg-raised); }
+.t3-bust { border-radius: var(--radius-chip); }
+.t3-bust img { position: absolute; max-width: none; display: block; }
+.t3-portrait { border-radius: var(--radius-card); margin: 0 auto; }
+.t3-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.t3-wait { background: var(--color-bg-raised); }
+
+.av-stage { display: flex; justify-content: center; margin: 4px 0 8px; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 auto; min-height: 44px; padding: 10px 12px; }
+.av-faces { margin-bottom: 4px; }
+.av-h { font-size: var(--type-sub-size); font-weight: 700; margin: 14px 0 0; }
+.av-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.av-sw {
+  width: 44px; height: 44px; border-radius: var(--radius-chip); cursor: pointer; padding: 0;
+  background: var(--sw); border: 2px solid var(--color-shade-20);
+}
+.av-sw.on { outline: 3px solid var(--color-accent-turn); outline-offset: 2px; }
+.av-sw:focus-visible { outline: 3px solid var(--color-accent-turn); outline-offset: 3px; }
+.av-note { margin: 4px 0 0; text-align: center; }
+
+/* Dialogs over the screen: the photo match and a player's card. */
+.avphoto, .pcard-scrim {
+  position: fixed; inset: 0; z-index: 960; display: flex; align-items: flex-end; justify-content: center;
+  background: var(--color-shade-30); padding: 0;
+}
+.avphoto-card, .pcard {
+  width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+  background: var(--color-bg); color: var(--color-text-on-bg);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: 18px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.avphoto-card h3, .pcard h3 { margin: 0; font-size: var(--type-h2-size); }
+.avphoto-c { width: 100%; max-width: 280px; aspect-ratio: 280 / 320; height: auto; margin: 4px auto; border-radius: var(--radius-button); background: var(--color-bg-raised); touch-action: none; cursor: grab; }
+.avphoto-card input[type=range] { width: 100%; }
+.avphoto-pick { text-align: center; }
+.avphoto-msg { text-align: center; margin: 0; }
+
+.pcard-head, .phead { display: flex; align-items: center; gap: 12px; }
+.pcard-who, .phead-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.phead-name { font-size: var(--type-h2-size); overflow-wrap: anywhere; }
+.pcard-ry { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.pcard-ry .stat-num { line-height: 1; font-variant-numeric: tabular-nums; }
+.pcard-ry .eyebrow::before { display: none; }
+
+/* Form: one bar per game, tall = near the top of the table. */
+.form { margin: 0; }
+.form svg { display: block; width: 100%; height: 56px; margin: 6px 0 2px; }
+.form-bar { fill: var(--color-shade-20); }
+.form-bar.hi { fill: var(--color-accent-turn); }
+.form-mid { stroke: var(--color-shade-20); stroke-width: .6; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.form-help { margin: 0; }
+
+.pstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
+.pstats div { display: flex; flex-direction: column; min-width: 0; }
+.pstats dt { font-size: var(--type-eyebrow-size); font-weight: 600; color: var(--color-text-secondary); }
+.card .pstats dt { color: var(--color-text-secondary-on-surface); }
+.pstats dd { margin: 0; font-size: var(--type-body-size); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.track, .roster { list-style: none; padding: 0; margin: 8px 0 0; }
+.track li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1.5px dashed var(--color-shade-9); flex-wrap: wrap; }
+.track li:last-child, .roster li:last-child .rosterbtn { border-bottom: 0; }
+.track-r { display: flex; align-items: center; gap: 8px; }
+.rosterbtn {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 0;
+  background: none; border: 0; border-bottom: 1.5px dashed var(--color-shade-9); color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.rosterbtn:focus-visible { outline: 3px solid var(--color-accent-turn); outline-offset: 2px; }
+.roster-name { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+
+/* People in the lobby and on the winner list open their card. */
+.pchip-btn { font: inherit; cursor: pointer; }
+.pchip-btn:focus-visible { outline: 3px solid var(--color-accent-turn); outline-offset: 2px; }
+.linkbtn.pname { display: inline; width: auto; min-height: 0; padding: 0; margin: 0; font-size: inherit; color: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .avphoto-card, .pcard { animation: sheet-up var(--motion-dur-fade-in) cubic-bezier(.16, 1, .3, 1); }
+}
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Classic cards are dark plates: the bars take the plate's ink. */
+.card .form-bar { fill: var(--color-surface-sunk); }
+.card .form-bar.hi { fill: var(--color-text-on-surface); }
+.card .form-mid { stroke: var(--color-text-secondary-on-surface); }
+.card .track li, .card .rosterbtn { border-bottom-color: var(--color-surface-sunk); }
+.card .t3-bust, .card .t3-wait { background: var(--color-surface-sunk); }
+.avphoto-card input[type=range] { accent-color: var(--color-accent-turn); min-height: 44px; }

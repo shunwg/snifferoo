@@ -28,12 +28,12 @@ function stagePage() {
   patch('new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })',
     'new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true })');
   patch("fetch('logo-lurendreier.svg')", "fetch('../video-01/logo-lurendreier.svg')");
-  const assets = fs.readFileSync(path.join(__dirname, 'assets.js'), 'utf8');
+  const assets = fs.readFileSync(path.join(__dirname, 'assets.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, 'kit.js'), 'utf8');
   const end = html.lastIndexOf('</script>');
   return html.slice(0, end) + '\n' + assets + '\n' + html.slice(end);
 }
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp' };
 function serve(stage) {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
@@ -70,6 +70,7 @@ const save = (file, dataURL) => { fs.writeFileSync(file, Buffer.from(dataURL.spl
       else if (p.startsWith('post')) d = await page.evaluate((n) => window.__table3d.post(n, 0.85), Number(p.slice(4)));
       else if (p === 'back') d = await page.evaluate(() => window.__table3d.back(0.9));
       else if (p === 'front') d = await page.evaluate(() => window.__table3d.front(0.9));
+      else if (p.startsWith('kit:')) { const r = await page.evaluate((f) => window.__table3d.kitBust(f, 0.9), p.slice(4)); save(path.join(dir, p.replace(':', '-') + '-base.webp'), r.base); save(path.join(dir, p.replace(':', '-') + '-mask.png'), r.mask); for (const [k, v] of Object.entries(r.opts)) save(path.join(dir, p.replace(':', '-') + '-' + k + '.webp'), v); continue; }
       else if (p[0] === 'b') d = await page.evaluate(([n, f]) => window.__table3d.bust(n, f, 0.9), [Number(p[1]), p.split(':')[1] || 'pokerfjes']);
       else if (p[0] === 'w') d = await page.evaluate((n) => window.__table3d.write(n, 0.9), Number(p[1]));
       save(path.join(dir, p.replace(':', '-') + '.webp'), d);
@@ -78,82 +79,84 @@ const save = (file, dataURL) => { fs.writeFileSync(file, Buffer.from(dataURL.spl
     await browser.close(); srv.close(); return;
   }
 
-  fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(OUT, { recursive: true }); const KD = path.join(OUT, 'kit'); fs.mkdirSync(KD, { recursive: true });
   const sizes = {};
+  const put = (name, url) => { sizes[name] = save(path.join(OUT, name), url); };
   const faces = await page.evaluate(() => window.__table3d.faces);
-  if (want('back')) sizes['back.webp'] = save(path.join(OUT, 'back.webp'), await page.evaluate(() => window.__table3d.backBoard()));
-  if (want('front')) sizes['front.webp'] = save(path.join(OUT, 'front.webp'), await page.evaluate(() => window.__table3d.front()));
-  if (want('busts')) for (let n = 1; n <= 8; n++) for (const f of faces) {
-    const name = `av-${n}-${f}.webp`; sizes[name] = save(path.join(OUT, name), await page.evaluate(([n, f]) => window.__table3d.bust(n, f), [n, f]));
-  }
-  if (want('write')) for (let n = 1; n <= 8; n++) {
-    const name = `write-${n}.webp`; sizes[name] = save(path.join(OUT, name), await page.evaluate((n) => window.__table3d.write(n), n));
-  }
-  if (want('board')) {
-    sizes['tavle-near.webp'] = save(path.join(OUT, 'tavle-near.webp'), await page.evaluate(() => window.__table3d.near()));
-    for (let n = 1; n <= 8; n++) { const name = `tavle-hand-${n}.webp`; sizes[name] = save(path.join(OUT, name), await page.evaluate((n) => window.__table3d.hand(n), n)); }
-  }
-  if (want('post')) for (let n = 1; n <= 8; n++) {
-    const name = `post-${n}.webp`; sizes[name] = save(path.join(OUT, name), await page.evaluate((n) => window.__table3d.post(n), n));
-  }
+  if (want('back')) put('back.webp', await page.evaluate(() => window.__table3d.backBoard()));
+  if (want('front')) put('front.webp', await page.evaluate(() => window.__table3d.front()));
+  if (want('board')) put('tavle-near.webp', await page.evaluate(() => window.__table3d.near()));
+  const putKit = (pre, r) => { put(`kit/${pre}-base.webp`, r.base); put(`kit/${pre}-mask.png`, r.mask); for (const [k, v] of Object.entries(r.opts || {})) put(`kit/${pre}-${k}.webp`, v); };
+  if (want('busts')) for (const f of faces) { putKit(`bust-${f}`, await page.evaluate((f) => window.__table3d.kitBust(f), f)); console.error('bust', f); }
+  if (want('write')) putKit('write', await page.evaluate(() => window.__table3d.kitWrite()));
+  if (want('post')) putKit('post', await page.evaluate(() => window.__table3d.kitPost()));
+  if (want('board')) putKit('hand', await page.evaluate(() => window.__table3d.kitHand()));
+  // the pre-kit sprites (one finished picture per cast member) are gone: drop any left on disk
+  for (const f of fs.readdirSync(OUT)) if (/^(av-|write-|post-|tavle-hand-)\d/.test(f)) fs.unlinkSync(path.join(OUT, f));
   const layout = await page.evaluate(() => window.__table3d.layout());
   layout.board = await page.evaluate(() => window.__table3d.boardLayout());
-  { // the post sprite's frame count, length and crop (the crop is measured on the first render)
-    const T = await page.evaluate(() => { if (!window.__table3d.postCrop) window.__table3d.post(1); const P = window.__table3d.POST; return { frames: P.frames, ms: P.ms, land: P.land, crop: window.__table3d.postCrop }; });
+  { // the post sprite's frame count, length and crop (the crop is measured on the render)
+    const T = await page.evaluate(() => { if (!window.__table3d.postCrop) window.__table3d.kitPost(); const P = window.__table3d.POST; return { frames: P.frames, ms: P.ms, land: P.land, crop: window.__table3d.postCrop }; });
     layout.post = T;
   }
   if (want('json')) fs.writeFileSync(path.join(OUT, 'table3d.json'), JSON.stringify(layout, null, 1) + '\n');
 
-  if (want('contact')) { // every asset, read back from disk so the sheet shows what ships
-    const files = fs.readdirSync(OUT).filter((f) => f.endsWith('.webp'));
-    const blobs = Object.fromEntries(files.map((f) => [f, 'data:image/webp;base64,' + fs.readFileSync(path.join(OUT, f)).toString('base64')]));
+  if (want('contact')) { // composed with the app's own compositor (Lab/js/avatar.js), from the files on disk
+    const rd = (f) => 'data:image/' + (f.endsWith('.png') ? 'png' : 'webp') + ';base64,' + fs.readFileSync(path.join(OUT, f)).toString('base64');
+    const files = ['back.webp', 'front.webp', ...fs.readdirSync(KD).map((f) => 'kit/' + f)];
+    const blobs = Object.fromEntries(files.map((f) => [f, rd(f)]));
     const jpg = await page.evaluate(async ([blobs, layout, faces]) => {
+      const AV = await import('/Lab/js/avatar.js');
+      const tok = await (await fetch('/DesignSystem/tokens.json')).json(); const pal = tok.color.avatar;
       const img = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
-      const I = {}; for (const [k, v] of Object.entries(blobs)) I[k] = await img(v);
-      const W = 2400; const rows = [];
-      // 1) the six seat layouts, composited back + people + front, people drawn far to near
-      const lay = document.createElement('canvas'); lay.width = 3 * 760; lay.height = 2 * 600; const lg = lay.getContext('2d');
+      const data = async (f) => { const i = await img(blobs[f]); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
+      const D = {}; const get = async (f) => (D[f] ??= await data(f));
+      const compose = async (v, seat, kind, face) => {
+        const F = AV.avFiles(v, kind, face); const base = await get(F.base), mask = await get(F.mask);
+        const opts = []; for (const o of F.opts) opts.push(await get(o.file));
+        const t = AV.avTints(v, seat, pal); const c = document.createElement('canvas'); c.width = base.width; c.height = base.height;
+        const g = c.getContext('2d'); const out = g.createImageData(base.width, base.height);
+        AV.avMix(out.data, base.data, mask.data, t, opts.map((d, i) => ({ data: d.data, tint: F.opts[i].tint ? t.hair : null }))); g.putImageData(out, 0, 0); return c;
+      };
+      const I = { back: await img(blobs['back.webp']), front: await img(blobs['front.webp']) };
+      const [LW, LH] = layout.size; const W = 2400; const rows = [];
+      // 1) the six seat layouts (back + composed presets + front), far to near
+      const lay = document.createElement('canvas'); lay.width = 3 * (LW + 40); lay.height = 2 * (LH + 40); const lg = lay.getContext('2d');
       lg.fillStyle = '#120c08'; lg.fillRect(0, 0, lay.width, lay.height);
       for (let k = 2; k <= 7; k++) {
-        const ox = ((k - 2) % 3) * 760 + 20, oy = Math.floor((k - 2) / 3) * 600 + 20;
-        lg.drawImage(I['back.webp'], ox, oy);
+        const ox = ((k - 2) % 3) * (LW + 40) + 20, oy = Math.floor((k - 2) / 3) * (LH + 40) + 20;
+        lg.drawImage(I.back, ox, oy, LW, LH);
         const seats = layout.seats[k].map((s, i) => ({ ...s, i })).sort((a, b) => b.z - a.z);
-        for (const s of seats) { const n = ((s.i + k) % 8) + 1; const f = faces[(s.i * 3 + k) % faces.length]; lg.drawImage(I[`av-${n}-${f}.webp`], ox + s.x - s.h / 2, oy + s.y - s.h, s.h, s.h); }
-        lg.drawImage(I['front.webp'], ox, oy);
-        lg.fillStyle = '#9C2A22'; for (const p of [layout.box, layout.near]) { lg.beginPath(); lg.arc(ox + p.x, oy + p.y, 5, 0, 7); lg.fill(); }
+        for (const s of seats) { const seat = (s.i + k) % 8; const f = faces[(s.i * 3 + k) % faces.length]; lg.drawImage(await compose(AV.avPreset(seat), seat, 'bust', f), ox + s.x - s.h / 2, oy + s.y - s.h, s.h, s.h); }
+        lg.drawImage(I.front, ox, oy, LW, LH);
       }
       rows.push(lay);
-      // 2) busts at 320 px: one row per person
-      const bust = document.createElement('canvas'); bust.width = faces.length * 330; bust.height = 8 * 330; const bg = bust.getContext('2d');
+      // 2) the eight presets in every face
+      const B = 330; const bust = document.createElement('canvas'); bust.width = faces.length * B; bust.height = 8 * B; const bg = bust.getContext('2d');
       bg.fillStyle = '#3a2a1e'; bg.fillRect(0, 0, bust.width, bust.height);
-      for (let n = 1; n <= 8; n++) faces.forEach((f, j) => {
-        bg.drawImage(I[`av-${n}-${f}.webp`], j * 330 + 5, (n - 1) * 330 + 5);
-        if (n === 1 && j === 0) { bg.strokeStyle = '#D9A93C'; bg.lineWidth = 2; bg.beginPath(); bg.arc(5 + layout.head.cx, 5 + layout.head.cy, layout.head.r, 0, 7); bg.stroke(); }
-      });
+      for (let n = 0; n < 8; n++) for (let j = 0; j < faces.length; j++) bg.drawImage(await compose(AV.avPreset(n), n, 'bust', faces[j]), j * B + 5, n * B + 5, B - 10, B - 10);
       rows.push(bust);
-      // 3) busts at 48 px tall, and the head-circle crops at 48 px
-      const small = document.createElement('canvas'); small.width = faces.length * 2 * 56 + 40; small.height = 8 * 56; const sg = small.getContext('2d');
-      sg.fillStyle = '#F4EFE3'; sg.fillRect(0, 0, small.width, small.height);
-      const hc = layout.head;
-      for (let n = 1; n <= 8; n++) faces.forEach((f, j) => {
-        sg.drawImage(I[`av-${n}-${f}.webp`], j * 56 + 4, (n - 1) * 56 + 4, 48, 48);
-        sg.drawImage(I[`av-${n}-${f}.webp`], hc.cx - hc.r, hc.cy - hc.r, 2 * hc.r, 2 * hc.r, faces.length * 56 + 40 + j * 56 + 4, (n - 1) * 56 + 4, 48, 48);
-      });
-      rows.push(small);
-      // 4) write sheets, with the page quad outlined in frame 0
-      const wr = document.createElement('canvas'); wr.width = 6 * 360; wr.height = 8 * 305; const wg = wr.getContext('2d');
-      wg.fillStyle = '#3a2a1e'; wg.fillRect(0, 0, wr.width, wr.height);
-      for (let n = 1; n <= 8; n++) {
-        wg.drawImage(I[`write-${n}.webp`], 0, (n - 1) * 305);
-        if (n === 1) { wg.strokeStyle = '#9C2A22'; wg.lineWidth = 2; wg.beginPath(); layout.pad.forEach(([x, y], i) => i ? wg.lineTo(x, y) : wg.moveTo(x, y)); wg.closePath(); wg.stroke(); }
-        for (let f = 1; f < 6; f++) { wg.fillStyle = 'rgba(0,0,0,0.25)'; wg.fillRect(f * 360, (n - 1) * 305, 1, 300); }
-      }
-      rows.push(wr);
-      const scale = rows.map((r) => W / r.width); const Ht = rows.reduce((s, r, i) => s + r.height * scale[i] + 20, 0);
+      // 3) the kit: every hairstyle, beard, glasses, skin tone and hair colour on one person
+      const kitRows = [
+        AV.AV_HAIR.map((_, h) => ({ ...AV.avPreset(0), h })),
+        [...AV.AV_BEARD.map((_, b) => ({ ...AV.avPreset(3), b })), ...AV.AV_GLASSES.map((_, g) => ({ ...AV.avPreset(5), g }))],
+        Array.from({ length: AV.AV_SKINS }, (_, s) => ({ ...AV.avPreset(1), s, h: 9, c: 0 })),
+        Array.from({ length: AV.AV_HAIRCOLS }, (_, c) => ({ ...AV.avPreset(6), c, h: 6 })),
+      ];
+      const KB = 180; const kc = document.createElement('canvas'); kc.width = 13 * KB; kc.height = kitRows.length * KB; const kg = kc.getContext('2d');
+      kg.fillStyle = '#F4EFE3'; kg.fillRect(0, 0, kc.width, kc.height);
+      for (let r = 0; r < kitRows.length; r++) for (let i = 0; i < kitRows[r].length; i++) kg.drawImage(await compose(kitRows[r][i], (r * 3 + i) % 8, 'bust', 'pokerfjes'), i * KB, r * KB, KB, KB);
+      rows.push(kc);
+      // 4) the writing loop, the post strip and the Chair's hand for one look
+      const w1 = await compose(AV.avPreset(2), 2, 'write'); rows.push(w1);
+      const p1 = await compose(AV.avPreset(4), 4, 'post'); rows.push(p1);
+      const h1 = await compose(AV.avPreset(7), 7, 'hand'); rows.push(h1);
+      const scale = rows.map((r) => Math.min(1, W / r.width) * (r.width < W ? W / r.width : 1));
+      const Ht = rows.reduce((s, r, i) => s + r.height * scale[i] + 20, 0);
       const out = document.createElement('canvas'); out.width = W; out.height = Math.ceil(Ht); const og = out.getContext('2d');
       og.fillStyle = '#120c08'; og.fillRect(0, 0, W, out.height); let y = 0;
-      rows.forEach((r, i) => { og.drawImage(r, 0, y, W, r.height * scale[i]); y += r.height * scale[i] + 20; });
-      return out.toDataURL('image/jpeg', 0.85);
+      rows.forEach((r, i) => { og.drawImage(r, 0, y, r.width * scale[i], r.height * scale[i]); y += r.height * scale[i] + 20; });
+      return out.toDataURL('image/jpeg', 0.82);
     }, [blobs, layout, faces]);
     save(path.join(__dirname, 'contact.jpg'), jpg);
   }

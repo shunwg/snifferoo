@@ -245,6 +245,15 @@ function ntPeerCtor() {
  * nothing to look up and no host migration — if the host leaves, the room is
  * over, which we tell people rather than hide.
  */
+// What a player may say about themselves on arrival besides a name: their look
+// (avatar.js spec) and their track-record card (rating.js ratingCard). Both are
+// bounded here, at the edge; the card is clamped field by field where it is shown.
+const ntAv = (v) => (typeof v === "string" && v.length <= 16 && /^s\d+h\d+c\d+b\d+g\d+$/.test(v) ? v : null);
+const ntCard = (c) => {
+  if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+  try { return JSON.stringify(c).length <= 600 ? c : null; } catch { return null; }
+};
+
 export function netHost({ pid, name, profile, onMessage, onPeerChange, onReady, onError, rng = Math.random, code: fixedCode = null }) {
   const Peer = ntPeerCtor();
   let attempt = 0;
@@ -266,7 +275,7 @@ export function netHost({ pid, name, profile, onMessage, onPeerChange, onReady, 
       clearTimeout(timeout);
       Object.assign(NET, {
         kind: "peer-host", isHost: true, roomCode: code, myPid: pid, error: null,
-        peers: [{ pid, name, rating: profile?.rating, games: profile?.games, backing: profile?.backing, connected: true }],
+        peers: [{ pid, name, rating: profile?.rating, games: profile?.games, backing: profile?.backing, av: ntAv(profile?.av), card: ntCard(profile?.card), connected: true }],
       });
       onReady?.(code);
       onPeerChange?.(NET.peers);
@@ -292,11 +301,11 @@ export function netHost({ pid, name, profile, onMessage, onPeerChange, onReady, 
           // in the game, so we just point it at the new connection and resend.
           conns.set(msg.pid, conn);
           const existing = NET.peers.find((x) => x.pid === msg.pid);
-          if (existing) Object.assign(existing, { name: msg.name, connected: true });
+          if (existing) Object.assign(existing, { name: msg.name, av: ntAv(msg.av), card: ntCard(msg.card), connected: true });
           else if (NET.peers.length < NET_CONFIG.MAX_PLAYERS) {
             NET.peers.push({
               pid: msg.pid, name: msg.name, rating: msg.rating,
-              games: msg.games, backing: msg.backing, connected: true,
+              games: msg.games, backing: msg.backing, av: ntAv(msg.av), card: ntCard(msg.card), connected: true,
             });
           } else { ntSafeSend(conn, { t: "bye", reason: "full" }); return; }
           onPeerChange?.(NET.peers);
@@ -410,6 +419,7 @@ export function netJoin({ code, pid, name, profile, onMessage, onPeerChange, onR
       ntSafeSend(conn, {
         t: "hello", pid, name,
         rating: profile?.rating, games: profile?.games, backing: profile?.backing,
+        av: ntAv(profile?.av), card: ntCard(profile?.card),
       });
       onReady?.(code.toUpperCase());
     });

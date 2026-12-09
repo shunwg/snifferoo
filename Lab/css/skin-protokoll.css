@@ -785,3 +785,27 @@
    360 px in English). The word breaks only between words now: if it does not fit beside the
    notebook it drops under it whole, and only a word wider than the whole card may still wrap. */
 [data-skin="protokoll"] .card:has(> .ts-sketchwrap) .word { word-break: normal; overflow-wrap: normal; clear: none; }
+
+/* Your look, the player card, the track record: paper, ink and the gold hairline. */
+[data-skin="protokoll"] .t3-portrait, [data-skin="protokoll"] .t3-wait { background: var(--pk-eik2); }
+[data-skin="protokoll"] .t3-portrait { border-radius: var(--pk-radius-plate); border: var(--pk-stroke-gold) solid var(--pk-blekk); }
+[data-skin="protokoll"] .av-h { font: 700 15px var(--pk-font-body); color: var(--pk-blekk); }
+[data-skin="protokoll"] .av-sw { border-color: var(--pk-blekk); }
+[data-skin="protokoll"] .av-sw.on, [data-skin="protokoll"] .av-sw:focus-visible { outline-color: var(--pk-asur); }
+[data-skin="protokoll"] .avphoto-card, [data-skin="protokoll"] .pcard {
+  background: var(--pk-papir); color: var(--pk-blekk); border-top: var(--pk-stroke-gold) solid var(--pk-blekk); border-radius: 14px 14px 0 0;
+}
+[data-skin="protokoll"] .avphoto-card h3, [data-skin="protokoll"] .pcard h3, [data-skin="protokoll"] .phead-name { font: 400 22px var(--pk-font-display); color: var(--pk-blekk); }
+[data-skin="protokoll"] .form-bar { fill: var(--pk-papir-linje); }
+[data-skin="protokoll"] .form-bar.hi { fill: var(--pk-asur); }
+[data-skin="protokoll"] .form-mid { stroke: var(--pk-blekk2); }
+[data-skin="protokoll"] .pstats dt, [data-skin="protokoll"] .card .pstats dt { color: var(--pk-blekk2); }
+[data-skin="protokoll"] .track li, [data-skin="protokoll"] .rosterbtn { border-bottom-color: var(--pk-papir-linje); }
+[data-skin="protokoll"] .rosterbtn:focus-visible, [data-skin="protokoll"] .pchip-btn:focus-visible { outline-color: var(--pk-asur); }
+[data-skin="protokoll"] .pchip-btn .t3-bust { margin-right: 4px; }
+[data-skin="protokoll"] .card .form-bar { fill: var(--pk-papir-linje); }
+[data-skin="protokoll"] .card .form-bar.hi { fill: var(--pk-asur); }
+[data-skin="protokoll"] .card .form-mid { stroke: var(--pk-blekk2); }
+[data-skin="protokoll"] .card .track li, [data-skin="protokoll"] .card .rosterbtn { border-bottom-color: var(--pk-papir-linje); }
+[data-skin="protokoll"] .card .t3-bust, [data-skin="protokoll"] .card .t3-wait { background: var(--pk-eik2); }
+[data-skin="protokoll"] .avphoto-card input[type=range] { accent-color: var(--pk-asur); }

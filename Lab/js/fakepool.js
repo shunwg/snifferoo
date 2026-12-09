@@ -75,12 +75,22 @@ const STOP = {
 };
 
 /** Lowercased 4+ character non-stopword tokens — the words that carry meaning. */
+// Memoised: closeness() asks for every candidate's words on every pick, and an
+// 800-card deck made that ~2.5 ms a pick (the parity gate runs 240 000 of them).
+// Callers only read the Set, so sharing one per (lang, text) is safe.
+const CW_CACHE = new Map();
+const CW_CACHE_MAX = 4096;
 export function contentWords(text, lang = "nb") {
+  const key = `${lang}\u0000${text ?? ""}`;
+  const hit = CW_CACHE.get(key);
+  if (hit) return hit;
   const stop = STOP[lang] ?? STOP.nb;
   const out = new Set();
   for (const raw of String(text ?? "").toLowerCase().split(/[^a-zæøåäöéèüA-Z]+/)) {
     if (raw.length >= 4 && !stop.has(raw)) out.add(raw);
   }
+  if (CW_CACHE.size >= CW_CACHE_MAX) CW_CACHE.clear();
+  CW_CACHE.set(key, out);
   return out;
 }
 

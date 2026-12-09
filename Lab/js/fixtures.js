@@ -29,6 +29,8 @@ function fxMakeG(overrides = {}) {
       pid: `fx:${i}`,          // fixtures are posed, never networked
       kind: "human",
     })),
+    // Åse and Jonas made their own look; Markus and Ingrid kept their seat's.
+    avatars: ["s1h6c7b0g1", null, null, "s5h9c0b1g0"],
     target: 15,
     theme: "salongen",
     round: 2,
@@ -226,8 +228,10 @@ export const FIXTURES = [
   // 19+ are the numbers added by the v1.1 work (PRD §2.1). PROFILE renders from
   // the live career profile in ui.js rather than from `u`, because a career
   // outlives any single game — under snap-screens that is always a fresh 1000.
+  // Posed with a career (fxProfile, never saved), so the track record, the form line
+  // and the roster are reviewable rather than a fresh 1000 with nothing under it.
   { id: "19", screen: "PROFILE", name: "Profilen din",
-    make: () => ({ u: { rulesReturn: "HOME" }, g: null }) },
+    make: () => ({ u: { rulesReturn: "HOME", fxProfile: fxCareer() }, g: null }) },
 
   // The lobby screens read NET.peers, which fixtures.js cannot import (net.js
   // owns a live Peer). Tools/snap-screens.mjs therefore poses them via the
@@ -260,7 +264,32 @@ export const FIXTURES = [
   // screen nobody can currently reach is exactly what the gallery is for.
   { id: "25", screen: "SIGNIN", name: "Logg inn",
     make: () => ({ u: {}, g: null }) },
+
+  // 26: your own look, reached from the profile. Posed mid-edit (a new hairstyle not
+  // saved yet), so the Save button is live, on the "Lur" expression.
+  { id: "26", screen: "AVATAR", name: "Utseendet ditt",
+    make: () => ({ u: { rulesReturn: "HOME", fxProfile: fxCareer(), avDraft: { s: 1, h: 9, c: 7, b: 0, g: 1 }, avFace: "lur" }, g: null }) },
 ];
+
+// A career with something on it: 31 games, most of them rated, a roster from one-phone
+// nights. Dates are fixed so the posed screen never changes from run to run.
+function fxCareer() {
+  const rows = [[2, 5, 11, "net", 9], [1, 4, 15, "net", 14], [3, 4, 9, "bot"], [1, 6, 16, "net", 11], [4, 5, 7, "net", -12],
+    [2, 4, 12, "bord"], [1, 5, 15, "net", 10], [2, 3, 13, "net", 4], [1, 4, 16, "bot"], [2, 5, 14, "net", 6]];
+  const history = rows.map(([p, k, pts, m, d], i) => ({
+    t: `2026-11-${String(10 + i * 2).padStart(2, "0")}`, k, p, pts, f: 2 + (i % 4), s: 3 + (i % 3), n: 6, m, w: p === 1,
+    ...(d === undefined ? {} : { d, r: 1100 + i * 9 }),
+  }));
+  return {
+    name: "Åse", av: "s1h6c7b0g1", rating: 1186, games: 23, wins: 7, played: 31, won: 9, backing: 41,
+    seen: 52, rounds: 88, best: 1214, history,
+    roster: {
+      jonas: { name: "Jonas", av: "s5h9c0b1g0", rating: 1072, games: 6, played: 6, won: 2, backing: 9, seen: 14, rounds: 30, best: 1080, history: [], at: 3 },
+      ingrid: { name: "Ingrid", av: null, rating: 1018, games: 6, played: 6, won: 1, backing: 5, seen: 11, rounds: 30, best: 1031, history: [], at: 2 },
+      markus: { name: "Markus", av: null, rating: 930, games: 5, played: 5, won: 0, backing: 3, seen: 6, rounds: 25, best: 1000, history: [], at: 1 },
+    },
+  };
+}
 
 // A posed lobby roster. Åse hosts; the last seat is deliberately disconnected so
 // the "borte" state is reviewable rather than theoretical.
@@ -268,6 +297,10 @@ function fxLobby(n) {
   return fxNames.slice(0, n).map((name, i) => ({
     pid: `fx:${i}`, name, rating: [1240, 1005, 980, 1512][i] ?? 1000,
     games: [42, 8, 3, 77][i] ?? 0, nose: 0, connected: i !== n - 1,
+    av: ["s1h6c7b0g1", null, null, "s5h9c0b1g0"][i] ?? null,
+    card: { ry: [1150, 812, 650, 1430][i] ?? 650, rated: [42, 8, 3, 77][i] ?? 0, played: [48, 9, 3, 80][i] ?? 0,
+      won: [14, 2, 0, 31][i] ?? 0, form: [[80, 100, 50, 75, 100], [25, 50], [0], [100, 100, 67, 100, 75]][i] ?? [], fooled: [61, 7, 1, 120][i] ?? 0,
+      seenPct: [58, 40, null, 66][i] ?? null, podiumPct: [71, 44, null, 88][i] ?? null },
   }));
 }
 

@@ -210,6 +210,41 @@
    243.2
   ]
  ],
+ "res": 1.5,
+ "bustPx": 320,
+ "kit": {
+  "faces": [
+   "pokerfjes",
+   "lur",
+   "mistenksom",
+   "sjokk",
+   "ler",
+   "svett",
+   "tenker"
+  ],
+  "hair": [
+   "band",
+   "crop",
+   "swoop",
+   "mop",
+   "bob",
+   "long",
+   "bun",
+   "braids",
+   "curls",
+   "afro"
+  ],
+  "beard": [
+   "stubble",
+   "moustache",
+   "goatee",
+   "full"
+  ],
+  "glasses": [
+   "round",
+   "square"
+  ]
+ },
  "board": {
   "region": [
    143.1,
@@ -249,9 +284,9 @@
   "land": 0.88,
   "crop": [
    345,
-   203,
+   202,
    375,
-   357
+   358
   ]
  }
 }

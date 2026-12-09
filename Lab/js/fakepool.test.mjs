@@ -40,6 +40,14 @@ test("contentWords keeps 4+ char meaning words and drops stopwords", () => {
   assert.ok(!w.has("mål"), "dropped a 3-char token");
 });
 
+test("contentWords is memoised per language without changing the answer", () => {
+  const a = contentWords("Gammelt mål for ved som brukt til fyring", "nb");
+  const b = contentWords("Gammelt mål for ved som brukt til fyring", "nb");
+  assert.equal(a, b);
+  assert.deepEqual([...a], ["fyring"]);
+  assert.notEqual(contentWords("rope used especially", "en"), contentWords("rope used especially", "nb"));
+});
+
 test("contentWords is language-aware", () => {
   assert.ok(!contentWords("A kind of thing used especially for rope", "en").has("especially"));
   // 'especially' is not a Norwegian stopword, so nb keeps it — proving the switch works

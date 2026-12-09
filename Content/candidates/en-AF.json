@@ -1,0 +1,1412 @@
+[
+  {
+    "prompt": "abecedarian",
+    "truth": "Someone still learning their ABCs – or a poem whose lines march in order from A to Z.",
+    "difficulty": 2,
+    "def": "Someone who is learning the alphabet. / A work which uses words or lines in alphabetical order."
+  },
+  {
+    "prompt": "acedia",
+    "truth": "Spiritual sloth – the medieval monk's sin of being simply too bored to care about anything.",
+    "difficulty": 2,
+    "def": "Spiritual or mental sloth."
+  },
+  {
+    "prompt": "adscititious",
+    "truth": "Tacked on from outside rather than part of a thing's true nature, like the parsley on a plate.",
+    "difficulty": 2,
+    "def": "Derived or acquired from something extrinsic; not part of the real, inherent, or essential nature of a thing."
+  },
+  {
+    "prompt": "advowson",
+    "truth": "The legal right to pick the next vicar whenever a parish church falls vacant.",
+    "difficulty": 2,
+    "def": "(ecclesiastical law) The right to present a nominee to a vacant ecclesiastical benefice or church office."
+  },
+  {
+    "prompt": "agnail",
+    "truth": "The torn, sore little flap of skin beside a fingernail – a hangnail's crankier old name.",
+    "difficulty": 2,
+    "def": "Torn skin near a toenail or fingernail."
+  },
+  {
+    "prompt": "ailurophile",
+    "truth": "A devoted cat lover – the sort who has firm opinions about brands of tuna.",
+    "difficulty": 1,
+    "def": "A person with ailurophilia; a cat-lover."
+  },
+  {
+    "prompt": "alate",
+    "truth": "Having wings – said of insects such as the flying ants that swarm on a muggy summer day.",
+    "difficulty": 2,
+    "def": "Having winglike extensions or parts; winged."
+  },
+  {
+    "prompt": "alembic",
+    "truth": "An alchemist's still: two vessels joined by a tube, for purifying liquids by distillation.",
+    "difficulty": 2,
+    "def": "An early chemical apparatus, consisting of two retorts connected by a tube, used to purify substances by distillation"
+  },
+  {
+    "prompt": "alewife",
+    "truth": "A woman who kept an alehouse – and, confusingly, also a herring-like North American fish.",
+    "difficulty": 2,
+    "def": "A woman who keeps an alehouse. / A migrating North American fish, Alosa pseudoharengus."
+  },
+  {
+    "prompt": "alliaceous",
+    "truth": "Smelling or tasting of garlic or onion – a polite way to describe your breath after dinner.",
+    "difficulty": 2,
+    "def": "Smelling or tasting of garlic or onion."
+  },
+  {
+    "prompt": "alpenglow",
+    "truth": "The rosy glow that lights up snowy mountain peaks around sunrise and sunset.",
+    "difficulty": 1,
+    "def": "A rosy or reddish glow seen during sunset or sunrise on the summits of mountains, especially snow-covered mountains on the…"
+  },
+  {
+    "prompt": "amanuensis",
+    "truth": "A person employed to write down what someone else dictates – voice-to-text with a pulse.",
+    "difficulty": 1,
+    "def": "One employed to take dictation, or copy manuscripts."
+  },
+  {
+    "prompt": "amphisbaena",
+    "truth": "A mythical serpent with a head at each end, so it can slither off in either direction.",
+    "difficulty": 3,
+    "def": "A mythical serpent having a head at each end of its body, able to move in either direction."
+  },
+  {
+    "prompt": "anabiosis",
+    "truth": "Suspended animation – a creature shutting down to survive a drought, then reviving later.",
+    "difficulty": 2,
+    "def": "A state of suspended animation, especially during extreme drought; the act of recovering from this state."
+  },
+  {
+    "prompt": "anagnorisis",
+    "truth": "The moment in a play when the hero finally realises the truth – the great 'oh no' of drama.",
+    "difficulty": 2,
+    "def": "The moment in the plot of a drama in which the hero makes a discovery that explains previously unexplained events or…"
+  },
+  {
+    "prompt": "anfractuous",
+    "truth": "Full of twists and turns – a winding mountain road, or a winding argument.",
+    "difficulty": 2,
+    "def": "Sinuous, twisty, winding."
+  },
+  {
+    "prompt": "anserine",
+    "truth": "Goose-like – and, by rather unkind extension, silly.",
+    "difficulty": 2,
+    "def": "Pertaining to a goose or geese; gooselike. / Silly, foolish, stupid."
+  },
+  {
+    "prompt": "anthelion",
+    "truth": "A rare, faint white halo seen in the sky directly opposite the sun.",
+    "difficulty": 2,
+    "def": "A faint, white halo rarely seen in the sky opposite the sun on the parhelic circle"
+  },
+  {
+    "prompt": "antimacassar",
+    "truth": "A cloth on the back of an armchair to protect it from greasy Victorian hair oil.",
+    "difficulty": 1,
+    "def": "A cover for the back or arms of a chair or sofa, originally to prevent them from being soiled by macassar oil."
+  },
+  {
+    "prompt": "aphesis",
+    "truth": "Losing the unstressed first vowel of a word – how 'esquire' slimmed down to 'squire'.",
+    "difficulty": 2,
+    "def": "The loss of the initial unstressed vowel of a word."
+  },
+  {
+    "prompt": "aposiopesis",
+    "truth": "Breaking off mid-sentence for dramatic effect, as in 'Why, you little –'",
+    "difficulty": 2,
+    "def": "An abrupt breaking-off in speech, often indicated in print using an ellipsis (…) or an em dash (—)."
+  },
+  {
+    "prompt": "apotropaic",
+    "truth": "Meant to ward off evil, like a horseshoe above the door or garlic on the windowsill.",
+    "difficulty": 2,
+    "def": "(mysticism) Intended to ward off evil."
+  },
+  {
+    "prompt": "aptronym",
+    "truth": "A name perfectly suited to its owner – a baker called Mr Bun, a sprinter called Miss Swift.",
+    "difficulty": 2,
+    "def": "A name that is aptly suited to its owner."
+  },
+  {
+    "prompt": "arbalest",
+    "truth": "A heavy medieval crossbow – or the soldier who fired it.",
+    "difficulty": 2,
+    "def": "A crossbow. / A crossbowman."
+  },
+  {
+    "prompt": "arctophile",
+    "truth": "Someone devoted to teddy bears, usually with a shelf groaning under a whole collection.",
+    "difficulty": 3,
+    "def": "Someone who has a fondness for teddy bears, usually a collector of them."
+  },
+  {
+    "prompt": "arras",
+    "truth": "A rich wall tapestry – in old plays, the perfect place for an eavesdropper to hide.",
+    "difficulty": 2,
+    "def": "A tapestry or wall hanging."
+  },
+  {
+    "prompt": "aspergillum",
+    "truth": "A brush or perforated wand used to sprinkle holy water over a congregation.",
+    "difficulty": 2,
+    "def": "An implement, in the form of a brush, or of a rod with a perforated container, for sprinkling holy water; a holy water sprinkler."
+  },
+  {
+    "prompt": "assart",
+    "truth": "The old offence of grubbing up a forest's trees and thickets to make room for crops.",
+    "difficulty": 2,
+    "def": "The act or offence of grubbing up trees and bushes, and thus destroying the thickets or coverts of a forest."
+  },
+  {
+    "prompt": "asterism",
+    "truth": "A star pattern that isn't an official constellation – the Plough is the famous one.",
+    "difficulty": 2,
+    "def": "(constellation) An unofficial constellation (small group of stars that forms a visible pattern)."
+  },
+  {
+    "prompt": "astrobleme",
+    "truth": "The ancient scar left on the Earth's surface by a meteorite or comet strike.",
+    "difficulty": 2,
+    "def": "A pit-like structure created by an impacting meteoroid, asteroid or comet."
+  },
+  {
+    "prompt": "atlatl",
+    "truth": "A spear-throwing stick that lets a hunter fling a dart far harder than by arm alone.",
+    "difficulty": 3,
+    "def": "A spearthrower consisting of a wooden stick with a thong or perpendicularly protruding hook on the rear end that grips a grove…"
+  },
+  {
+    "prompt": "atrabilious",
+    "truth": "Gloomy and bad-tempered – literally, suffering from a surplus of black bile.",
+    "difficulty": 2,
+    "def": "Characterized by melancholy. / Having an excess of black bile."
+  },
+  {
+    "prompt": "aubade",
+    "truth": "A morning song – often two lovers grumbling that dawn has come far too soon.",
+    "difficulty": 2,
+    "def": "A morning love song; a song of lovers parting in the morning."
+  },
+  {
+    "prompt": "audile",
+    "truth": "A person whose mind's eye is really a mind's ear: they think in sounds, not pictures.",
+    "difficulty": 2,
+    "def": "A person whose mental imagery consists of sounds."
+  },
+  {
+    "prompt": "aumbry",
+    "truth": "A locked cupboard set into a church wall to keep the sacred vessels and books.",
+    "difficulty": 2,
+    "def": "A cupboard or storage area in a church to hold books, communion vessels, vestments, etc.; an armarium."
+  },
+  {
+    "prompt": "autotomy",
+    "truth": "Deliberately shedding a body part to escape danger, like a crab dropping a claw.",
+    "difficulty": 2,
+    "def": "The spontaneous removal of a limb, tail etc, especially by some invertebrates as a self-defense mechanism."
+  },
+  {
+    "prompt": "avulsion",
+    "truth": "When a river suddenly abandons its old channel and carves itself a brand-new one.",
+    "difficulty": 2,
+    "def": "An abrupt change in the course of a river, typically from one channel to another"
+  },
+  {
+    "prompt": "axilla",
+    "truth": "The armpit, as your doctor would put it.",
+    "difficulty": 1,
+    "def": "The armpit, or the cavity beneath the junction of the arm and shoulder."
+  },
+  {
+    "prompt": "bafflegab",
+    "truth": "Pompous, impenetrable jargon – the native tongue of contracts, forms and small print.",
+    "difficulty": 3,
+    "def": "Pretentious, incomprehensible, or overly technical language, especially legal or bureaucratic jargon."
+  },
+  {
+    "prompt": "banausic",
+    "truth": "Merely practical and utilitarian – useful, perhaps, but utterly devoid of culture.",
+    "difficulty": 2,
+    "def": "Uncultured, unrefined, utilitarian."
+  },
+  {
+    "prompt": "bandobast",
+    "truth": "Organisation and arrangements – getting every last detail sorted before the big day.",
+    "difficulty": 3,
+    "def": "A system or discipline; organisation, arrangement, preparation."
+  },
+  {
+    "prompt": "barbican",
+    "truth": "A fortified tower guarding the entrance to a castle or walled town.",
+    "difficulty": 1,
+    "def": "A tower at the entrance to a castle or fortified town"
+  },
+  {
+    "prompt": "bastinado",
+    "truth": "An old punishment: beating the bare soles of someone's feet with a stick.",
+    "difficulty": 2,
+    "def": "Beating the bare soles of the feet with a stick: a form of corporal punishment used primarily within prisons in various…"
+  },
+  {
+    "prompt": "battels",
+    "truth": "At Oxford, the bill a college charges for your board and lodging.",
+    "difficulty": 3,
+    "def": "(Oxford University, chiefly in the plural) Fees charged by a college for accommodation and living expenses."
+  },
+  {
+    "prompt": "battledore",
+    "truth": "The racket in an old shuttlecock game – or a child's board for learning the alphabet.",
+    "difficulty": 2,
+    "def": "The racket used in this game. / A child's hornbook for learning the alphabet."
+  },
+  {
+    "prompt": "beadsman",
+    "truth": "A poor man given free lodging on condition that he prayed for the soul of his benefactor.",
+    "difficulty": 2,
+    "def": "A poor man, supported in a beadhouse, and required to pray for the soul of its founder; an almsman."
+  },
+  {
+    "prompt": "bedizen",
+    "truth": "To deck someone out in gaudy, showy and thoroughly tasteless finery.",
+    "difficulty": 2,
+    "def": "To ornament something in showy, tasteless, or gaudy finery."
+  },
+  {
+    "prompt": "beestings",
+    "truth": "The first, extra-rich milk a cow gives just after her calf is born.",
+    "difficulty": 3,
+    "def": "The first milk drawn from an animal (especially a cow) after it has given birth."
+  },
+  {
+    "prompt": "bezoar",
+    "truth": "A hard hairball or lump of undigested matter found in an animal's gut.",
+    "difficulty": 1,
+    "def": "A mass, usually of hair or undigested vegetable matter, found in an animal's intestines; a hairball."
+  },
+  {
+    "prompt": "bibcock",
+    "truth": "An outdoor tap built for screwing a garden hose onto.",
+    "difficulty": 3,
+    "def": "An appliance allowing the provision of hose connections outside of buildings."
+  },
+  {
+    "prompt": "bibliomancy",
+    "truth": "Telling the future by opening a book at random and reading whatever your eye lands on.",
+    "difficulty": 2,
+    "def": "Divination by interpreting a passage chosen at random from a book, especially from the Bible."
+  },
+  {
+    "prompt": "bilboes",
+    "truth": "A long iron bar with sliding shackles, locked around prisoners' ankles.",
+    "difficulty": 2,
+    "def": "An iron bar fitting around the ankles of prisoners, and having sliding shackles."
+  },
+  {
+    "prompt": "billycock",
+    "truth": "A round-crowned felt hat, a close cousin of the bowler.",
+    "difficulty": 2,
+    "def": "A felt hat with a rounded crown, similar to a bowler."
+  },
+  {
+    "prompt": "bindlestiff",
+    "truth": "A tramp who carries his bedroll and belongings in a bundle on his back.",
+    "difficulty": 2,
+    "def": "A tramp (hobo) who carries a bedroll or a bundle of possessions."
+  },
+  {
+    "prompt": "blatherskite",
+    "truth": "Someone who talks endless nonsense – a world-class blusterer.",
+    "difficulty": 2,
+    "def": "A voluble purveyor of nonsense; a blusterer."
+  },
+  {
+    "prompt": "blunge",
+    "truth": "To mix clay and water together, the potter's first messy step.",
+    "difficulty": 3,
+    "def": "To mix clay and water."
+  },
+  {
+    "prompt": "bocage",
+    "truth": "Woodland or thicket – and, rather unexpectedly, an old tax on wood.",
+    "difficulty": 2,
+    "def": "A place set with trees or mass of shrubbery, a grove or thicket. / A tax on wood."
+  },
+  {
+    "prompt": "boffola",
+    "truth": "A gag so daft it gets a roaring belly laugh.",
+    "difficulty": 3,
+    "def": "A coarse or farcical gag; a joke provoking hearty laughter."
+  },
+  {
+    "prompt": "boggart",
+    "truth": "A spiteful little local spirit that haunts gloomy places – or anything that makes a horse take fright.",
+    "difficulty": 1,
+    "def": "A bogey: a ghost, goblin, or other hostile supernatural creature, especially a small local spirit haunting gloomy places or… / Any real or imagined thing which prompts a horse to boggle (take fright)."
+  },
+  {
+    "prompt": "bolide",
+    "truth": "A spectacularly bright meteor – a fireball streaking across the sky.",
+    "difficulty": 2,
+    "def": "An extremely bright meteor."
+  },
+  {
+    "prompt": "bombilate",
+    "truth": "To hum or buzz, like a bee trapped in a jam jar.",
+    "difficulty": 2,
+    "def": "To hum or buzz."
+  },
+  {
+    "prompt": "bonce",
+    "truth": "Slang for your head – the thing you're told to use after doing something daft.",
+    "difficulty": 1,
+    "def": "(British slang) the human head"
+  },
+  {
+    "prompt": "borborygmus",
+    "truth": "The rumbling gurgle of gas making its way through your intestines.",
+    "difficulty": 3,
+    "def": "A rumbling sound made by the movement of gas in the intestines."
+  },
+  {
+    "prompt": "bosky",
+    "truth": "Thick with bushes and trees – or, in old slang, a little bit tipsy.",
+    "difficulty": 2,
+    "def": "Having abundant bushes, shrubs or trees. / Drunk; inebriated"
+  },
+  {
+    "prompt": "bothy",
+    "truth": "A small, basic cottage in remote country, shared by farmhands or labourers.",
+    "difficulty": 1,
+    "def": "A small cottage, especially one for communal use in remote areas by labourers or farmhands."
+  },
+  {
+    "prompt": "boustrophedon",
+    "truth": "Writing that runs left to right, then right to left, back and forth like an ox ploughing a field.",
+    "difficulty": 2,
+    "def": "(of writing) Writing that is right-to-left and left-to-right on alternate lines."
+  },
+  {
+    "prompt": "brannigan",
+    "truth": "A boozy binge – or the brawl that so often follows one.",
+    "difficulty": 2,
+    "def": "Binge, bender, booze-up (where alcohol is drunk) / Brawl, fight"
+  },
+  {
+    "prompt": "breeching",
+    "truth": "The ceremony of putting a small boy into his very first pair of trousers.",
+    "difficulty": 3,
+    "def": "The ceremony of dressing a boy in trousers for the first time."
+  },
+  {
+    "prompt": "brummagem",
+    "truth": "Cheap, showy and flashy – all sparkle, no substance.",
+    "difficulty": 3,
+    "def": "Cheap and showy; meretricious."
+  },
+  {
+    "prompt": "buccal",
+    "truth": "To do with the cheek – that DNA swab scraped from inside your mouth is a swab of this kind.",
+    "difficulty": 2,
+    "def": "Of or relating to the cheek or, more rarely, the mouth."
+  },
+  {
+    "prompt": "bumbershoot",
+    "truth": "A jokey old word for an umbrella.",
+    "difficulty": 1,
+    "def": "An umbrella, especially when erroneously seen as a stereotypically English accessory."
+  },
+  {
+    "prompt": "bumbledom",
+    "truth": "The pompous self-importance of petty officials and their rubber stamps.",
+    "difficulty": 2,
+    "def": "Bureaucracy; mannerisms characteristic of pompous, arrogant or pretentious officials."
+  },
+  {
+    "prompt": "bumboat",
+    "truth": "A small boat that ferries supplies out to ships lying at anchor in a harbour.",
+    "difficulty": 3,
+    "def": "A small boat used for carrying provisions to ships lying at anchor in a harbour."
+  },
+  {
+    "prompt": "bumf",
+    "truth": "Pointless paperwork and junk mail – the word originally meant toilet paper.",
+    "difficulty": 1,
+    "def": "Useless papers; now especially official documents, standardized forms, sales and marketing print material, etc. / Toilet paper."
+  },
+  {
+    "prompt": "bummalo",
+    "truth": "The fish better known as Bombay duck – which is not a duck at all.",
+    "difficulty": 3,
+    "def": "Bombay duck (flesh of the edible lizardfish)"
+  },
+  {
+    "prompt": "buncombe",
+    "truth": "Empty political speechifying, done purely for show and applause.",
+    "difficulty": 2,
+    "def": "(Washington, DC) Bombastic political posturing or oratorical display designed only for show or public applause."
+  },
+  {
+    "prompt": "buttle",
+    "truth": "To work as a butler – opening doors, pouring drinks and raising one disapproving eyebrow.",
+    "difficulty": 3,
+    "def": "To serve as or perform the duties of a butler."
+  },
+  {
+    "prompt": "byre",
+    "truth": "A cowshed.",
+    "difficulty": 1,
+    "def": "A barn, especially one used for keeping cattle in."
+  },
+  {
+    "prompt": "cachinnate",
+    "truth": "To laugh loudly, uncontrollably and far too often.",
+    "difficulty": 2,
+    "def": "To laugh loudly, immoderately, or too often."
+  },
+  {
+    "prompt": "cacoethes",
+    "truth": "An irresistible urge or mania – the itch to do something you really shouldn't.",
+    "difficulty": 2,
+    "def": "Compulsion; mania."
+  },
+  {
+    "prompt": "cacography",
+    "truth": "Handwriting so dreadful that nobody, including the writer, can read it.",
+    "difficulty": 2,
+    "def": "Poor or illegible handwriting."
+  },
+  {
+    "prompt": "calenture",
+    "truth": "A tropical fever in which a sailor sees the sea as green meadows and longs to jump in.",
+    "difficulty": 2,
+    "def": "A delirium occurring from such symptoms, in which a stricken sailor pictures the sea as grassy meadows and wishes to dive…"
+  },
+  {
+    "prompt": "caltrop",
+    "truth": "A small spiked metal star scattered on the ground so one spike always points up.",
+    "difficulty": 1,
+    "def": "A small, metal object with spikes arranged so that, when thrown onto the ground, one always faces up as a threat to…"
+  },
+  {
+    "prompt": "camarilla",
+    "truth": "A secretive clique of scheming advisers whispering in a ruler's ear.",
+    "difficulty": 2,
+    "def": "A secret, usually sinister, group of conspiring advisors close to the leadership; a cabal."
+  },
+  {
+    "prompt": "camelopard",
+    "truth": "An old name for the giraffe, which was thought to look like a camel crossed with a leopard.",
+    "difficulty": 3,
+    "def": "A giraffe."
+  },
+  {
+    "prompt": "canaille",
+    "truth": "The rabble, the riff-raff – and, oddly enough, also a kind of inferior flour.",
+    "difficulty": 2,
+    "def": "(chiefly in the plural) The lowest class of people; the rabble; the vulgar. / Shorts or inferior flour."
+  },
+  {
+    "prompt": "cantrip",
+    "truth": "A witch's spell or a little bit of magical mischief.",
+    "difficulty": 2,
+    "def": "A spell or incantation; a trifling magic trick."
+  },
+  {
+    "prompt": "capriole",
+    "truth": "A leap in which a horse springs straight up on the spot and kicks out its hind legs.",
+    "difficulty": 2,
+    "def": "A leap that a horse makes with all fours, upwards only, without advancing, but with a kick or jerk of the hind legs when at…"
+  },
+  {
+    "prompt": "carminative",
+    "truth": "A remedy that helps your stomach let out trapped wind.",
+    "difficulty": 2,
+    "def": "A drug or substance that induces the releasing of gas from the digestive tract"
+  },
+  {
+    "prompt": "caryatid",
+    "truth": "A column carved in the shape of a woman, holding up the roof on her head.",
+    "difficulty": 1,
+    "def": "A sculpted female figure serving as an architectural element, used as a support for entablature."
+  },
+  {
+    "prompt": "catafalque",
+    "truth": "The ornate platform on which a coffin rests or is carried during a grand funeral.",
+    "difficulty": 1,
+    "def": "A platform used to display or convey a coffin during a funeral, often ornate."
+  },
+  {
+    "prompt": "catholicon",
+    "truth": "A supposed cure for absolutely everything.",
+    "difficulty": 3,
+    "def": "A supposed universal remedy."
+  },
+  {
+    "prompt": "cerumen",
+    "truth": "Earwax, as a doctor would politely call it.",
+    "difficulty": 2,
+    "def": "Earwax"
+  },
+  {
+    "prompt": "chalybeate",
+    "truth": "Iron-rich mineral water, a fashionable cure-all in the days of spa towns.",
+    "difficulty": 3,
+    "def": "A mineral water containing iron, a voguish general remedy during the 17th-19th century."
+  },
+  {
+    "prompt": "charivari",
+    "truth": "A mock serenade of banging pots and pans outside a newlywed couple's window.",
+    "difficulty": 2,
+    "def": "The noisy banging of pots and pans as a mock serenade to a newly married couple, or similar occasion."
+  },
+  {
+    "prompt": "chatelaine",
+    "truth": "A decorative chain worn at the waist, dangling keys, scissors and a handkerchief.",
+    "difficulty": 2,
+    "def": "A chain or clasp worn at the waist by women with handkerchief, keys, etc., attached, supposed to resemble the chain of keys…"
+  },
+  {
+    "prompt": "cheechako",
+    "truth": "A newcomer to Alaska or the Yukon – originally a greenhorn of the gold rush.",
+    "difficulty": 3,
+    "def": "Someone new to Alaska or the Yukon; originally, a gold rush newcomer."
+  },
+  {
+    "prompt": "chiasmus",
+    "truth": "Flipping a phrase back on itself, as in 'Eat to live – don't live to eat.'",
+    "difficulty": 2,
+    "def": "An inversion of the relationship between the elements of phrases."
+  },
+  {
+    "prompt": "chthonic",
+    "truth": "Living in or under the earth – like the gods of the underworld.",
+    "difficulty": 1,
+    "def": "Dwelling within or under the earth."
+  },
+  {
+    "prompt": "cicisbeo",
+    "truth": "In 18th-century Italy, a gallant gentleman who escorted and served a noble lady.",
+    "difficulty": 2,
+    "def": "(18th century Italy) A knightly servant of a high-born lady."
+  },
+  {
+    "prompt": "claque",
+    "truth": "A crowd paid to clap – or to boo – at a performance.",
+    "difficulty": 2,
+    "def": "A group of people hired to attend a performance and to either applaud or boo."
+  },
+  {
+    "prompt": "clepsydra",
+    "truth": "An ancient water clock.",
+    "difficulty": 2,
+    "def": "A water clock, especially as used in the ancient world."
+  },
+  {
+    "prompt": "clowder",
+    "truth": "A group of cats.",
+    "difficulty": 2,
+    "def": "A group of cats or other small felines."
+  },
+  {
+    "prompt": "clyster",
+    "truth": "An old-fashioned enema – a favourite cure-all of doctors in powdered wigs.",
+    "difficulty": 2,
+    "def": "A medicine applied via the rectum; an enema or suppository."
+  },
+  {
+    "prompt": "cockalorum",
+    "truth": "A small but self-important person full of empty boasts – also a leapfrog-like game.",
+    "difficulty": 3,
+    "def": "A menial yet self-important person; a person who makes empty boasts. / A game similar to leapfrog."
+  },
+  {
+    "prompt": "cockshy",
+    "truth": "A fairground game of hurling things at prizes perched on sticks.",
+    "difficulty": 3,
+    "def": "A game in which trinkets are set upon sticks, to be thrown at by the players; so called from an ancient popular sport which…"
+  },
+  {
+    "prompt": "colcannon",
+    "truth": "An Irish dish of mashed potato mixed with cabbage or kale.",
+    "difficulty": 1,
+    "def": "A traditional Irish dish made from mashed potatoes and cabbage or kale, with scallions, butter, salt and pepper added."
+  },
+  {
+    "prompt": "compurgation",
+    "truth": "Clearing an accused person because enough people swore oaths that they were innocent.",
+    "difficulty": 2,
+    "def": "Acquitting someone from a formal charge or accusation following the sworn oaths of a number of other people; vindication."
+  },
+  {
+    "prompt": "coney",
+    "truth": "A gullible simpleton, easily fooled – or, more often, a rabbit.",
+    "difficulty": 2,
+    "def": "A simpleton; one who may be taken in by a cony-catcher. / A rabbit, especially the European rabbit, Oryctolagus cuniculus (formerly known as Lepus cuniculus)."
+  },
+  {
+    "prompt": "coracle",
+    "truth": "A small round boat of wicker and hides – basically a floating basket with a paddle.",
+    "difficulty": 1,
+    "def": "A small circular or oblong boat made of wickerwork and made watertight with hides or pitch, propelled and steered with a…"
+  },
+  {
+    "prompt": "cordwainer",
+    "truth": "A shoemaker.",
+    "difficulty": 2,
+    "def": "A shoemaker."
+  },
+  {
+    "prompt": "corposant",
+    "truth": "A ghostly glow of electricity crackling on a ship's mast – also called St Elmo's fire.",
+    "difficulty": 2,
+    "def": "An electrical discharge accompanied by a corona of ionization in the surrounding atmosphere"
+  },
+  {
+    "prompt": "costard",
+    "truth": "A big cooking apple – and, in old slang, a person's head.",
+    "difficulty": 2,
+    "def": "A large cooking apple. / The human head."
+  },
+  {
+    "prompt": "costermonger",
+    "truth": "A street seller of fruit and vegetables, trading from a barrow.",
+    "difficulty": 1,
+    "def": "A trader who sells fruit and vegetables from a cart or barrow in the street."
+  },
+  {
+    "prompt": "coulrophobia",
+    "truth": "A fear of clowns.",
+    "difficulty": 1,
+    "def": "The fear of clowns."
+  },
+  {
+    "prompt": "couvade",
+    "truth": "When an expectant father starts developing pregnancy symptoms of his own.",
+    "difficulty": 2,
+    "def": "Sympathetic pregnancy: the involuntary sympathetic experience of the husband of symptoms of his wife's pregnancy, such as…"
+  },
+  {
+    "prompt": "crambo",
+    "truth": "A guessing game where you hunt for a secret word using rhyming clues.",
+    "difficulty": 2,
+    "def": "A guessing game in which players guess words that rhyme with a clue word, seeking a word that is kept secret or concealed."
+  },
+  {
+    "prompt": "crannog",
+    "truth": "An artificial island built in a lake to live on, in old Scotland and Ireland.",
+    "difficulty": 2,
+    "def": "An artificial island, used in prehistoric and medieval times in Scotland and Ireland for dwelling."
+  },
+  {
+    "prompt": "crepuscular",
+    "truth": "Active at dusk and dawn, like bats and deer.",
+    "difficulty": 1,
+    "def": "Active at or around dusk, dawn or twilight."
+  },
+  {
+    "prompt": "cruciverbalist",
+    "truth": "A person who sets or solves crosswords.",
+    "difficulty": 1,
+    "def": "A person who constructs or solves crosswords."
+  },
+  {
+    "prompt": "culch",
+    "truth": "The rubble of shells and stones that young oysters settle on and grow.",
+    "difficulty": 3,
+    "def": "The rocks, crushed shells, and other sea detritus that create an oyster bed, where oyster spawn can attach themselves."
+  },
+  {
+    "prompt": "cutpurse",
+    "truth": "A pickpocket – from the days when purses dangled from belts.",
+    "difficulty": 1,
+    "def": "A thief who steals from others' purses or pockets in public."
+  },
+  {
+    "prompt": "cynosure",
+    "truth": "The centre of everyone's attention – originally the Pole Star that guided sailors.",
+    "difficulty": 2,
+    "def": "Something that is the center of attention; an object that serves as a focal point of attraction and admiration. / (usually capitalized) Ursa Minor or Polaris, the North Star, used as a guide by navigators."
+  },
+  {
+    "prompt": "dandiprat",
+    "truth": "A small, insignificant person – or an old English coin worth three halfpence.",
+    "difficulty": 3,
+    "def": "An insignificant or contemptible person / An English coin worth three half-pence"
+  },
+  {
+    "prompt": "dandle",
+    "truth": "To bounce a baby up and down on your knee.",
+    "difficulty": 1,
+    "def": "To move up and down on one's knee or in one's arms, in affectionate play, as an infant."
+  },
+  {
+    "prompt": "deasil",
+    "truth": "Clockwise – the sunwise way round, long thought to be the lucky direction.",
+    "difficulty": 2,
+    "def": "Clockwise."
+  },
+  {
+    "prompt": "debouch",
+    "truth": "To pour out of a narrow gap into open country, like an army leaving a mountain pass.",
+    "difficulty": 2,
+    "def": "To pour forth from a narrow opening; to emerge from a narrow place like a defile into open country or a wider space."
+  },
+  {
+    "prompt": "decollate",
+    "truth": "To behead – or, far less gruesomely, to separate the sheets of multi-part printer paper.",
+    "difficulty": 2,
+    "def": "To behead. / To separate the copies of multipart computer printout."
+  },
+  {
+    "prompt": "decrepitate",
+    "truth": "To roast a mineral in the fire until it finally stops crackling.",
+    "difficulty": 3,
+    "def": "To roast (a salt or mineral) until it stops crackling in the fire."
+  },
+  {
+    "prompt": "deliquesce",
+    "truth": "To slowly turn to liquid by soaking up moisture from the air.",
+    "difficulty": 2,
+    "def": "To become liquid by absorbing water from the atmosphere."
+  },
+  {
+    "prompt": "demesne",
+    "truth": "The land around a lord's manor that he kept for himself instead of renting out.",
+    "difficulty": 2,
+    "def": "A lord’s chief manor place, with that part of the lands belonging thereto which has not been granted out in tenancy; a house,…"
+  },
+  {
+    "prompt": "demijohn",
+    "truth": "A big, short-necked bottle, often wrapped in wicker.",
+    "difficulty": 1,
+    "def": "A large bottle with a short neck, sometimes with two small handles at the neck, sometimes encased in wickerwork."
+  },
+  {
+    "prompt": "demurrage",
+    "truth": "The fee charged when a ship is kept waiting too long to load or unload.",
+    "difficulty": 2,
+    "def": "Compensation paid for such detention"
+  },
+  {
+    "prompt": "deracinate",
+    "truth": "To tear something up by the roots – or uproot people from their homeland.",
+    "difficulty": 2,
+    "def": "To pull up by the roots; to uproot; to extirpate. / To force (people) from their homeland to a new or foreign location."
+  },
+  {
+    "prompt": "descant",
+    "truth": "A melody sung or played high above the main tune.",
+    "difficulty": 1,
+    "def": "A counterpoint melody sung or played above the theme"
+  },
+  {
+    "prompt": "desuetude",
+    "truth": "The state of no longer being used – where old customs go to gather dust.",
+    "difficulty": 2,
+    "def": "Disuse, obsolescence (for example, the state of a custom that is no longer observed nor practised)."
+  },
+  {
+    "prompt": "dewlap",
+    "truth": "The loose fold of skin swinging under an ox's neck.",
+    "difficulty": 1,
+    "def": "The pendulous skin under the neck of an ox, or a similar feature on any other animal."
+  },
+  {
+    "prompt": "diablerie",
+    "truth": "Witchcraft and sorcery – devilish goings-on.",
+    "difficulty": 2,
+    "def": "Witchcraft, sorcery"
+  },
+  {
+    "prompt": "dimissory",
+    "truth": "Granting someone permission to leave.",
+    "difficulty": 2,
+    "def": "Granting permission to depart."
+  },
+  {
+    "prompt": "dittography",
+    "truth": "A copyist's slip of accidentally writing the same word twice twice.",
+    "difficulty": 2,
+    "def": "The accidental, erroneous act of repeating a word, phrase or combination of letters by a scribe or copyist."
+  },
+  {
+    "prompt": "divagate",
+    "truth": "To wander off – especially from the point of a conversation.",
+    "difficulty": 2,
+    "def": "To stray from a subject or theme."
+  },
+  {
+    "prompt": "dogwatch",
+    "truth": "Either of the two short two-hour watches on board ship between 4 and 8 in the evening.",
+    "difficulty": 2,
+    "def": "Aboard a ship, either of the two short two-hour watches that take place between 4 p.m. and 8 p.m."
+  },
+  {
+    "prompt": "dolmen",
+    "truth": "A prehistoric tomb made of a huge flat capstone balanced on upright stones.",
+    "difficulty": 1,
+    "def": "A prehistoric megalithic tomb consisting of a capstone supported by two or more upright stones, most having originally been…"
+  },
+  {
+    "prompt": "donjon",
+    "truth": "The great fortified tower at the heart of a castle – its keep.",
+    "difficulty": 2,
+    "def": "The fortified tower of a motte or early castle; a keep."
+  },
+  {
+    "prompt": "donnybrook",
+    "truth": "A wild, chaotic free-for-all brawl.",
+    "difficulty": 1,
+    "def": "A brawl or fracas; a scene of chaos."
+  },
+  {
+    "prompt": "doryphore",
+    "truth": "A petty pedant who pounces on every tiny mistake.",
+    "difficulty": 3,
+    "def": "A petty pedant, a person who complains about minor mistakes."
+  },
+  {
+    "prompt": "dotterel",
+    "truth": "A gullible fool – and also a small bird of the plover family.",
+    "difficulty": 3,
+    "def": "A gullible fool. / Any of various small birds in the plover family Charadriidae; sometimes used interchangeably with plover."
+  },
+  {
+    "prompt": "dottle",
+    "truth": "The plug of half-burnt tobacco left at the bottom of a pipe.",
+    "difficulty": 3,
+    "def": "The still burning or wholly burnt tobacco plug in a pipe."
+  },
+  {
+    "prompt": "douceur",
+    "truth": "A little sweetener – a tip or a bribe to get someone on your side.",
+    "difficulty": 2,
+    "def": "A sweetener: a gift offered to sweeten another's attitude, a tip or bribe."
+  },
+  {
+    "prompt": "draff",
+    "truth": "Dregs and swill – the leftover mash fed to pigs.",
+    "difficulty": 2,
+    "def": "Dregs; the wash given to swine or cows; hogwash or waste matter."
+  },
+  {
+    "prompt": "drayman",
+    "truth": "A brewery deliveryman, traditionally driving a cart stacked with barrels.",
+    "difficulty": 1,
+    "def": "A deliveryman for a brewery. / A man who drives drays."
+  },
+  {
+    "prompt": "drogue",
+    "truth": "A float tied to a harpoon line to slow down a whale and stop it diving.",
+    "difficulty": 2,
+    "def": "(whaling) A floating object attached to the end of a harpoon line to slow a whale down and prevent it from diving."
+  },
+  {
+    "prompt": "dubbin",
+    "truth": "A greasy mix of tallow and oil rubbed into leather boots to soften and waterproof them.",
+    "difficulty": 1,
+    "def": "A mixture of tallow and oil used to soften leather, and make it waterproof."
+  },
+  {
+    "prompt": "duenna",
+    "truth": "An older woman who chaperoned a young lady wherever she went.",
+    "difficulty": 2,
+    "def": "A chaperon of a young lady, usually an older woman."
+  },
+  {
+    "prompt": "dunnage",
+    "truth": "Scrap wood or padding wedged around cargo to stop it sliding about.",
+    "difficulty": 2,
+    "def": "Scrap material, often wood, used to fill spaces to prevent the shifting of more valuable items during transport, or underneath…"
+  },
+  {
+    "prompt": "dunnock",
+    "truth": "The hedge sparrow, a small brown bird that skulks under bushes.",
+    "difficulty": 1,
+    "def": "A small European and Asian passerine bird, Prunella modularis; the hedge sparrow or hedge warbler."
+  },
+  {
+    "prompt": "dwale",
+    "truth": "A sleeping potion brewed from deadly nightshade.",
+    "difficulty": 3,
+    "def": "A sleeping-potion, especially one made from belladonna"
+  },
+  {
+    "prompt": "dysphemism",
+    "truth": "Swapping a neutral word for a deliberately rude one – the evil twin of a euphemism.",
+    "difficulty": 2,
+    "def": "The use of a derogatory, offensive or vulgar word or phrase to replace a (more) neutral original."
+  },
+  {
+    "prompt": "earthshine",
+    "truth": "The faint glow on the Moon's dark side – sunlight bounced off the Earth and back again.",
+    "difficulty": 2,
+    "def": "Reflected earthlight visible on the Moon's night side."
+  },
+  {
+    "prompt": "echolalia",
+    "truth": "Automatically repeating words someone has just said to you.",
+    "difficulty": 2,
+    "def": "The immediate, involuntary, and repetitive echoing of words or phrases spoken by another."
+  },
+  {
+    "prompt": "edacious",
+    "truth": "Greedy and ravenous – blessed with a bottomless appetite.",
+    "difficulty": 2,
+    "def": "Having an insatiable appetite; voracious, ravenous, piggish."
+  },
+  {
+    "prompt": "effleurage",
+    "truth": "A massage made of long, smooth, gliding strokes.",
+    "difficulty": 2,
+    "def": "(massage) A form of massage involving smooth strokes of the skin with one's hands."
+  },
+  {
+    "prompt": "effluvium",
+    "truth": "A foul-smelling vapour or gas.",
+    "difficulty": 1,
+    "def": "A gaseous or vaporous emission, especially a foul-smelling one."
+  },
+  {
+    "prompt": "eggcorn",
+    "truth": "A misheard phrase that still sort of makes sense, like 'for all intensive purposes'.",
+    "difficulty": 2,
+    "def": "An idiosyncratic but semantically motivated substitution of a word or phrase for a word or words that sound identical, or…"
+  },
+  {
+    "prompt": "eirenicon",
+    "truth": "A proposal meant to make peace between quarrelling parties.",
+    "difficulty": 2,
+    "def": "A proposal to resolve disputes and reconcile differences in order to advance peace, strengthen or establish unity, or foster…"
+  },
+  {
+    "prompt": "eldritch",
+    "truth": "Weird, eerie and unearthly.",
+    "difficulty": 1,
+    "def": "Unearthly, supernatural, eerie."
+  },
+  {
+    "prompt": "eleemosynary",
+    "truth": "To do with charity and the giving of alms.",
+    "difficulty": 3,
+    "def": "Relating to charity, alms, or almsgiving."
+  },
+  {
+    "prompt": "elenchus",
+    "truth": "Socrates' trick of getting you to agree, step by step, until you contradict yourself.",
+    "difficulty": 2,
+    "def": "A technique of argument associated with Socrates wherein the arguer asks the interlocutor to agree with a series of premises…"
+  },
+  {
+    "prompt": "elutriate",
+    "truth": "To sort fine particles from coarse ones by washing them in an upward-flowing stream.",
+    "difficulty": 2,
+    "def": "To separate great and small particles through an upwardly flowing liquid or vapid stream"
+  },
+  {
+    "prompt": "elver",
+    "truth": "A young eel.",
+    "difficulty": 1,
+    "def": "A young eel."
+  },
+  {
+    "prompt": "elytron",
+    "truth": "The hard wing-case of a beetle, shielding the delicate flying wings beneath.",
+    "difficulty": 2,
+    "def": "A sheath or outer covering, especially around the spinal cord or over the hindwings of certain insects."
+  },
+  {
+    "prompt": "embonpoint",
+    "truth": "Plumpness – a rather elegant word for a well-fed figure.",
+    "difficulty": 2,
+    "def": "Plumpness, stoutness, especially when voluptuous."
+  },
+  {
+    "prompt": "emmet",
+    "truth": "An ant – or, in Cornish dialect, a tourist.",
+    "difficulty": 3,
+    "def": "An ant. / (Cornish dialect) A tourist."
+  },
+  {
+    "prompt": "empyrean",
+    "truth": "The highest heaven, once believed to be a realm of pure fire and light.",
+    "difficulty": 2,
+    "def": "The region of pure light and fire; the highest heaven, where the pure element of fire was supposed by the ancients to exist:…"
+  },
+  {
+    "prompt": "enantiodromia",
+    "truth": "Jung's idea that anything pushed to an extreme eventually turns into its opposite.",
+    "difficulty": 2,
+    "def": "(according to Carl Jung) The principle whereby the superabundance of one force inevitably produces its opposite, as with…"
+  },
+  {
+    "prompt": "enchiridion",
+    "truth": "A handbook or manual – or, rather less helpfully, a dagger.",
+    "difficulty": 2,
+    "def": "A handbook or manual. / A dagger."
+  },
+  {
+    "prompt": "encomium",
+    "truth": "A formal speech or tribute showering someone with praise.",
+    "difficulty": 2,
+    "def": "Warm praise, especially a formal expression of such praise; a tribute."
+  },
+  {
+    "prompt": "enfeoff",
+    "truth": "To hand someone land as a feudal fief.",
+    "difficulty": 2,
+    "def": "To transfer a fief to, to endow with a fief; to put (a person) in legal possession of a freehold interest."
+  },
+  {
+    "prompt": "enfilade",
+    "truth": "A row of doors lined up so that, when open, you can see straight through a string of rooms.",
+    "difficulty": 2,
+    "def": "A series of doors that provide a vista when open."
+  },
+  {
+    "prompt": "entomophagy",
+    "truth": "The eating of insects.",
+    "difficulty": 1,
+    "def": "The eating of insects."
+  },
+  {
+    "prompt": "eohippus",
+    "truth": "An extinct little mammal from some fifty million years ago – the 'dawn horse'.",
+    "difficulty": 2,
+    "def": "An extinct early Eocene mammal, Hyracotherium leporinum"
+  },
+  {
+    "prompt": "eolith",
+    "truth": "A rough flint that looks like a Stone Age tool but was probably chipped by nature.",
+    "difficulty": 3,
+    "def": "Crudely chopped flints, believed to be naturally produced by geological processes such as glaciation."
+  },
+  {
+    "prompt": "epergne",
+    "truth": "An ornate silver table centrepiece with a central bowl and branching dishes.",
+    "difficulty": 3,
+    "def": "A table centerpiece, usually made of silver, generally consisting of a central bowl with radiating dishes or holders."
+  },
+  {
+    "prompt": "epithalamium",
+    "truth": "A poem or song celebrating a wedding.",
+    "difficulty": 2,
+    "def": "A song or poem celebrating a marriage."
+  },
+  {
+    "prompt": "equerry",
+    "truth": "A personal attendant to a member of a royal family.",
+    "difficulty": 1,
+    "def": "A personal attendant to a head of state, a member of a royal family, or a national representative."
+  },
+  {
+    "prompt": "erne",
+    "truth": "A sea eagle.",
+    "difficulty": 2,
+    "def": "A sea eagle (Haliaeetus), especially the white-tailed eagle (Haliaeetus albicilla)"
+  },
+  {
+    "prompt": "eructation",
+    "truth": "A belch – said with a straight face.",
+    "difficulty": 2,
+    "def": "The act of belching, of expelling gas from the stomach through the mouth."
+  },
+  {
+    "prompt": "esculent",
+    "truth": "Edible – fit to eat.",
+    "difficulty": 2,
+    "def": "Edible."
+  },
+  {
+    "prompt": "espalier",
+    "truth": "A fruit tree trained to grow flat against a wall or trellis.",
+    "difficulty": 1,
+    "def": "A plant that has been shaped in this manner."
+  },
+  {
+    "prompt": "etiolate",
+    "truth": "To turn a plant pale and spindly by keeping it in the dark.",
+    "difficulty": 1,
+    "def": "To make pale through lack of light, especially of a plant."
+  },
+  {
+    "prompt": "eucatastrophe",
+    "truth": "A sudden twist of fate that saves the hero just when all seemed lost.",
+    "difficulty": 2,
+    "def": "A catastrophe (dramatic event leading to plot resolution) that results in the protagonist's well-being."
+  },
+  {
+    "prompt": "evection",
+    "truth": "A wobble in the Moon's orbit caused by the tug of the Sun.",
+    "difficulty": 2,
+    "def": "Modification of the lunar orbit due to the gravitational effects of the Sun."
+  },
+  {
+    "prompt": "exergue",
+    "truth": "The little space beneath the design on a coin or medal, where the date is stamped.",
+    "difficulty": 3,
+    "def": "A space beneath the main design on a coin or medal for the insertion of the date or other minor inscription."
+  },
+  {
+    "prompt": "exuviae",
+    "truth": "The empty, cast-off skin or shell an insect or crab leaves behind when it moults.",
+    "difficulty": 2,
+    "def": "The coverings of an animal that have been shed or cast off, particularly the molted exoskeletons of arthropods."
+  },
+  {
+    "prompt": "eyot",
+    "truth": "A little island in a river or lake.",
+    "difficulty": 2,
+    "def": "A little island, especially in a river or lake."
+  },
+  {
+    "prompt": "facinorous",
+    "truth": "Atrociously wicked.",
+    "difficulty": 2,
+    "def": "Extremely wicked."
+  },
+  {
+    "prompt": "famulus",
+    "truth": "A magician's or scholar's faithful assistant.",
+    "difficulty": 2,
+    "def": "A close attendant or assistant, especially of a magician or occult scholar."
+  },
+  {
+    "prompt": "fantod",
+    "truth": "A state of nervous worry and jumpiness – the heebie-jeebies.",
+    "difficulty": 2,
+    "def": "(chiefly in the plural) A state of worry or nervous anxiety, irritability."
+  },
+  {
+    "prompt": "farandole",
+    "truth": "A lively chain dance from Provence, with dancers snaking hand in hand.",
+    "difficulty": 2,
+    "def": "A lively chain dance in 6/8 time, of Provençal origin."
+  },
+  {
+    "prompt": "farl",
+    "truth": "A triangular quarter cut from a thin round cake of oatmeal or flour.",
+    "difficulty": 2,
+    "def": "A quarter of a thin oatmeal or flour cake."
+  },
+  {
+    "prompt": "farthingale",
+    "truth": "A hooped petticoat that made a lady's skirt stick out enormously.",
+    "difficulty": 2,
+    "def": "A hooped structure in cloth worn to extend the skirt of women's dresses; a hooped petticoat."
+  },
+  {
+    "prompt": "felicific",
+    "truth": "Producing happiness.",
+    "difficulty": 2,
+    "def": "Of, pertaining to, or producing pleasure or happiness."
+  },
+  {
+    "prompt": "felucca",
+    "truth": "A wooden sailing boat with slanting triangular sails, still gliding along the Nile.",
+    "difficulty": 1,
+    "def": "A traditional wooden shallow-draught sailing boat used in the Mediterranean and along the Nile in Egypt, its rig consisting of…"
+  },
+  {
+    "prompt": "fenestella",
+    "truth": "A small niche beside an altar, holding the basin for washing the sacred vessels.",
+    "difficulty": 2,
+    "def": "A niche on the south side of an altar, containing the piscina and sometimes the credence."
+  },
+  {
+    "prompt": "ferruginous",
+    "truth": "Containing iron – or the colour of rust.",
+    "difficulty": 2,
+    "def": "Containing iron. / Rust-coloured."
+  },
+  {
+    "prompt": "fetlock",
+    "truth": "The joint just above a horse's hoof, often with a tuft of hair.",
+    "difficulty": 1,
+    "def": "A joint of the horse's leg below the knee or hock and above the hoof. / The tuft of hair that grows at this joint."
+  },
+  {
+    "prompt": "fiacre",
+    "truth": "A small horse-drawn carriage for hire – the Parisian taxi of its day.",
+    "difficulty": 2,
+    "def": "A small carriage for hire."
+  },
+  {
+    "prompt": "filature",
+    "truth": "Drawing fibres into thread – especially reeling raw silk off cocoons.",
+    "difficulty": 2,
+    "def": "The process of drawing fibres into threads, especially the process of reeling raw silk from cocoons."
+  },
+  {
+    "prompt": "fillip",
+    "truth": "A little boost – something that perks you up.",
+    "difficulty": 1,
+    "def": "(by extension) Something that excites or stimulates."
+  },
+  {
+    "prompt": "fipple",
+    "truth": "The plug in the mouthpiece of a recorder or tin whistle that channels your breath.",
+    "difficulty": 3,
+    "def": "The mouthpiece of a ducted flute, or the plug forming the floor of the windway."
+  },
+  {
+    "prompt": "flapdoodle",
+    "truth": "Nonsense, twaddle, hogwash.",
+    "difficulty": 2,
+    "def": "Nonsense"
+  },
+  {
+    "prompt": "fletcher",
+    "truth": "A maker of arrows – the person who fits the feathers.",
+    "difficulty": 1,
+    "def": "One who fletches or feathers arrows."
+  },
+  {
+    "prompt": "flews",
+    "truth": "The droopy, dangling upper lips of a bloodhound.",
+    "difficulty": 3,
+    "def": "(chiefly plural) The thick, dangling upper lip of certain breeds of dog, or the canine equivalent of the upper lip."
+  },
+  {
+    "prompt": "flittermouse",
+    "truth": "A bat.",
+    "difficulty": 3,
+    "def": "A bat; a reremouse; flindermouse."
+  },
+  {
+    "prompt": "flump",
+    "truth": "To flop down heavily with a dull thud.",
+    "difficulty": 2,
+    "def": "To move or fall heavily, or with a dull sound."
+  },
+  {
+    "prompt": "fogle",
+    "truth": "A pocket handkerchief – the kind you'd wave from a departing train.",
+    "difficulty": 3,
+    "def": "A pocket handkerchief."
+  },
+  {
+    "prompt": "fomites",
+    "truth": "Everyday objects, like doorknobs and towels, that can carry germs from one person to the next.",
+    "difficulty": 2,
+    "def": "An inanimate object capable of carrying infectious agents (such as bacteria, viruses and parasites), and thus passively…"
+  },
+  {
+    "prompt": "footpad",
+    "truth": "A highway robber who worked on foot rather than on horseback.",
+    "difficulty": 2,
+    "def": "A thief on foot who robs travellers on the road."
+  },
+  {
+    "prompt": "foozle",
+    "truth": "A botched golf shot – or, in gamer slang, the big boss waiting at the end.",
+    "difficulty": 3,
+    "def": "A mistaken shot in golf. / The final boss character in a game."
+  },
+  {
+    "prompt": "fortalice",
+    "truth": "A small fortress.",
+    "difficulty": 2,
+    "def": "A small fortress."
+  },
+  {
+    "prompt": "fossa",
+    "truth": "A cat-like predator found only in Madagascar – or a hollow or pit in a bone.",
+    "difficulty": 2,
+    "def": "A carnivorous mammal endemic to Madagascar, Cryptoprocta ferox. / A pit, groove, cavity, or depression."
+  },
+  {
+    "prompt": "frabjous",
+    "truth": "Fabulous and joyous – one of Lewis Carroll's happiest inventions.",
+    "difficulty": 1,
+    "def": "Fabulous, joyous; great, wonderful."
+  },
+  {
+    "prompt": "frass",
+    "truth": "Insect droppings.",
+    "difficulty": 3,
+    "def": "The droppings or excrement of insects."
+  },
+  {
+    "prompt": "frumenty",
+    "truth": "A porridge of boiled wheat, often enriched with milk and egg yolks.",
+    "difficulty": 2,
+    "def": "A porridge made by boiling hulled wheat, typically with additional ingredients such as milk, egg yolks, and/or almond milk,…"
+  },
+  {
+    "prompt": "frustum",
+    "truth": "A cone or pyramid with its top sliced off flat.",
+    "difficulty": 2,
+    "def": "A cone or pyramid whose tip has been truncated by a plane parallel to its base."
+  },
+  {
+    "prompt": "fubsy",
+    "truth": "Short, stout and squat.",
+    "difficulty": 3,
+    "def": "Short and stout; low and wide"
+  },
+  {
+    "prompt": "fug",
+    "truth": "The warm, stale, stuffy air of a crowded room nobody has aired.",
+    "difficulty": 2,
+    "def": "A heavy, musty, and unpleasant atmosphere, usually in a poorly-ventilated area."
+  },
+  {
+    "prompt": "fulgurite",
+    "truth": "Glass formed when lightning strikes sand and melts it.",
+    "difficulty": 3,
+    "def": "Glass formed by a lightning strike melting sand or other material"
+  },
+  {
+    "prompt": "fumarole",
+    "truth": "A vent in the ground puffing out volcanic steam and gas.",
+    "difficulty": 1,
+    "def": "An opening in the ground that emits steam and gases due to volcanic activity."
+  },
+  {
+    "prompt": "fumet",
+    "truth": "A concentrated fish or game stock – or, far less appetisingly, deer droppings.",
+    "difficulty": 3,
+    "def": "A type of concentrated food stock that is added to sauces to enhance their flavour. Variations are fish fumet and mushroom fumet. / The dung of deer, hares, etc."
+  },
+  {
+    "prompt": "furcula",
+    "truth": "A bird's wishbone.",
+    "difficulty": 3,
+    "def": "The forked bone formed by the fusion of the clavicles in birds, the wishbone or merrythought."
+  },
+  {
+    "prompt": "furfuraceous",
+    "truth": "Covered in small flakes like bran – or like dandruff.",
+    "difficulty": 3,
+    "def": "Resembling bran; having or characterised by small flakes that resemble bran; resembling dandruff."
+  },
+  {
+    "prompt": "furphy",
+    "truth": "A rumour or a wildly improbable story doing the rounds.",
+    "difficulty": 3,
+    "def": "A rumour, or an erroneous or improbable story."
+  },
+  {
+    "prompt": "fusain",
+    "truth": "Fine willow charcoal used as a drawing stick – or a sketch made with it.",
+    "difficulty": 1,
+    "def": "Fine charcoal of willow wood, used as a drawing implement. / A drawing made with it."
+  },
+  {
+    "prompt": "futhark",
+    "truth": "The runic alphabet of the old Germanic peoples and the Vikings.",
+    "difficulty": 1,
+    "def": "The Germanic runic alphabet; especially specifically the Elder or Younger futhark alphabet (of Scandinavia and the European…"
+  }
+]

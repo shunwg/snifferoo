@@ -19,7 +19,8 @@ import {
 } from "./clock.js";
 import {
   RATING, ratingDeltas, ratingApply, ratingLoad, ratingSave, ratingReset,
-  ratingBackingCap, ratingTier,
+  ratingBackingCap, ratingTier, ratingRy, ratingStats, ratingCard, ratingCardClean, ratingEntry,
+  ratingRecord, ratingRosterSettle, ratingRosterKey, ratingPlaces,
 } from "./rating.js";
 import {
   AUTH, AUTH_CONFIG, authRequired, authConfigured, authBoot, authSignIn, authSignOut, authLoopback,
@@ -35,7 +36,11 @@ import {
 import { getFixture, FX_NOW } from "./fixtures.js";
 import { mountUrne } from "./hairline.js";
 import { TS_FACES, tsAvatar, tsSketch, tsTable } from "./table-scene.js";
-import { t3Ready, t3Bust, t3Table, t3Write, t3PostSrc, t3HasBoard, t3Board, t3TallyLayout, t3TallySvg } from "./table3d.js";
+import { t3Ready, t3Bust, t3Portrait, t3Table, t3Write, t3HasBoard, t3Board, t3TallyLayout, t3TallySvg } from "./table3d.js";
+import {
+  AV_HAIR, AV_BEARD, AV_GLASSES, AV_SKINS, AV_HAIRCOLS, AV_DYED, avPreset, avParse, avStr, avLook, avPalette,
+  avSetup, avSrc, avWarm, avMatchPhoto, AV_FACES,
+} from "./avatar.js";
 import {
   mkIcon, mkLogo, mkShield, mkSeal, mkRoundel, mkKryss, mkGavel, mkLink, mkCrown, mkCheck, mkSeatOf,
 } from "./marks.js";
@@ -131,7 +136,7 @@ function skinSet(name, { persist = true } = {}) {
   const s = SKINS.includes(name) ? name : "classic";
   if (s === "protokoll") document.documentElement.dataset.skin = s;
   else delete document.documentElement.dataset.skin;
-  if (persist && PROFILE) { PROFILE = { ...PROFILE, skin: s }; ratingSave(PROFILE); }
+  if (persist && PROFILE) { PROFILE = { ...PROFILE, skin: s }; profileSave(); }
 }
 // GM marker vs winner marker. Classic draws the crown for both; Protokoll gives
 // the chair its gavel and keeps the crown for the winner (spec §Marks).
@@ -543,6 +548,7 @@ function backTarget() {
   const s = U.screen;
   if (s === "HOME") return null;                       // nowhere left to go
   if (s === "RULES" || s === "ABOUT" || s === "PROFILE") return { to: U.rulesReturn || "HOME" };
+  if (s === "AVATAR") return { to: "PROFILE" };
   if (s === "LANG" || s === "MODE") return { to: "HOME" };
   if (s === "PARTYSETUP") return { to: U.partyFrom ?? "MODE" };
   if (s === "PLAYERS") return { to: "MODE" };
@@ -682,7 +688,7 @@ function shell(inner, { gm = false } = {}) {
     // one control in the app that gives no feedback that it worked.
     if (!isMuted()) { audioUnlock(); play("toggle"); }
     PROFILE = { ...PROFILE, muted: isMuted() };
-    ratingSave(PROFILE);
+    profileSave();
     render();
   };
   const bb = document.getElementById("backbtn");
@@ -963,6 +969,9 @@ function startGame() {
         kind: netPid ? (netPid === U.myPid ? "human" : "remote") : (bot ? "bot" : "human"),
       };
     }),
+    // Each seat's look: yours from your profile, a peer's from their hello, a bot's or a
+    // guest's from the seat (null). Public on purpose: everyone at the table sees everyone.
+    avatars: U.names.map((name, i) => avForSeat(U.netSeats?.[i] ?? (i === 0 ? U.myPid : null), name)),
     target: U.target,
     theme: U.theme,          // the room shares one board (PRD §6) — it travels with G
     round: 0,
@@ -1000,6 +1009,23 @@ function startGame() {
   // screen dims mid-round and the GM has to wake it to open the vote.
   wakeOn();
   newRound();
+  avWarmGame();
+}
+
+/* ---------- looks and track records at the table ---------- */
+// What this browser says about itself in a room: the profile, its look, and the card others may open.
+function netProfile() { return { ...PROFILE, card: ratingCard(PROFILE, PROFILE.av) }; }
+// A seat's look at game start. One phone: the person who typed your name gets your look,
+// anyone else on the roster keeps the look they chose there.
+function avForSeat(pid, name) {
+  if (pid && pid === U.myPid) return avParse(PROFILE.av) ? PROFILE.av : null;
+  if (pid) { const v = NET.peers.find((x) => x.pid === pid)?.av; return avParse(v) ? v : null; }
+  if (U.mode === "hotseat" && name) {
+    if (ratingRosterKey(name) === ratingRosterKey(PROFILE.name)) return avParse(PROFILE.av) ? PROFILE.av : null;
+    const r = PROFILE.roster?.[ratingRosterKey(name)];
+    return avParse(r?.av) ? r.av : null;
+  }
+  return null;
 }
 
 /* ---------- walking into a running game (PRD §5.5) ----------
@@ -1039,7 +1065,7 @@ function netSeatLate(msg) {
 
   if (kind === "pending") {
     if (!G.pendingSeats.some((s) => s.pid === msg.pid)) {   // a re-hello must not double-book
-      G.pendingSeats.push({ pid: msg.pid, name, rating: msg.rating, games: msg.games, backing: msg.backing });
+      G.pendingSeats.push({ pid: msg.pid, name, rating: msg.rating, games: msg.games, backing: msg.backing, av: avParse(msg.av) ? msg.av : null });
     }
     G.lateJoin = { note: t("lateWaiting", esc(name)), seat: -1, pid: msg.pid };
     play("tickIn");
@@ -1050,6 +1076,8 @@ function netSeatLate(msg) {
   const tookFrom = G.players[botSeat].name;
   Object.assign(G.players[botSeat], { name, pid: msg.pid, kind: "remote" });
   const seat = botSeat;
+  G.avatars = G.avatars ?? [];
+  G.avatars[seat] = avParse(msg.av) ? msg.av : null;
 
   // Past the card reveal, this round is already in motion: they watch it out and
   // play from the next one. timedOut is exactly the right vehicle — it means "not
@@ -1087,6 +1115,8 @@ function seatPending() {
       name: s.name, color: AVA[seat % AVA.length], score: floor, backing: 0,
       dropped: false, pid: s.pid, kind: "remote",
     });
+    G.avatars = G.avatars ?? [];
+    G.avatars[seat] = s.av ?? null;
     last = { note: t("lateSeated", esc(s.name)), seat };
   }
   G.pendingSeats = [];
@@ -1280,7 +1310,7 @@ function hand(name, after) {
   d.className = "handover"; d.id = "hand";
   d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "handto");
   d.innerHTML = `<h1 aria-hidden="true">${skinOn() ? mkIcon("phone", 64) : "📱"}</h1><h2 id="handto">${t("giveTo", esc(name))}</h2><p class="sub">${t("noPeek")}</p>
-    <button class="holdbtn" id="hb"><span class="inner">${t("hold")} 1s</span></button>`;
+    <button class="holdbtn" id="hb"><span class="inner">${t("hold")} 1 s</span></button>`;
   document.body.appendChild(d);
   // The last player's screen is still in the DOM under the cover. Make it unreachable:
   // no Tab stop, no screen-reader cursor, until the next player has taken the phone
@@ -1335,7 +1365,7 @@ SCREENS.BLUFF = () => {
    <button class="btn" id="lock">${t("lockIn")}</button>`);
   const ta = document.getElementById("btxt");
   ta.focus();
-  if (skinOn() && ownScreen() && t3M()?.post) { const im = new Image(); im.src = t3PostSrc(T3_BASE, U.cur); }   // ready for the toss
+  if (skinOn() && ownScreen() && t3M()?.post) avWarm(seatAv(U.cur), U.cur, ["post", "write"]);   // ready for the toss
   // Mirror every keystroke into U so a re-render can never eat a half-written
   // lie. ckPaint deliberately avoids render(), but a bot tick-in or an arriving
   // broadcast still can — and losing a sentence you were mid-way through is the
@@ -1535,6 +1565,13 @@ function computeRound() {
   G.gmStole = result.gmStole;
   G.phase = "reveal";            // the truth may now travel (netProject, C9)
   result.backing.forEach((n, i) => { G.players[i].backing += n; });
+  // For the track record: how often each player found the truth when they voted.
+  const truthId = G.options.find((o) => o.kind === "truth")?.id;
+  G.seen = G.seen ?? {}; G.voted = G.voted ?? {};
+  for (const [v, id] of Object.entries(G.votes ?? {})) {
+    G.voted[v] = (G.voted[v] ?? 0) + 1;
+    if (id === truthId) G.seen[v] = (G.seen[v] ?? 0) + 1;
+  }
   if (G.doubles.length) setTimeout(() => play("doubleHit"), 400);   // surprise sparkle as the reveal opens
 }
 
@@ -1975,7 +2012,15 @@ SCREENS.OMKAMP = () => {
 
 /* ---------- winner ---------- */
 SCREENS.WINNER = () => {
+  settleRating();       // first, so the rating line and the player cards below are current
   const winners = (G.winnersIdx ?? []).map((i) => G.players[i]);
+  // Anyone with a track record to show gets their name as a button to their card.
+  const wcard = (i) => {
+    const p = G.players[i]; if (!p || p.kind === "bot") return null;
+    const peer = NET.peers.find((x) => x.pid === p.pid);
+    const roster = U.mode === "hotseat" ? PROFILE.roster?.[ratingRosterKey(p.name)] : null;
+    return pcardFor({ pid: p.pid, name: p.name, seat: i, spec: seatAv(i), card: peer?.card, roster });
+  };
   const liar = [...G.players].sort((a, b) => b.backing - a.backing)[0];
   shell(`
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
@@ -1993,12 +2038,12 @@ SCREENS.WINNER = () => {
      <ol class="standings" aria-label="${t("standingsLabel")}">${G.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.score - a.p.score).map(({ p, i }) => {
         const won = (G.winnersIdx ?? []).includes(i);
         return `
-        <li class="scoreline${won ? " win" : ""}"><span>${dot(p.color, p.name)} ${esc(p.name)}${won ? ` ${markWin(12)}` : ""}</span><span>${p.score} ${t("pts")}</span></li>`;
+        <li class="scoreline${won ? " win" : ""}"><span>${dot(p.color, p.name)} ${wcard(i) ? `<button type="button" class="linkbtn pname" data-wcard="${i}" aria-label="${esc(t("pcardOpen", p.name))}">${esc(p.name)}</button>` : esc(p.name)}${won ? ` ${markWin(12)}` : ""}</span><span>${p.score} ${t("pts")}</span></li>`;
       }).join("")}</ol>
-     ${G.ratingMine === undefined ? "" : `<p class="small" style="margin-top:10px">${t("ratingDelta", G.ratingMine)} → ${PROFILE.rating} · ${esc(ratingTier(PROFILE.rating, U.lang))}</p>`}
+     ${G.ratingMine === undefined ? "" : `<p class="small" style="margin-top:10px">${t("ratingDelta", G.ratingMine)} · ${t("ryLabel")} ${ratingRy(PROFILE)} · ${esc(ratingTier(ratingRy(PROFILE), U.lang))}</p>`}
    </div>
    ${onlineAgainHtml()}`);
-  settleRating();
+  app.querySelectorAll("[data-wcard]").forEach((b) => b.onclick = () => pcardOpen(wcard(Number(b.dataset.wcard)), b));
   wakeOff();          // the game is over; stop holding the screen awake
   // Celebration fires once per game (guard survives mute/theme re-renders).
   if (!G.celebrated) {
@@ -2199,8 +2244,10 @@ function netStartNextGame(target, theme) {
 function netOnHostState(msg) {
   if (!msg.g) return;
   const facesBefore = G?.faces ?? {};
+  const firstState = !G;
   G = msg.g;
   tsToastChanges(facesBefore, G.faces ?? {});
+  if (firstState) avWarmGame();
   // A client never walked through mode selection, so U.mode is still null and
   // ownScreen() would report false — which shows it a GM's "Neste" button it must
   // not have, and routes it down the hotseat handover path. Online IS the
@@ -2299,6 +2346,15 @@ function netStartRoom() {
 const lobbyRoster = () => U.fxRoster ?? NET.peers;
 const lobbyRoom = () => U.fxRoom ?? NET.roomCode;
 const lobbyHostName = () => lobbyRoster()[0]?.name || null;
+// Each person in the lobby wears their look (Protokoll) and shows their Ry; a tap opens their card.
+function lobbyFace(p, i) { return skinOn() ? avSlot({ spec: avParse(p.av) ? p.av : null, seat: i, size: 22 }) : dot(AVA[i], p.name); }
+function lobbyRy(p) { return p.pid === U.myPid ? ratingRy(PROFILE) : (ratingCardClean(p.card)?.ry ?? (p.rating ? ratingRy({ rating: p.rating, games: p.games }) : null)); }
+function bindLobbyCards() {
+  app.querySelectorAll("[data-pcard]").forEach((b) => b.onclick = () => {
+    const i = Number(b.dataset.pcard); const p = lobbyRoster()[i]; if (!p) return;
+    pcardOpen(pcardFor({ pid: p.pid, name: p.name, seat: i, spec: avParse(p.av) ? p.av : null, card: p.card ?? { ry: lobbyRy(p), rated: p.games, played: p.games } }), b);
+  });
+}
 
 SCREENS.HOST_LOBBY = () => {
   const roster = lobbyRoster();
@@ -2316,9 +2372,9 @@ SCREENS.HOST_LOBBY = () => {
    <div class="card">
      <b>${t("lobbyPlayers", roster.filter((p) => p.connected).length)}</b>
      <div class="chiprow" style="margin-top:8px">${roster.map((p, i) => `
-       <span class="pchip ${p.connected ? "done" : ""}">${dot(AVA[i], p.name)}${esc(p.name)}
+       <button type="button" class="pchip pchip-btn ${p.connected ? "done" : ""}" data-pcard="${i}" aria-label="${esc(t("pcardOpen", p.name))}">${lobbyFace(p, i)}${esc(p.name)}
          ${p.pid === U.myPid ? `· ${t("lobbyHost")}` : ""}${p.connected ? "" : `· ${t("lobbyOffline")}`}
-         ${p.rating ? `<span class="ratingpill">${p.rating}</span>` : ""}</span>`).join("")}</div>
+         ${lobbyRy(p) ? `<span class="ratingpill">${lobbyRy(p)}</span>` : ""}</button>`).join("")}</div>
    </div>
    <label class="fieldlabel" for="hostname">${t("joinName")}</label>
    <input type="text" id="hostname" maxlength="14" placeholder="${t("namePh")}" value="${esc(U.uname ?? "")}">
@@ -2343,9 +2399,10 @@ SCREENS.HOST_LOBBY = () => {
     if (me) { me.name = hn.value || "?"; netBroadcastLobby(); }
   };
   app.querySelectorAll("[data-bots]").forEach((b) => b.onclick = () => { U.botCount = Number(b.dataset.bots); play("toggle"); render(); });
+  bindLobbyCards();
   document.getElementById("startroom").onclick = () => {
     PROFILE = { ...PROFILE, name: U.uname || PROFILE.name };
-    ratingSave(PROFILE);
+    profileSave();
     // On to game setup — length, board, deadlines. The room keeps filling
     // behind this screen; seats are taken when the host actually starts.
     U.mode = "party";
@@ -2363,14 +2420,15 @@ SCREENS.LOBBY_WAIT = () => {
    </div>
    <div class="card">
      <div class="chiprow">${lobbyRoster().map((p, i) => `
-       <span class="pchip ${p.connected ? "done" : ""}">${dot(AVA[i], p.name)}${esc(p.name)}
+       <button type="button" class="pchip pchip-btn ${p.connected ? "done" : ""}" data-pcard="${i}" aria-label="${esc(t("pcardOpen", p.name))}">${lobbyFace(p, i)}${esc(p.name)}
          ${p.pid === U.myPid ? `· ${t("lobbyYou")}` : ""}
-         ${p.rating ? `<span class="ratingpill">${p.rating}</span>` : ""}</span>`).join("")}</div>
+         ${lobbyRy(p) ? `<span class="ratingpill">${lobbyRy(p)}</span>` : ""}</button>`).join("")}</div>
      <p class="small" style="margin:8px 0 0">${t("lobbyWaitingSub")}</p>
    </div>
    <div style="flex:1;display:flex;align-items:center;justify-content:center;">
      ${badge({ color: AVA[0], size: 60, bob: true, name: lobbyRoster()[0]?.name ?? "" })}
    </div>`);
+  bindLobbyCards();
 };
 
 /* The gate. Returns true when it has taken the screen over, so every caller
@@ -2555,9 +2613,9 @@ function netDoJoin() {
   if (typeof globalThis.Peer !== "function") { U.joinError = "netNoPeer"; render(); return; }
   U.joining = true; U.joinError = null; render();
   PROFILE = { ...PROFILE, name: U.uname || PROFILE.name };
-  ratingSave(PROFILE);
+  profileSave();
   netJoin({
-    code, pid: U.myPid, name: U.uname || PROFILE.name || "?", profile: PROFILE,
+    code, pid: U.myPid, name: U.uname || PROFILE.name || "?", profile: netProfile(),
     onMessage: netHandle,
     onPeerChange: () => { if (U.screen === "LOBBY_WAIT") render(); },
     onReady: () => { U.joining = false; U.screen = "LOBBY_WAIT"; play("confirm"); render(); },
@@ -2577,7 +2635,7 @@ function netDoHost() {
   U.botCount = 2;                 // two friends + one bot is a real game; adjustable in the lobby
   U.screen = "HOST_LOBBY"; render();
   netHost({
-    pid: U.myPid, name: U.uname || PROFILE.name || "?", profile: PROFILE,
+    pid: U.myPid, name: U.uname || PROFILE.name || "?", profile: netProfile(),
     onMessage: netHandle,
     onPeerChange: () => { netBroadcastLobby(); if (U.screen === "HOST_LOBBY") render(); },
     onReady: () => { play("confirm"); if (U.screen === "HOST_LOBBY") render(); },
@@ -2611,7 +2669,7 @@ function netDoOpen() {
   U.openRoom = true;
   U.screen = "LOBBY_WAIT"; render();          // "kobler til…" until the role is known
   netOpen({
-    pid: U.myPid, name: U.uname || PROFILE.name || "?", profile: PROFILE,
+    pid: U.myPid, name: U.uname || PROFILE.name || "?", profile: netProfile(),
     onMessage: netHandle,
     onPeerChange: () => { netBroadcastLobby(); if (U.screen === "HOST_LOBBY") render(); },
     onRole: (role) => {
@@ -2637,23 +2695,45 @@ function netApplyRatings(msg) {
   G.ratingDone = true;
   G.ratingMine = mine;
   const seat = mySeat();
-  PROFILE = ratingApply(PROFILE, mine, {
-    backing: Math.min(G.players[seat]?.backing ?? 0, ratingBackingCap(G.players.length, G.round)),
-    won: (G.winnersIdx ?? []).includes(seat),
-  });
-  ratingSave(PROFILE);
+  rtRecordMine(seat, "net", mine);
   render();
 }
 
-/* ---------- career rating (PRD §2.1) ---------- */
+/* ---------- career rating and track record (PRD §2.1) ---------- */
+
+// The facts of a finished game for one seat, as the track record keeps them.
+function gameFacts(i) {
+  const places = ratingPlaces(G.players.map((p) => p.score));
+  return {
+    place: places[i], players: G.players.length, points: G.players[i]?.score ?? 0,
+    fooled: Math.min(G.players[i]?.backing ?? 0, ratingBackingCap(G.players.length, G.round)),
+    seen: G.seen?.[i] ?? 0, rounds: G.voted?.[i] ?? 0, won: (G.winnersIdx ?? []).includes(i),
+  };
+}
+// One finished game, once: a client can hear about it twice (its own winner screen and the
+// host's broadcast), so the profile remembers the last game it recorded.
+function gameKey() { return `${G.round}|${G.players.map((p) => `${p.pid}:${p.score}`).join(",")}`; }
+function rtRecordMine(seat, mode, delta) {
+  if (!G?.players[seat] || PROFILE.lastGame === gameKey()) return;
+  const f = gameFacts(seat);
+  const entry = ratingEntry({ ...f, mode });
+  PROFILE = delta === undefined ? ratingRecord(PROFILE, entry)
+    : ratingApply(PROFILE, delta, { backing: f.fooled, won: f.won, entry });
+  PROFILE.lastGame = gameKey();
+  profileSave();
+}
 
 // Once per game, on the winner screen. Guarded by G.ratingDone, the same idempotency
 // pattern G.celebrated already uses — the topbar (mute/theme) re-renders this screen.
 // Online (C13) replaces the local apply with the host's broadcast; the maths and the
 // clamp are identical either way, because the host is just another browser.
 function settleRating() {
-  if (!G || G.ratingDone) return;
+  if (!G || G.ratingDone || bootFx) return;      // a posed screen never writes a career
   G.ratingDone = true;
+  // One phone: everyone at the table gets a line on this phone's roster, rated among
+  // themselves. Your own career (the rating you take online) is not staked on a game
+  // where the others are names typed into your phone; it gets the game on its record.
+  if (U.mode === "hotseat") { settleTable(); return; }
   // Ratings come from the lobby: each peer reported its own when it said hello.
   // Client-reported, and deliberately so — see ONLINE-PLAY.md «ærlig om juks».
   const deltas = ratingDeltas(G.players.map((p) => {
@@ -2667,46 +2747,276 @@ function settleRating() {
     };
   }));
   const mine = deltas[U.myPid];
-  if (mine === undefined) return;      // solo vs bots — nothing to settle
-  G.ratingMine = mine;                 // shown on the winner screen
   const seat = mySeat();
-  PROFILE = ratingApply(PROFILE, mine, {
-    backing: Math.min(G.players[seat]?.backing ?? 0, ratingBackingCap(G.players.length, G.round)),
-    won: (G.winnersIdx ?? []).includes(seat),
-  });
-  ratingSave(PROFILE);
+  if (mine === undefined) { rtRecordMine(seat, "bot"); return; }   // against bots: on the record, not rated
+  G.ratingMine = mine;                 // shown on the winner screen
+  rtRecordMine(seat, "net", mine);
   // Everyone in the room gets the whole table's deltas so the lobby can show
   // them; each client applies only its own (net.js / rating.js clamp).
   if (online() && isHost()) NET.send({ t: "ratings", gameId: G.gameId ?? G.round, deltas });
 }
 
-const ratingPill = () =>
-  `<span class="ratingpill">${PROFILE.rating} · ${esc(ratingTier(PROFILE.rating, U.lang))}</span>`;
+function settleTable() {
+  const people = G.players.map((p, i) => ({ p, i })).filter(({ p }) => p.kind !== "bot");
+  const results = people.map(({ p, i }) => { const f = gameFacts(i); return { name: p.name, score: p.score, fooled: f.fooled, seen: f.seen, won: f.won, rounds: f.rounds }; });
+  const before = PROFILE.roster ?? {};
+  PROFILE = ratingRosterSettle(PROFILE, results, { rounds: Math.max(0, ...results.map((r) => r.rounds)) });
+  // Keep each roster name's chosen look (G.avatars came from it at the start).
+  for (const { p, i } of people) {
+    const k = ratingRosterKey(p.name); const e = PROFILE.roster?.[k];
+    if (e && avParse(G.avatars?.[i])) e.av = G.avatars[i];
+    if (e && !avParse(e.av) && avParse(before[k]?.av)) e.av = before[k].av;
+  }
+  const me = people.find(({ p }) => ratingRosterKey(p.name) === ratingRosterKey(PROFILE.name)) ?? people.find(({ p }) => p.pid === U.myPid);
+  if (me) rtRecordMine(me.i, "bord"); else profileSave();
+}
+
+function profileSave() { return U.fxProfile ? false : ratingSave(PROFILE); }
+function ratingPill() { const ry = ratingRy(PROFILE); return `<span class="ratingpill">${ry} · ${esc(ratingTier(ry, U.lang))}</span>`; }
+
+/* ---------- your look (26 AVATAR), the photo match, player cards ---------- */
+
+// A face or a whole bust that re-paints itself when its picture lands (avPaint).
+// The picture is composed in this browser (avatar.js); until then the slot keeps its size.
+function avSlot(o) { return `<span class="avslot" data-av="${esc(JSON.stringify(o))}">${avInner(o)}</span>`; }
+function avInner({ spec = null, seat = 0, face = "pokerfjes", size = 46, portrait = false }) {
+  if (!avOk()) return tsAvatar({ seat, face, size, look: tsLookOf(spec, seat) });
+  const src = avSrc(spec, seat, "bust", face);
+  if (portrait) return t3Portrait({ src, size });
+  const m = t3Kit();
+  return m ? t3Bust({ m, src, size }) : `<span class="t3-bust t3-wait" style="width:${size}px;height:${size}px" aria-hidden="true"></span>`;
+}
+function avPaint() {
+  document.querySelectorAll(".avslot").forEach((el) => {
+    if (!el.querySelector(".t3-wait")) return;
+    try { el.innerHTML = avInner(JSON.parse(el.dataset.av)); } catch { /* a slot from an older render */ }
+  });
+}
+
+function avSaved() { return avParse(PROFILE.av) ? PROFILE.av : avStr(avPreset(0)); }
+function avColKey(i) { return ["black", "darkbrown", "brown", "lightbrown", "auburn", "red", "darkblond", "blond", "platinum", "grey", "white", "blue", "pink"][i]; }
+
+SCREENS.AVATAR = () => {
+  const d = U.avDraft ?? (U.avDraft = avLook(PROFILE.av, 0));
+  const face = U.avFace ?? "pokerfjes";
+  const spec = avStr(d);
+  const opt = (k, list, label) => `<div class="seg wrap" role="group" aria-label="${label}">${list.map((name, i) =>
+    `<button type="button" class="${d[k] === i ? "on" : ""}" data-avk="${k}" data-avv="${i}" aria-pressed="${d[k] === i}">${t(`av_${k}_${name}`)}</button>`).join("")}</div>`;
+  const sw = (k, n, token, label) => `<div class="av-swatches" role="group" aria-label="${label}">${Array.from({ length: n }, (_, i) =>
+    `<button type="button" class="av-sw${d[k] === i ? " on" : ""}" data-avk="${k}" data-avv="${i}" aria-pressed="${d[k] === i}" `
+    + `aria-label="${k === "s" ? t("avSkinN", i + 1, n) : t("avCol_" + avColKey(i))}" style="--sw:var(--color-avatar-${token}-${i + 1})"></button>`).join("")}</div>`;
+  shell(`
+   <h2>${t("avTitle")}</h2>
+   <div class="av-stage">${avSlot({ spec, seat: 0, face, size: 216, portrait: true })}</div>
+   <div class="seg wrap av-faces" role="group" aria-label="${t("avFacesLabel")}">${TS_FACES.map((f) =>
+     `<button type="button" class="${f === face ? "on" : ""}" data-avface="${f}" aria-pressed="${f === face}">${t("face_" + f)}</button>`).join("")}</div>
+   ${U.avNote ? `<p class="small av-note" role="status" tabindex="-1">${esc(U.avNote)}</p>` : ""}
+   <h3 class="av-h">${t("avSkin")}</h3>${sw("s", AV_SKINS, "skin", t("avSkin"))}
+   <h3 class="av-h">${t("avHair")}</h3>${opt("h", AV_HAIR, t("avHair"))}
+   <h3 class="av-h">${t("avHairCol")}</h3>${sw("c", AV_HAIRCOLS, "hair", t("avHairCol"))}
+   <h3 class="av-h">${t("avBeard")}</h3>${opt("b", AV_BEARD, t("avBeard"))}
+   <h3 class="av-h">${t("avGlasses")}</h3>${opt("g", AV_GLASSES, t("avGlasses"))}
+   <p class="small">${t("avSweater")}</p>
+   ${avOk() ? `<button class="btn secondary" id="avphoto">${t("avPhoto")}</button>` : ""}
+   <div style="flex:1"></div>
+   <button class="btn" id="avsave" ${spec === avSaved() ? "disabled" : ""}>${t("avSave")}</button>`);
+  app.querySelectorAll("[data-avk]").forEach((b) => b.onclick = () => {
+    U.avDraft = { ...U.avDraft, [b.dataset.avk]: Number(b.dataset.avv) }; U.avNote = null; play("toggle"); render();
+    app.querySelector(`[data-avk="${b.dataset.avk}"][data-avv="${b.dataset.avv}"]`)?.focus({ preventScroll: true });
+  });
+  app.querySelectorAll("[data-avface]").forEach((b) => b.onclick = () => {
+    U.avFace = b.dataset.avface; play("toggle"); render();
+    app.querySelector(`[data-avface="${b.dataset.avface}"]`)?.focus({ preventScroll: true });
+  });
+  const ph = document.getElementById("avphoto");
+  if (ph) ph.onclick = () => avPhotoOpen(ph);
+  document.getElementById("avsave").onclick = () => {
+    PROFILE = { ...PROFILE, av: avStr(U.avDraft) };
+    profileSave();
+    U.avDraft = null; U.avNote = null; U.avFace = null;
+    play("confirm"); U.screen = "PROFILE"; render();
+  };
+  // Warm the rest of the expressions for this look, so trying them is instant.
+  if (avOk()) TS_FACES.forEach((f) => avSrc(spec, 0, "bust", f));
+};
+
+// "Match colours from a photo": the photo is drawn into a canvas, framed by the player,
+// sampled for skin and hair, and dropped. Nothing about it is stored or sent.
+function avPhotoOpen(opener) {
+  if (document.querySelector(".avphoto")) return;
+  const W = 280, H = 320, oval = { cx: W / 2, cy: H * 0.46, rx: W * 0.27, ry: H * 0.32 };
+  const box = document.createElement("div");
+  box.className = "avphoto"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "avphoto-h");
+  box.innerHTML = `<div class="avphoto-card">
+    <h3 id="avphoto-h">${t("photoTitle")}</h3>
+    <p class="small">${t("photoPrivacy")}</p>
+    <canvas width="${W}" height="${H}" class="avphoto-c" aria-hidden="true"></canvas>
+    <p class="small avphoto-msg" role="status">${t("photoHint")}</p>
+    <label class="fieldlabel" for="avzoom">${t("photoZoom")}</label>
+    <input type="range" id="avzoom" min="1" max="4" step="0.01" value="1" disabled>
+    <label class="btn secondary avphoto-pick">${t("photoPick")}<input type="file" accept="image/*" hidden></label>
+    <button class="btn" id="avphoto-use" disabled>${t("photoUse")}</button>
+    <button class="linkbtn" id="avphoto-x">${t("photoCancel")}</button></div>`;
+  document.body.appendChild(box);
+  const c = box.querySelector("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+  const zoom = box.querySelector("#avzoom"), use = box.querySelector("#avphoto-use"), msg = box.querySelector(".avphoto-msg");
+  let img = null, fit = 1, k = 1, ox = 0, oy = 0;
+  const guide = () => {
+    g.save(); g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.rect(0, 0, W, H);
+    g.ellipse(oval.cx, oval.cy, oval.rx, oval.ry, 0, 0, Math.PI * 2); g.fill("evenodd");
+    g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2; g.setLineDash([6, 5]);
+    g.beginPath(); g.ellipse(oval.cx, oval.cy, oval.rx, oval.ry, 0, 0, Math.PI * 2); g.stroke(); g.restore();
+  };
+  const draw = (withGuide = true) => {
+    g.clearRect(0, 0, W, H);
+    if (img) { const s = fit * k; g.drawImage(img, W / 2 - (img.width * s) / 2 + ox, H / 2 - (img.height * s) / 2 + oy, img.width * s, img.height * s); }
+    if (withGuide) guide();
+  };
+  draw();
+  const close = (refocus = true) => {
+    document.removeEventListener("keydown", onKey);
+    img = null; box.remove();               // the photo goes with the dialog
+    if (refocus) opener?.focus({ preventScroll: true });
+  };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  box.querySelector("#avphoto-x").onclick = () => close();
+  box.querySelector("input[type=file]").onchange = (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const url = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = async () => {
+      URL.revokeObjectURL(url);
+      img = im; fit = Math.max(W / im.width, H / im.height); k = 1; ox = 0; oy = 0;
+      // Where the browser can find the face itself, start with it in the oval.
+      try {
+        if ("FaceDetector" in window) {
+          const [face] = await new window.FaceDetector({ maxDetectedFaces: 1 }).detect(im);
+          if (face) {
+            const bb = face.boundingBox; k = Math.min(4, Math.max(1, (oval.rx * 2 * 0.95) / (bb.width * fit)));
+            const s = fit * k;
+            ox = oval.cx - (W / 2 - (im.width * s) / 2 + (bb.x + bb.width / 2) * s);
+            oy = oval.cy - (H / 2 - (im.height * s) / 2 + (bb.y + bb.height * 0.55) * s);
+          }
+        }
+      } catch { /* no detector: the player frames it */ }
+      zoom.disabled = false; zoom.value = String(k); use.disabled = false; msg.textContent = t("photoHint");
+      draw();
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); msg.textContent = t("photoFail"); };
+    im.src = url;
+    e.target.value = "";
+  };
+  zoom.oninput = () => { k = Number(zoom.value); draw(); };
+  let drag = null;
+  c.onpointerdown = (e) => { if (!img) return; drag = { x: e.clientX - ox, y: e.clientY - oy }; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = (e) => { if (!drag) return; const r = W / c.clientWidth; ox = (e.clientX - drag.x) * r; oy = (e.clientY - drag.y) * r; draw(); };
+  c.onpointerup = c.onpointercancel = () => { drag = null; };
+  use.onclick = () => {
+    if (!img) return;
+    draw(false);
+    const { look, found } = avMatchPhoto(g.getImageData(0, 0, W, H).data, W, H, oval, avPalette(), U.avDraft ?? avLook(PROFILE.av, 0));
+    if (!found.skin) { draw(); msg.textContent = t("photoNone"); return; }
+    const parts = [t("photoSkin")];
+    if (found.hair) parts.push(t("photoHairC"));
+    if (found.long) parts.push(t("photoLong"));
+    if (found.beard) parts.push(t("photoBeard"));
+    U.avDraft = look;
+    U.avNote = `${t("photoFound", parts)} ${t("photoCheck")}`;
+    play("confirm"); close(false); render();
+    // Show the result where it is: the portrait, with the note under it.
+    app.querySelector(".av-stage")?.scrollIntoView({ block: "start" });
+    app.querySelector(".av-note")?.focus({ preventScroll: true });
+  };
+}
+
+/* The player card: anyone at the table, opened from the lobby, the winner screen or the
+   roster. It shows only what the track record keeps: numbers and a look, never a game. */
+function pcardFromProfile(p) { const s = ratingStats(p); return { ...s }; }
+function pcardFor({ pid = null, name = "", seat = 0, spec = null, card = null, roster = null }) {
+  if (pid && pid === U.myPid) return { name: PROFILE.name || name, spec: avParse(PROFILE.av) ? PROFILE.av : null, seat, st: pcardFromProfile(PROFILE) };
+  if (roster) return { name: roster.name || name, spec: avParse(roster.av) ? roster.av : spec, seat, st: pcardFromProfile(roster) };
+  const c = ratingCardClean(card);
+  return c ? { name, spec: c.av ?? spec, seat, st: c } : null;
+}
+function formHtml(form) {
+  if (!form?.length) return `<p class="small">${t("formNone")}</p>`;
+  const n = form.length, bw = 100 / 10;
+  const bars = form.map((v, i) => { const h = Math.max(8, v); return `<rect class="form-bar${v >= 50 ? " hi" : ""}" x="${(i * bw + 1.5).toFixed(1)}" y="${100 - h}" width="${(bw - 3).toFixed(1)}" height="${h}" rx="1.5"/>`; }).join("");
+  return `<figure class="form"><figcaption class="eyebrow">${t("formLabel", n)}</figcaption>`
+    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(t("formAria", form))}">${bars}<line class="form-mid" x1="0" y1="50" x2="100" y2="50"/></svg>`
+    + `<p class="small form-help">${t("formHelp")}</p></figure>`;
+}
+function statsHtml(st) {
+  const pct = (v) => (v === null || v === undefined ? "–" : `${v} %`);
+  const winPct = st.played ? Math.round(100 * st.won / st.played) : 0;
+  return `<dl class="stats pstats">
+    <div><dt>${t("profileGames")}</dt><dd>${st.played}</dd></div>
+    <div><dt>${t("profileWins")}</dt><dd>${st.won}${st.played ? ` <span class="small">(${winPct} %)</span>` : ""}</dd></div>
+    <div><dt>${t("statPodium")}</dt><dd>${pct(st.podiumPct)}</dd></div>
+    <div><dt>${t("statSeen")}</dt><dd>${pct(st.seenPct)}</dd></div>
+    <div><dt>${t("profileBacking")}</dt><dd>${st.fooled}</dd></div>
+    ${st.streak !== undefined ? `<div><dt>${t("statStreak")}</dt><dd>${st.streak}</dd></div>` : ""}
+  </dl>`;
+}
+function pcardOpen(card, opener) {
+  if (!card || document.querySelector(".pcard")) return;
+  const { name, spec, seat, st } = card;
+  const box = document.createElement("div");
+  box.className = "pcard-scrim";
+  box.innerHTML = `<div class="pcard" role="dialog" aria-modal="true" aria-labelledby="pcard-h">
+    <div class="pcard-head">${avSlot({ spec, seat, face: "pokerfjes", size: 64 })}
+      <div class="pcard-who"><h3 id="pcard-h">${esc(name || t("profileNoName"))}</h3><span class="small">${esc(ratingTier(st.ry, U.lang))}</span></div>
+      <div class="pcard-ry"><span class="eyebrow">${t("ryLabel")}</span><b class="stat-num">${st.ry}</b></div></div>
+    ${st.rated < RATING.PROVISIONAL_GAMES ? `<p class="small">${t("ryProvisional", st.rated)}</p>` : ""}
+    ${formHtml(st.form)}
+    ${statsHtml(st)}
+    <button class="btn secondary" id="pcard-x">${t("close")}</button></div>`;
+  document.body.appendChild(box);
+  const close = () => { document.removeEventListener("keydown", onKey); box.remove(); opener?.focus({ preventScroll: true }); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  box.addEventListener("click", (e) => { if (e.target === box) close(); });
+  box.querySelector("#pcard-x").onclick = close;
+  box.querySelector("#pcard-x").focus({ preventScroll: true });
+  play("confirm");
+}
+
+function ordinal(n) { return U.lang === "en" ? `${n}${[, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}` : `${n}.`; }
 
 SCREENS.PROFILE = () => {
   const p = PROFILE;
-  const last = [...(p.history ?? [])].reverse().slice(0, 10);
+  const st = ratingStats(p);
+  const roster = Object.entries(p.roster ?? {}).map(([k, e]) => ({ k, e, ry: ratingRy(e) })).sort((a, b) => b.ry - a.ry);
+  const date = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString(U.lang === "en" ? "en-GB" : "nb-NO", { day: "numeric", month: "short" }); } catch { return d; } };
   shell(`
    <h2>${t("profileTitle")}</h2>
-   <div class="card" style="text-align:center">
-     <div class="word stat-num"><span class="sr-live">${t("profileRating")}: </span>${p.rating ?? 1000}</div>
-     <p class="sub" style="margin:2px 0 0">${esc(ratingTier(p.rating ?? 1000, U.lang))}</p>
-     ${p.best > p.rating ? `<p class="small">${t("profileBest", p.best)}</p>` : ""}
-     ${(p.games ?? 0) === 0 ? `<p class="small" style="margin-bottom:0">${t("profileHint")}</p>` : ""}
+   <div class="card phead">
+     ${avSlot({ spec: avParse(p.av) ? p.av : null, seat: 0, face: "pokerfjes", size: 72 })}
+     <div class="phead-who"><b class="phead-name">${esc(p.name || t("profileNoName"))}</b><span class="small">${esc(ratingTier(st.ry, U.lang))}</span></div>
+     <div class="pcard-ry"><span class="eyebrow">${t("ryLabel")}</span><b class="stat-num"><span class="sr-live">${t("ryLabel")}: </span>${st.ry}</b></div>
    </div>
-   <dl class="card stats">
-     <div class="scoreline"><dt>${t("profileGames")}</dt><dd>${p.games ?? 0}</dd></div>
-     <div class="scoreline"><dt>${t("profileWins")}</dt><dd>${p.wins ?? 0}</dd></div>
-     <div class="scoreline"><dt>${t("profileBacking")}</dt><dd>${markBacking(14)} ${p.backing ?? 0}</dd></div>
-   </dl>
-   ${last.length ? `<div class="card"><b>${t("profileLast")}</b>
-     <div class="chiprow" style="margin-top:8px">${last.map((h) => `
-       <span class="pchip ${h.d >= 0 ? "done" : ""}">${h.d >= 0 ? "+" : ""}${h.d}</span>`).join("")}</div></div>` : ""}
+   <p class="small">${st.rated < RATING.PROVISIONAL_GAMES ? t("ryProvisional", st.rated) : t("ryHelp")}</p>
+   <button class="btn secondary" id="toavatar">${t("profileLook")}</button>
+   <div class="card">${formHtml(st.form)}</div>
+   <div class="card">${statsHtml(st)}
+     <p class="small" style="margin:8px 0 0">${t("statRating", st.rating, st.rd)}${st.best > st.rating ? ` · ${t("profileBest", st.best)}` : ""}</p></div>
+   ${st.recent.length ? `<div class="card"><b>${t("profileLast")}</b><ol class="track">${st.recent.map((e) => `
+     <li><span>${ordinal(e.p)} ${t("trackOf", e.k)} · ${t("trackPts", e.pts)}<span class="small"> · ${t("mode_" + e.m)}</span></span>
+       <span class="track-r">${e.d !== undefined ? `<span class="pchip ${e.d >= 0 ? "done" : ""}">${e.d >= 0 ? "+" : ""}${e.d}</span>` : ""}<span class="small">${esc(date(e.t))}</span></span></li>`).join("")}</ol></div>` : ""}
+   ${roster.length ? `<div class="card"><b>${t("rosterTitle")}</b><p class="small" style="margin:2px 0 8px">${t("rosterHelp")}</p>
+     <ul class="roster">${roster.map(({ k, e, ry }, i) => `<li><button type="button" class="rosterbtn" data-roster="${esc(k)}" aria-label="${esc(t("pcardOpen", e.name))}">
+       ${avSlot({ spec: avParse(e.av) ? e.av : null, seat: i, face: "pokerfjes", size: 34 })}<span class="roster-name">${esc(e.name)}</span>
+       <span class="small">${t("rosterGames", e.played ?? 0)}</span><span class="ratingpill">${ry}</span></button></li>`).join("")}</ul></div>` : ""}
    <p class="small">${AUTH.status === "signed-in" ? `${t("signinPrivacy")} ${t("profileErase")}` : t("profilePrivacy")}</p>
    ${skinPickHtml()}
    <div style="flex:1"></div>
    <button class="linkbtn" id="wipeprofile">${t("profileWipe")}</button>`);
   bindSkinPick();
+  document.getElementById("toavatar").onclick = () => { U.avDraft = null; U.avNote = null; U.avFace = null; play("confirm"); U.screen = "AVATAR"; render(); };
+  app.querySelectorAll("[data-roster]").forEach((b, i) => b.onclick = () => {
+    const e = PROFILE.roster?.[b.dataset.roster]; if (e) pcardOpen(pcardFor({ roster: e, name: e.name, seat: i }), b);
+  });
   document.getElementById("wipeprofile").onclick = () => {
     // Deliberately destructive and deliberately one tap: the moment we persist
     // an identifier, an easy way to erase it stops being a nicety (PRD §10).
@@ -2762,7 +3072,12 @@ if (bootFx) {
 // reloads, which is what lets a rating mean anything. newPid() stays as the
 // fallback for a browser that refuses storage entirely.
 PROFILE = ratingLoad();
+// A posed career (fixtures 19/26) is shown, never saved over the viewer's own.
+if (U.fxProfile) PROFILE = { ...PROFILE, ...U.fxProfile };
 U.myPid = PROFILE.pid ?? newPid();
+// Your look and everyone else's are composed in this browser from the 3D kit; a picture that
+// lands late re-paints whatever is showing it.
+avSetup({ base: T3_BASE, onReady: t3Refresh });
 if (PROFILE.name) U.uname = PROFILE.name;
 
 // Mute rides along in the profile rather than taking a second localStorage key,
@@ -2847,29 +3162,66 @@ function tsState() { return (tsState.s ??= { pen: 0, toast: false }); }
 // scene, fetched once per session in the Protokoll skin on hosted builds. Until
 // the manifest lands, or if it never does (the single offline file carries no
 // media), every call falls back to the drawn table in table-scene.js.
-function t3M() {
+function t3M() { return skinOn() ? t3Kit() : null; }
+// The manifest itself, in either skin: the avatar builder, the profile and the player
+// cards show your look in both. Never on file:// (the single file carries no media).
+function avOk() { return location.protocol !== "file:" && typeof fetch === "function"; }
+function t3Kit() {
   const S = tsState();
-  if (!S.t3tried && skinOn() && location.protocol !== "file:" && typeof fetch === "function") {
+  if (!S.t3tried && avOk()) {
     S.t3tried = true;
     fetch(`${T3_BASE}/table3d.json`).then((r) => (r.ok ? r.json() : null)).then((m) => {
       if (!t3Ready(m)) return;
       S.t3 = m;
       for (const f of ["back", "front", "tavle-near"]) { const im = new Image(); im.src = `${T3_BASE}/${f}.webp`; }
+      avWarmGame();
       t3Refresh();
     }).catch(() => {});
   }
   return S.t3 ?? null;
 }
 function t3Refresh() {
+  avPaint();
   if (!skinOn()) return;
   if (U.screen === "BLUFF") { const el = document.getElementById("tssketch"); if (el) el.innerHTML = tsSketchAny({ seat: U.cur, length: (U.draftBluff ?? "").length }); return; }
   // Landed on 14 before the manifest did (a reload, a late join): swap the list for the card.
   if (U.screen === "BOARD" && !document.getElementById("t3card") && tavleM()) { render(); return; }
+  // ...or before the pen hand was composed: put it in, once, without restarting the card
+  // (Lifted out of a fresh build of the board and dropped in, so the zoom and the strokes carry on.)
+  if (U.screen === "BOARD" && document.getElementById("t3card") && !document.getElementById("t3hand") && G && avSrc(seatAv(G.gm), G.gm, "hand")) {
+    const tmp = document.createElement("div"); tmp.innerHTML = tavleHtml();
+    const h = tmp.querySelector("#t3hand"); if (h) document.querySelector(".t3-board")?.appendChild(h);
+    return;
+  }
   tsRepaint();
 }
-function tsFaceIcon(o) { const m = t3M(); return m ? t3Bust({ m, base: T3_BASE, ...o }) : tsAvatar(o); }
-function tsTableAny(o) { const m = t3M(); return m ? t3Table({ m, base: T3_BASE, ...o }) : tsTable(o); }
-function tsSketchAny(o) { const m = t3M(); return m ? t3Write({ m, base: T3_BASE, ...o }) : tsSketch(o); }
+// Each seat's look (avatar.js spec, or null for the seat's own default). In G, so it travels to the room.
+function seatAv(i) { const v = G?.avatars?.[i]; return typeof v === "string" ? v : null; }
+// The colours of a look, for the drawn fallback when the 3D kit is not loaded (single file, slow first load).
+function tsLookOf(spec, seat) {
+  const v = avLook(spec, seat); const pal = avPalette();
+  return { skin: pal.skin[v.s], hair: pal.hair[v.c], bald: v.h === 0 };
+}
+function tsFaceIcon(o) {
+  const m = t3M(); const spec = o.spec !== undefined ? o.spec : seatAv(o.seat);
+  return m ? t3Bust({ m, src: avSrc(spec, o.seat, "bust", o.face), size: o.size, cls: o.cls })
+    : tsAvatar({ ...o, look: tsLookOf(spec, o.seat) });
+}
+function tsTableAny(o) {
+  const m = t3M(); if (!m) return tsTable({ ...o, seats: o.seats.map((x) => ({ ...x, look: tsLookOf(seatAv(x.seat), x.seat) })) });
+  const seats = o.seats.map((s) => ({ ...s, src: avSrc(seatAv(s.seat), s.seat, "bust", s.face) }));
+  return t3Table({ m, base: T3_BASE, ...o, seats });
+}
+function tsSketchAny(o) { const m = t3M(); return m ? t3Write({ m, src: avSrc(seatAv(o.seat), o.seat, "write"), length: o.length, writing: o.writing }) : tsSketch({ ...o, look: tsLookOf(seatAv(o.seat), o.seat) }); }
+// Compose the pictures a game needs before it needs them: every face at rest and thinking, every
+// hand that may hold the pen, and the notebook and toss for the people on this screen.
+function avWarmGame() {
+  if (!G || !skinOn() || !t3M()) return;
+  G.players.forEach((p, i) => {
+    const mine = U.mode === "hotseat" ? p.kind !== "bot" : i === mySeat();
+    avWarm(seatAv(i), i, mine ? ["bust", "hand", "write", "post"] : ["bust", "hand"]);
+  });
+}
 
 /* ---------- the room in motion: your hand posts the slip (10), the score board (14) ---------- */
 // Your own toss, while it is still in the air: re-renders keep its place in time.
@@ -2878,7 +3230,7 @@ function t3PostState() {
   const ms = msToken("--pk-motion-innlevering-duration", m.post.ms);
   const t = Date.now() - U.postAt;
   if (t > ms + 400) { U.postAt = 0; return null; }
-  return { seat: U.postSeat, t, ms, still: reduceMotion() };
+  return { seat: U.postSeat, t, ms, still: reduceMotion(), src: avSrc(seatAv(U.postSeat), U.postSeat, "post") };
 }
 // The board theme only dresses the pawn track. Where the wall card replaces the track (Protokoll on a
 // hosted build, where the 3D media loads) there is nothing for it to dress, so setup does not offer it.
@@ -2908,9 +3260,9 @@ function tavleHtml() {
   const T = U.tally;
   const zoom = !reduceMotion() && Date.now() - T.zoomAt < 200;          // only on the first paint, not on re-renders
   const me = mySeat();
-  const seats = G.players.map((p, i) => ({ seat: i, name: p.name, face: tsFace(i), me: ownScreen() && i === me }));
+  const seats = G.players.map((p, i) => ({ seat: i, name: p.name, face: tsFace(i), me: ownScreen() && i === me, src: avSrc(seatAv(i), i, "bust", tsFace(i)) }));
   const most = Math.max(0, ...G.players.map((p, i) => p.score + (G.deltas?.[i] ?? 0)));
-  return t3Board({ m, base: T3_BASE, seats, rows: tavleRows(), target: G.target, most, zoom, gmSeat: G.gm,
+  return t3Board({ m, base: T3_BASE, seats, rows: tavleRows(), target: G.target, most, zoom, handSrc: avSrc(seatAv(G.gm), G.gm, "hand"),
     labels: { player: t("tallyPlayer"), total: t("tallyTotal"), goal: t("tallyGoal") }, label: t("tavleLabel") });
 }
 // Draw every point not yet on the card, one stroke at a time, the chair's hand moving with the pen.

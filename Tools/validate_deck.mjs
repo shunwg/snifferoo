@@ -13,8 +13,8 @@
  *   node Tools/validate_deck.mjs --all     deck_nb.json + deck_en.json + fakes_nb.json
  *                                          + fakes_en.json — each skipped with a note
  *                                          when missing
- *   node Tools/validate_deck.mjs --ship    --all plus ship gates: deck_nb >= 150,
- *                                          deck_en >= 100, fakes >= 40 per language,
+ *   node Tools/validate_deck.mjs --ship    --all plus ship gates: deck_nb >= 800,
+ *                                          deck_en >= 800, fakes >= 40 per language,
  *                                          zero "VERIFY" notes anywhere
  *
  * Exit code: 1 on any FAIL, 0 otherwise. WARNs never change the exit code.
@@ -32,7 +32,7 @@ const rel = (p) => relative(ROOT, p).replaceAll("\\", "/");
 // so this validator file itself never matches a repo-wide search for the mark.
 const TRADEMARK = new RegExp("kokkelimonk" + "[e]", "i");
 
-const SHIP = { deck_nb: 150, deck_en: 100, fakes: 40 };
+const SHIP = { deck_nb: 800, deck_en: 800, fakes: 40 };
 const DIFF_TARGET = { 1: 20, 2: 60, 3: 20 }; // target % per difficulty
 const DIFF_TOL = 10; // percentage points
 

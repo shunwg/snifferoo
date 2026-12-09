@@ -15,7 +15,7 @@
 // `node --test Lab/js/online.test.mjs` reads JS_MODULES below and fails on any
 // collision — a clash here is a SyntaxError that appears ONLY in the bundle,
 // never while serving the Lab, so it must not depend on anyone remembering.
-// Per-module prefixes: fixtures.js → fx*, clock.js → ck*, rating.js → rt*, net.js → nt*.
+// Per-module prefixes: fixtures.js → fx*, clock.js → ck*, rating.js → rt*, net.js → nt*, avatar.js → av*.
 //
 // Usage:  node Tools/build-standalone.mjs   →   dist/Lurendreier.html
 // The frozen demo and the componentized Lab remain the sources of truth; this is
@@ -38,7 +38,7 @@ const scriptSafe = (obj) => JSON.stringify(obj).replace(/<\//g, "<\\/");
 // [data-skin="protokoll"], so it is inert unless the opt-in skin is on.
 const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css", "skin-protokoll.css"];
 // Dependency order: leaves first, entry (ui.js, which runs render() at its foot) last.
-const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "net.js", "lottie.js", "fixtures.js", "marks.js", "table-scene.js", "table3d.js", "hairline-registry.js", "figure-valgurne.js", "hairline.js", "ui.js"];
+const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "net.js", "lottie.js", "fixtures.js", "marks.js", "table-scene.js", "avatar.js", "table3d.js", "hairline-registry.js", "figure-valgurne.js", "hairline.js", "ui.js"];
 
 // Turn one ES module into plain top-level code: drop import lines, drop the
 // `export` keyword. All modules then share the single IIFE scope in the bundle.
@@ -57,8 +57,11 @@ const LOTTIE = ["confetti_win", "rosette_shimmer", "gm_steal_sting",
 // for the opt-in Protokoll skin: Gloock + Atkinson Hyperlegible (latin +
 // latin-ext, ~125 KB base64) have to be inside the file, or the skin falls back
 // to Georgia/Arial exactly where the bundle's promise is "works on a plane".
-// Still a gate — the next raise needs its own reason written here.
-const BUDGET_BYTES = 1280 * 1024;
+// RAISED DELIBERATELY again to 1536 KB on 2026-12-09: Shun asked for an
+// 800-word library per language (PRD §9 amended), and the 1350 new cards are
+// ~140 KB of prompt/truth pairs that have to be in the file for the offline
+// promise. Still a gate — the next raise needs its own reason written here.
+const BUDGET_BYTES = 1536 * 1024;
 
 async function main() {
   // ---- fonts: Fredoka base64 @font-face (offline brand), then CSS ----

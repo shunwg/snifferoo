@@ -39,7 +39,7 @@ Result is PASS / FAIL / SKIPPED — evidence is a number, a filename, or an erro
 
 Everything above, plus:
 
-- `node Tools/validate_deck.mjs --ship` — blockers: **nb ≥ 150 cards · en ≥ 100 · fakes ≥ 40 per language · zero `VERIFY` notes**.
+- `node Tools/validate_deck.mjs --ship` — blockers: **nb ≥ 800 cards · en ≥ 800 · fakes ≥ 40 per language · zero `VERIFY` notes**.
 - Mac-only items (simulator playtest-loop, `swift test`, Dynamic Type XL screenshots, archive build) listed as `OPEN (needs Mac)` — they are not passes and not silent.
 
 A `--ship` verdict with any FAIL or OPEN row is **not shippable**; say so in one line above the table.

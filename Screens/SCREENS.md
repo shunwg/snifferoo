@@ -37,13 +37,14 @@ Skjermene er *poserte*: faste spillere (Åse, Markus, Ingrid, Jonas), faste poen
 | 16 | `WINNER` | Vinner | Seier med krone i poenglista, «Størst oppslutning» til den rommet trodde mest på (skjules ved 0) | [16](png/16-winner.png) |
 | 17 | `RULES` | Slik spiller du | Illustrert 30-sekunders regelgjennomgang | [17](png/17-rules.png) |
 | 18 | `ABOUT` | Om | Kreditering + personvernlinja | [18](png/18-about.png) |
-| 19 | `PROFILE` | Profilen din | Rating + tier, toppnotering (når den slår ratingen), spill/seire/oppslutning, siste 10 endringer, «Slett profilen» (PRD §2.1) | [19](png/19-profile.png) |
+| 19 | `PROFILE` | Profilen din | Ansiktet ditt, navn, nivå og **ry** (rating minus usikkerhet, så det stiger først når du gjør det godt gang på gang), «Endre utseendet», formkurve for de siste 10 spillene, topp tre/fant sannheten/lurt totalt/lengste seiersrekke, rating ± usikkerhet, siste fem spill, spillerne på denne telefonen (trykk for spillerkort), «Slett profilen» (PRD §2.1) | [19](png/19-profile.png) |
 | 20 | `HOST_LOBBY` | Vertens lobby | Romkode, delbar lenke, navnefelt, spillerliste med rating, robot-utfyll, «Start spillet» (låst under 3 spillere) | [20](png/20-host_lobby.png) |
 | 21 | `JOIN` | Bli med | Kodefelt (fylles av delelenka), navn, kobler-til/feilet — og alltid en vei ut til robotspill | [21](png/21-join.png) |
 | 22 | `LOBBY_WAIT` | Venter på verten | Klientens lobby: romkode + hvem som er inne | [22](png/22-lobby_wait.png) |
 | 23 | `CONNLOST` | Mistet kontakten | 30 s nedtelling, prøv igjen, «fortsett på én telefon» | [23](png/23-connlost.png) |
 | 24 | `FRIENDS` | Spill med venner | Inngangen til «Spill med venner»: navn én gang, så «Lag rom» og «Bli med» side om side, og «Spill mot roboter» under (demo uten andre folk, uten nett). Ligger foran 20 i flyten, men fikk 24 fordi numre er permanente | [24](png/24-friends.png) |
 | 25 | `SIGNIN` | Logg inn | Google/Apple foran nett-modusene. **Inert til `AUTH_CONFIG` er fylt ut** (`AUTH-SETUP.md`) — uten oppsett vises den aldri. Har alltid en vei ut til én telefon | [25](png/25-signin.png) |
+| 26 | `AVATAR` | Utseendet ditt | Lag din egen figur: hudtone, frisyre, hårfarge, skjegg, briller. Genseren følger plassfargen. «Prøv uttrykkene» viser alle sju ansiktene. «Hent farger fra et bilde» leser hud- og hårfarge (og langt hår/skjegg) lokalt; bildet lagres aldri. «Lagre utseendet» er låst til noe er endret | [26](png/26-avatar.png) |
 
 **Filer:** alle skjermene tegnes av `Lab/js/ui.js` (`SCREENS.<ID>`); utseendet bor i `Lab/css/screens.css` + `components.css` (og `themes.css` for 14). Tekstene bor i `Lab/js/state.js` (`STR`, nb + en). Endrer du utseende: kjør `node --test Lab/js/fixtures.test.mjs`, sjekk galleriet, og `node Tools/snap-screens.mjs NN`.
 
@@ -58,6 +59,7 @@ Disse ligger *oppå* skjermene og refereres med navn:
 | Sent-inn-varsel | Grønt banner øverst: «X tok over plassen — og poengene — til Kåre 🤖». Den som kom inn ser i tillegg at hen sitter over denne runden. Varer runden ut | `ui.js lateNoteHtml()` |
 | Sirene | Siste 5 sekunder: skjermkantene pulserer i bluffPink, ett mykt tofonet varsel og én vibrasjon idet den starter. Vises KUN når du fortsatt skylder et svar (09/11/08) — aldri på en venteskjerm | `ui.js sirenSet()` |
 | Blits | Gult lysglimt ved «Åpne avstemning» | `ui.js flashScreen()` |
+| Spillerkort | Trykk på et navn i lobbyen (20/22), på vinnerskjermen eller i «Spillere på denne telefonen» (19): ansikt, ry og nivå, formkurve og tall. Esc lukker, fokus går tilbake dit du var | `ui.js pcardOpen()` |
 | GM-slør | Lilla puls + risting ved GM-steal | `ui.js doRevealStep()` |
 | Feiringer | Lottie-konfetti, Gullnese-glitter, Mål-landemerker | `Lab/js/lottie.js` + `Resources/Lottie/` |
 

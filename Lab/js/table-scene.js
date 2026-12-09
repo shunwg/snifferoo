@@ -18,7 +18,7 @@
 // carries the ts prefix (build-standalone.mjs concatenates modules into one scope).
 
 /** Faces a player can pull, in menu order. The first is the resting face. */
-export const TS_FACES = ["pokerfjes", "lur", "mistenksom", "sjokk", "ler", "svett"];
+export const TS_FACES = ["pokerfjes", "lur", "mistenksom", "sjokk", "ler", "svett", "tenker"];
 
 const tsTint = (seat) => (seat >= 0 ? `var(--color-player-${(seat % 8) + 1})` : "var(--pk-blekk2)");
 const tsEsc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -49,6 +49,9 @@ const TS_FEATURES = {
     '<path d="M21.5 23.2l6-1.6M32.5 21.6l6 1.6"/><circle cx="25" cy="27.6" r="1.4" class="ts-ink"/><circle cx="35" cy="27.6" r="1.4" class="ts-ink"/>'
     + '<path d="M25 36q1.3-1.4 2.6 0t2.6 0 2.6 0 2.4 0"/>'
     + '<path d="M44.2 19.6q2.4 3.6 0 5.2-2.4-1.6 0-5.2z" class="ts-sweat"/>',
+  tenker:
+    '<path d="M21.5 21.4l6 .9M32.5 20.6l6-1.6"/><circle cx="26.6" cy="26.4" r="1.3" class="ts-ink"/><circle cx="36.6" cy="26" r="1.3" class="ts-ink"/>'
+    + '<path d="M26.5 36.2q3.5-1.6 7 .6"/>',
   // Not in the menu: the face you wear while you write (looking down at the page).
   skriver:
     '<path d="M21.5 22.2l6 .8M32.5 23l6-.8"/><path d="M22 28.6q3 1.6 6 0M32 28.6q3 1.6 6 0"/>'
@@ -56,26 +59,31 @@ const TS_FEATURES = {
 };
 
 /** The body as SVG markup on the 60×64 box (no <svg> wrapper), so the table can place many. */
-function tsBody(seat, face) {
+// look: {skin, hair, bald} from the player's own look (avatar.js), so the drawn fallback
+// still shows who you made yourself; without it the drawing keeps the skin's own inks.
+function tsBody(seat, face, look = null) {
   const f = TS_FEATURES[face] ?? TS_FEATURES.pokerfjes;
+  const okHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v.trim());
+  const skin = look && okHex(look.skin) ? ` style="fill:${look.skin.trim()}"` : "";
+  const hair = look && okHex(look.hair) ? ` style="fill:${look.hair.trim()}"` : "";
   return `<path d="M5 64C7 47 18 42.5 30 42.5S53 47 55 64Z" style="fill:${tsTint(seat)}" class="ts-line"/>`
     + `<path d="M24 42.8q6 5.4 12 0" class="ts-line" fill="none"/>`
-    + `<ellipse cx="30" cy="27" rx="13.2" ry="15.2" class="ts-line ts-skin"/>`
-    + `<path d="M16.9 25C16.4 11.6 43.6 11.6 43.1 25 38.6 18.4 23 17.8 16.9 25Z" class="ts-hair"/>`
+    + `<ellipse cx="30" cy="27" rx="13.2" ry="15.2" class="ts-line ts-skin"${skin}/>`
+    + (look?.bald ? "" : `<path d="M16.9 25C16.4 11.6 43.6 11.6 43.1 25 38.6 18.4 23 17.8 16.9 25Z" class="ts-hair"${hair}/>`)
     + `<g class="ts-face" fill="none">${f}</g>`;
 }
 
 /** One player, head and shoulders. `size` is the rendered height in px. */
-export function tsAvatar({ seat = -1, face = "pokerfjes", size = 64, cls = "" } = {}) {
+export function tsAvatar({ seat = -1, face = "pokerfjes", size = 64, cls = "", look = null } = {}) {
   const w = Math.round(size * 60 / 64);
-  return `<svg class="ts ts-avatar${cls ? " " + cls : ""}" viewBox="0 0 60 64" width="${w}" height="${size}" aria-hidden="true" focusable="false">${tsBody(seat, face)}</svg>`;
+  return `<svg class="ts ts-avatar${cls ? " " + cls : ""}" viewBox="0 0 60 64" width="${w}" height="${size}" aria-hidden="true" focusable="false">${tsBody(seat, face, look)}</svg>`;
 }
 
 /* ---------- 09 BLUFF: you, writing the lie ----------
    The scribble is a picture of how much you have written, not of what: one line
    per ~18 characters, the last one as long as the remainder, so a player across
    the table glancing at your screen learns nothing they could not hear. */
-export function tsSketch({ seat = -1, length = 0 } = {}) {
+export function tsSketch({ seat = -1, length = 0, look = null } = {}) {
   const per = 18, maxLines = 5;
   const n = Math.min(length, per * maxLines);
   const full = Math.floor(n / per), rest = n % per;
@@ -93,7 +101,7 @@ export function tsSketch({ seat = -1, length = 0 } = {}) {
     return `<path d="${d}" class="ts-scrib"/>`;
   }).join("");
   return `<svg class="ts ts-sketch" viewBox="0 0 120 96" width="120" height="96" aria-hidden="true" focusable="false">`
-    + `<g transform="translate(4 18) scale(.95)">${tsBody(seat, "skriver")}</g>`
+    + `<g transform="translate(4 18) scale(.95)">${tsBody(seat, "skriver", look)}</g>`
     + `<path d="M60 60L116 58 118 94 56 95Z" class="ts-line ts-page"/>`
     + `<path d="M58 66.2L117 64.4M58 71.2L117 69.4M58 76.2L117 74.4M58 81.2L117 79.4M58 86.2L117 84.4" class="ts-rule"/>`
     + `<g transform="skewY(-1.8)">${scrib}</g>`
@@ -130,7 +138,7 @@ export function tsTable({ seats = [], slips = 0, label = "" } = {}) {
     const depth = 1 - Math.sin(Math.PI * tpos) * 0.2;      // 1 at the ends, .8 at the far middle
     const h = (k > 5 ? 84 : 100) * depth, w = h * 60 / 64;
     const top = tsEdgeY(x) + 24 * depth - h;
-    people += `<g class="ts-seat ts-st-${s.state}" transform="translate(${(x - w / 2).toFixed(1)} ${top.toFixed(1)}) scale(${(h / 64).toFixed(3)})">${tsBody(s.seat, s.face)}`
+    people += `<g class="ts-seat ts-st-${s.state}" transform="translate(${(x - w / 2).toFixed(1)} ${top.toFixed(1)}) scale(${(h / 64).toFixed(3)})">${tsBody(s.seat, s.face, s.look ?? null)}`
       + (s.state === "thinking" ? `<g class="ts-think" transform="translate(40 -4)"><path d="M0 8a8 7 0 1 1 6 6.6L2 18l.6-4.8A7 7 0 0 1 0 8z" class="ts-line ts-bubble"/><circle cx="4" cy="8" r="1.3" class="ts-ink ts-d1"/><circle cx="8" cy="8" r="1.3" class="ts-ink ts-d2"/><circle cx="12" cy="8" r="1.3" class="ts-ink ts-d3"/></g>` : "")
       + `</g>`;
     // On the table in front of each person: their slip, or the gavel for the chair.

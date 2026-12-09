@@ -7,7 +7,8 @@ import { TS_FACES, tsAvatar, tsSketch, tsTable } from "./table-scene.js";
 import { netProject } from "./net.js";
 
 test("six faces, the poker face first (it is the resting face)", () => {
-  assert.equal(TS_FACES.length, 6);
+  assert.equal(TS_FACES.length, 7);
+  assert.ok(TS_FACES.includes("tenker"), "thinking is an expression you can show");
   assert.equal(TS_FACES[0], "pokerfjes");
   for (const f of TS_FACES) assert.match(tsAvatar({ seat: 2, face: f }), /<svg[^>]*class="ts ts-avatar"/);
 });

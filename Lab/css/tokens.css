@@ -81,6 +81,38 @@
   --color-paper-27: #FFFFFF44;
   --color-paper-33: #FFFFFF55;
 
+  /* ---- color.avatar — avatar builder tints (Lab only, multiplied into the 3D kit) ---- */
+  --color-avatar-skin-1: #F6DCC8;
+  --color-avatar-skin-2: #F0CFB2;
+  --color-avatar-skin-3: #E6BF9B;
+  --color-avatar-skin-4: #D9A77F;
+  --color-avatar-skin-5: #C99872;
+  --color-avatar-skin-6: #A87352;
+  --color-avatar-skin-7: #8A5A3C;
+  --color-avatar-skin-8: #6B4430;
+  --color-avatar-skin-9: #4E2F20;
+  --color-avatar-hair-1: #16110E;
+  --color-avatar-hair-2: #2B1B12;
+  --color-avatar-hair-3: #4F3320;
+  --color-avatar-hair-4: #8F6538;
+  --color-avatar-hair-5: #7A3420;
+  --color-avatar-hair-6: #B5592A;
+  --color-avatar-hair-7: #A8834A;
+  --color-avatar-hair-8: #D1AD66;
+  --color-avatar-hair-9: #E6D8B4;
+  --color-avatar-hair-10: #9E978D;
+  --color-avatar-hair-11: #E8E4DC;
+  --color-avatar-hair-12: #3D5F9A;
+  --color-avatar-hair-13: #B0507A;
+  --color-avatar-cloth-1: #23408E;
+  --color-avatar-cloth-2: #2F5F3E;
+  --color-avatar-cloth-3: #5E3B6E;
+  --color-avatar-cloth-4: #8A4B1E;
+  --color-avatar-cloth-5: #1D1F2B;
+  --color-avatar-cloth-6: #4A4A52;
+  --color-avatar-cloth-7: #7A5A12;
+  --color-avatar-cloth-8: #1F5A60;
+
   /* ---- color.themes — background-layer overrides only (DESIGN.md §3) ---- */
   --color-theme-salongen-board-base: #f9f9ff;
   --color-theme-salongen-board-alt: #f8f8fe;

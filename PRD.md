@@ -22,7 +22,7 @@
 | **Practice mode** (solo vs. computer players — same screens as party mode, bots instead of phones) | Online bots, bot difficulty levels |
 | Board-race scoreboard, 3 visual themes | Custom/user-made themes |
 | Language: Norwegian + English (UI **and** deck) | Other languages |
-| Original decks: `deck_nb.json` (250 target) + `deck_en.json` (150 target, `EDIT-ME`: cut for v1?) | Category packs beyond `ord` |
+| Original decks: `deck_nb.json` + `deck_en.json`, 800 cards each (amended 2026-12-09) | Category packs beyond `ord` |
 | Sound, haptics, board animation | Ads, IAP, analytics, tracking |
 
 ### 2.1 Amendment — online rooms in the browser Lab (v1.1, 2026-07-25)
@@ -147,7 +147,7 @@ Home · LanguagePicker (first launch) · PlayerSetup (names, avatar colors, GM o
 **The word stays on screen.** Any screen where a player is choosing between explanations, or watching the truth land, shows the word being defined. Holding that in your head is not part of the game.
 
 ## 9. Content requirements
-As v1 PRD §7 (original, verifiable, ≤140 chars, cheeky-never-crude), now per language: `deck_nb.json` ship-blocker 150/target 250 · `deck_en.json` ship-blocker 100/target 150 (`EDIT-ME`: or defer en deck; en UI ships regardless). English cards must be *English-obscure* — no translated Norwegian cards.
+As v1 PRD §7 (original, verifiable, ≤140 chars, cheeky-never-crude), now per language: `deck_nb.json` ship-blocker 800 · `deck_en.json` ship-blocker 800. *Amended 2026-12-09:* Shun asked for an 800-word library in each language; the old 150/100 floors and the "defer en deck" question are retired. English cards must be *English-obscure* — no translated Norwegian cards.
 
 **Bot fake pools** (practice mode): `fakes_nb.json` / `fakes_en.json` — ≥40 original, generic-but-plausible definitions per language that read credible against *any* word ("Sjømannsuttrykk for slakk i et tau"). Owned by the card-author skill, same originality rules, drawn without repeats within a round. The 16-per-language starter set lives in the reference demo.
 

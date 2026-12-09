@@ -88,7 +88,7 @@ Per milestone: `scripts/build.sh` → playtest-loop (simulator screenshots — C
 4. Internal testers first; external group after a weekend of survival. What-to-test notes: 2–4 bullets, Norwegian, playful.
 
 ## App Store submission checklist (before "Submit for review")
-- [ ] `/qa --ship` green on the release commit (deck ≥150 nb / ≥100 en, fakes ≥40/lang, **zero VERIFY**, tokens `--check`, vectors, ledger audit)
+- [ ] `/qa --ship` green on the release commit (deck ≥800 nb / ≥800 en, fakes ≥40/lang, **zero VERIFY**, tokens `--check`, vectors, ledger audit)
 - [ ] Privacy label: **Data Not Collected** (CLAUDE.md guardrail — no analytics, no network beyond local MPC)
 - [ ] Export compliance: uses only standard OS encryption → exempt (answer "No" to proprietary crypto)
 - [ ] Age rating questionnaire (expect 9+/12+ — mild "cheeky" humor, no gambling despite casino-audio *sounds*)

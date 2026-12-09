@@ -1,0 +1,1542 @@
+[
+  {
+    "prompt": "amper",
+    "truth": "Hissig, stri og vrang – humøret til en som har stått i feil kø i tjue minutter.",
+    "difficulty": 1,
+    "dict": "bm:1558",
+    "def": "hissig, stri, vrang, krakilsk"
+  },
+  {
+    "prompt": "apal",
+    "truth": "Gammelt og poetisk ord for epletre – frukthagens eldste beboer.",
+    "difficulty": 2,
+    "dict": "bm:2311",
+    "def": "epletre"
+  },
+  {
+    "prompt": "arve",
+    "truth": "Ingen arv å vente her: en liten, hvitblomstret plante i nellikfamilien som dukker opp nesten overalt.",
+    "difficulty": 3,
+    "dict": "bm:2830",
+    "def": "planter av slekta Cerastium i nellikfamilien"
+  },
+  {
+    "prompt": "ase",
+    "truth": "Å streve, kave og bråke på én gang – å slite seg ut med mye lyd og lite resultat.",
+    "difficulty": 2,
+    "dict": "nn:2638",
+    "def": "ståke, bråke, mase; streve, kave"
+  },
+  {
+    "prompt": "asal",
+    "truth": "Fellesnavn på rogna og slektningene hennes – trær med klaser av røde bær som trosten forsyner seg av.",
+    "difficulty": 2,
+    "dict": "bm:2873",
+    "def": "tre el busk av slekta Sorbus i rosefamilien"
+  },
+  {
+    "prompt": "aud",
+    "truth": "Nynorsk for øde og forlatt – et sted der ikke engang kråkene gidder å slå seg ned.",
+    "difficulty": 2,
+    "dict": "nn:3067",
+    "def": "ubygd eller forlaten, utan liv, stussleg; tom for noko"
+  },
+  {
+    "prompt": "ausekar",
+    "truth": "Skuffen du øser vann ut av båten med – viktigere enn motoren den dagen det lekker.",
+    "difficulty": 2,
+    "dict": "nn:3216",
+    "def": "ause til å ause vatn ut av ein båt med"
+  },
+  {
+    "prompt": "avind",
+    "truth": "Gammelt ord for misunnelse – den gnagende følelsen når naboen svinger inn med ny bil.",
+    "difficulty": 2,
+    "dict": "bm:3543",
+    "def": "misunnelse"
+  },
+  {
+    "prompt": "akke",
+    "truth": "Å sukke «akk» og klage over alt mulig – helst over ungdommen nå til dags.",
+    "difficulty": 2,
+    "dict": "bm:449",
+    "def": "akke seg: si 'akk', klage"
+  },
+  {
+    "prompt": "akkar",
+    "truth": "Tiarmet blekksprut fra Nord-Atlanteren – åtte armer var visst ikke nok.",
+    "difficulty": 2,
+    "dict": "bm:447",
+    "def": "tiarmet blekksprut, Todarodes sagittatus"
+  },
+  {
+    "prompt": "alkekonge",
+    "truth": "Ingen monark: en liten sjøfugl i svart og hvitt – som en lommeutgave av en pingvin som kan fly.",
+    "difficulty": 3,
+    "dict": "bm:804",
+    "def": "liten alkefugl med nesten svart overside og hvit underside"
+  },
+  {
+    "prompt": "alke",
+    "truth": "På nynorsk: å terge og egle seg innpå noen – søskens favorittsport i baksetet.",
+    "difficulty": 3,
+    "dict": "nn:812",
+    "def": "egle, terge"
+  },
+  {
+    "prompt": "annamme",
+    "truth": "Gammelt ord for å ta imot – og for å måle og merke tømmer på vegne av den som hadde kjøpt det.",
+    "difficulty": 2,
+    "dict": "bm:1964",
+    "def": "ta imot; eldre: ta over, måle og merke tømmer på vegne av kjøperen"
+  },
+  {
+    "prompt": "armod",
+    "truth": "Gammelt ord for fattigdom og nød – det stikk motsatte av å ha det fett.",
+    "difficulty": 1,
+    "dict": "bm:2718",
+    "def": "fattigdom, nød"
+  },
+  {
+    "prompt": "avdrått",
+    "truth": "Det husdyrene gir tilbake for maten – melk, ull og kjøtt, regnet som gårdens utbytte.",
+    "difficulty": 2,
+    "dict": "bm:3419",
+    "def": "produksjon, avkastning, særlig av husdyrhold"
+  },
+  {
+    "prompt": "ambra",
+    "truth": "Velluktende stoff fra tarmen til spermhvalen – brukt i dyr parfyme. Ja, virkelig.",
+    "difficulty": 3,
+    "dict": "bm:1478",
+    "def": "velluktende stoff fra tarmkanalen til spermhval, brukt i parfyme"
+  },
+  {
+    "prompt": "almisse",
+    "truth": "Gave til de fattige – mynten som ble sluppet i tiggerens lue på vei til kirken.",
+    "difficulty": 1,
+    "dict": "bm:1343",
+    "def": "gave til nødlidende"
+  },
+  {
+    "prompt": "albuskjell",
+    "truth": "Både knoken ytterst på albuen og en sjøsnegl med skall formet som en lav, spiss hatt.",
+    "difficulty": 2,
+    "dict": "bm:706",
+    "def": "beinknoke på utsiden av albuen; marin snegl med albuformet skjell"
+  },
+  {
+    "prompt": "ard",
+    "truth": "Verdens enkleste plog: den risset opp jorda, men orket ikke å vende den.",
+    "difficulty": 3,
+    "dict": "bm:2611",
+    "def": "liten plog uten veltefjøl"
+  },
+  {
+    "prompt": "anker",
+    "truth": "Ikke bare til båten: gammelt mål for væske på knappe førti liter – gjerne vin eller brennevin.",
+    "difficulty": 3,
+    "dict": "bm:1894",
+    "def": "gammelt rommål for væske, 40 potter = 38,6 liter"
+  },
+  {
+    "prompt": "atterhald",
+    "truth": "Nynorsk for forbehold – den lille stjernen bakerst i kontrakten.",
+    "difficulty": 2,
+    "dict": "nn:2924",
+    "def": "avgrensande vilkår, reservasjon; måtehald"
+  },
+  {
+    "prompt": "ambod",
+    "truth": "Nynorsk for arbeidsredskap – alt fra riva til øksa i redskapsboden.",
+    "difficulty": 2,
+    "dict": "nn:1219",
+    "def": "ofte kol: arbeidsreiskap"
+  },
+  {
+    "prompt": "alen",
+    "truth": "Gammelt lengdemål: fra albuen til ytterste fingertupp – litt over en halv meter.",
+    "difficulty": 1,
+    "dict": "bm:756",
+    "def": "gammelt lengdemål, opphl. fra albue til fingerspiss"
+  },
+  {
+    "prompt": "atal",
+    "truth": "Vrang, kranglete og ufyselig – slik enkelte er før morgenkaffen.",
+    "difficulty": 2,
+    "dict": "bm:3026",
+    "def": "amper, vrang, kranglevoren, ekkel"
+  },
+  {
+    "prompt": "agg",
+    "truth": "Skjult nag og uro i sinnet – det du bærer på etter at noen tok den siste vaffelen.",
+    "difficulty": 1,
+    "dict": "bm:356",
+    "def": "uro i sinnet; (skjult) motvilje, nag"
+  },
+  {
+    "prompt": "aure",
+    "truth": "Ingen fisk denne gangen: å myldre og yre – som maur på en sukkerbit.",
+    "difficulty": 3,
+    "dict": "bm:3223",
+    "def": "yre, myldre"
+  },
+  {
+    "prompt": "amtmann",
+    "truth": "Den høyeste embetsmannen i et amt – statsforvalterens stramme tippoldefar.",
+    "difficulty": 1,
+    "dict": "bm:1568",
+    "def": "eldre betegnelse for høyeste embetsmann i et amt"
+  },
+  {
+    "prompt": "andvaken",
+    "truth": "Nynorsk for søvnløs – du ligger og stirrer i taket mens klokka sniker seg mot tre.",
+    "difficulty": 2,
+    "dict": "nn:1525",
+    "def": "søvnlaus"
+  },
+  {
+    "prompt": "attersyn",
+    "truth": "Nynorsk for gjensyn – og for å se seg tilbake og minnes det som var.",
+    "difficulty": 2,
+    "dict": "nn:2960",
+    "def": "gjensyn; det å minnast el tenkje attende"
+  },
+  {
+    "prompt": "augnemål",
+    "truth": "Mål tatt på slump – uten tommestokk, bare med blikket og en god porsjon selvtillit.",
+    "difficulty": 2,
+    "dict": "nn:3133",
+    "def": "mål ein tek på slump utan målereiskap; evne til å vurdere avstand med auga"
+  },
+  {
+    "prompt": "ar",
+    "truth": "Ikke et arr: en nesten glemt måleenhet for flate – hundre kvadratmeter, en tidel av et dekar.",
+    "difficulty": 3,
+    "dict": "bm:2451",
+    "def": "nå lite brukt målenhet for flate, symbol a"
+  },
+  {
+    "prompt": "asen",
+    "truth": "Gammelt bibelord for esel – og et skjellsord for en skikkelig tosk.",
+    "difficulty": 3,
+    "dict": "bm:2886",
+    "def": "særl i bibl: esel; som skjellsord: tosk"
+  },
+  {
+    "prompt": "bardun",
+    "truth": "Stramt tau eller vaier som stiver av – holder masta, teltet eller antennen på plass.",
+    "difficulty": 2,
+    "dict": "bm:4501",
+    "def": "tau el vaier til avstivning"
+  },
+  {
+    "prompt": "barlind",
+    "truth": "Mørkt, eviggrønt tre med flate nåler og knallrøde bær – og nesten alt på det er giftig.",
+    "difficulty": 2,
+    "dict": "bm:4537",
+    "def": "eviggrønt tre av slekta Taxus"
+  },
+  {
+    "prompt": "bendsel",
+    "truth": "Sjømannsord for en surring med seilgarn eller tynn line – den binder to tauender sammen som én.",
+    "difficulty": 2,
+    "dict": "bm:5239",
+    "def": "i sjømannsspråk: surring med seilgarn el tynn line"
+  },
+  {
+    "prompt": "binne",
+    "truth": "Hunnbjørnen – den du for all del ikke vil komme mellom og ungene hennes.",
+    "difficulty": 1,
+    "dict": "bm:6027",
+    "def": "hunndyr av bjørn"
+  },
+  {
+    "prompt": "bisk",
+    "truth": "Ikke bare en bitsk bikkje: på nynorsk en liten matbit – helst den første om morgenen, før arbeidet.",
+    "difficulty": 3,
+    "dict": "nn:6211",
+    "def": "bit; første (el andre) måltid om morgonen, åbit"
+  },
+  {
+    "prompt": "blingse",
+    "truth": "Å skjele – og i overført betydning å se helt feil på noe.",
+    "difficulty": 2,
+    "dict": "bm:6441",
+    "def": "skjele; overf: se feil"
+  },
+  {
+    "prompt": "bol",
+    "truth": "Både en kropp uten armer og bein – og et plagg uten ermer.",
+    "difficulty": 3,
+    "dict": "bm:6866",
+    "def": "kropp uten lemmer, torso; plagg uten ermer"
+  },
+  {
+    "prompt": "brosme",
+    "truth": "Fisk i torskefamilien som kan bli nesten en meter lang – fiskeren kjenner den, middagsgjesten sjelden.",
+    "difficulty": 2,
+    "dict": "bm:7644",
+    "def": "40–90 cm lang fisk i torskefamilie, Brosme brosme"
+  },
+  {
+    "prompt": "bufe",
+    "truth": "Gammelt ord for storfe, særlig kyrne – gårdens formue på fire bein.",
+    "difficulty": 2,
+    "dict": "bm:8008",
+    "def": "storfe, særlig kuer"
+  },
+  {
+    "prompt": "busse",
+    "truth": "Ikke å ta bussen: et gammelt ord for kamerat – og for et stort, bredt skip med to master.",
+    "difficulty": 3,
+    "dict": "bm:8220",
+    "def": "kamerat; (bm:8219) om e forh: stort, bredt skip, ofte tomastet"
+  },
+  {
+    "prompt": "bøling",
+    "truth": "Hele buskapen på gården – og i overført betydning en bråkete gjeng.",
+    "difficulty": 2,
+    "dict": "bm:8501",
+    "def": "alle krøtter på en gård, buskap; overf: hurv, gjeng"
+  },
+  {
+    "prompt": "bøle",
+    "truth": "Ingen bølle: en stor kiste av bord der korn, mel og brød ble oppbevart.",
+    "difficulty": 3,
+    "dict": "bm:8479",
+    "def": "stor kiste av bord, særlig til korn, mel el brød"
+  },
+  {
+    "prompt": "banemann",
+    "truth": "Både han som steller idrettsbanen – og, i sagaene, mannen som drepte noen.",
+    "difficulty": 3,
+    "dict": "bm:4369",
+    "def": "drapsmann; (bm:4368) person som vedlikeholder idrettsanlegg"
+  },
+  {
+    "prompt": "basse",
+    "truth": "En stor, sterk kar – ordet kommer fra et gammelt navn på bjørnen.",
+    "difficulty": 2,
+    "dict": "bm:4718",
+    "def": "stor, sterk kar; urolig, ustyrlig person (norr. bassi 'bjørn')"
+  },
+  {
+    "prompt": "baus",
+    "truth": "Nynorsk for stolt, staut og fremfusende – en som går først og tenker etterpå.",
+    "difficulty": 2,
+    "dict": "nn:4950",
+    "def": "byrg, stormodig; røsleg, gild; framfus, ihuga og djerv"
+  },
+  {
+    "prompt": "bise",
+    "truth": "Et smalt, sydd legg på et klesplagg – pyntefolden som får skjorta til å se pen ut.",
+    "difficulty": 2,
+    "dict": "bm:6084",
+    "def": "smalt legg på klesplagg"
+  },
+  {
+    "prompt": "bles",
+    "truth": "Den lyse stripen eller flekken nedover pannen på en hest.",
+    "difficulty": 2,
+    "dict": "bm:6384",
+    "def": "særlig på hest: lys flekk el stripe i pannen"
+  },
+  {
+    "prompt": "blåne",
+    "truth": "Fjellrygg så langt unna at den ser blå ut – horisontens bakerste kulisse.",
+    "difficulty": 2,
+    "dict": "bm:6705",
+    "def": "høydedrag så langt borte at det ser blått ut"
+  },
+  {
+    "prompt": "bos",
+    "truth": "Nynorsk for søppel og rask – høysmulene på låvegolvet inkludert.",
+    "difficulty": 1,
+    "dict": "nn:7803",
+    "def": "søppel, avfall; avfall av høy og halm"
+  },
+  {
+    "prompt": "brake",
+    "truth": "Ikke noe som smeller: et annet navn på einer, den stikkende busken i skogkanten.",
+    "difficulty": 3,
+    "dict": "bm:110351",
+    "def": "einer"
+  },
+  {
+    "prompt": "brisk",
+    "truth": "Ikke rask og frisk: en enkel sovebenk av tre, festet til veggen i koia.",
+    "difficulty": 3,
+    "dict": "bm:7557",
+    "def": "enkel (veggfast) benk av tre til å sove på, briks"
+  },
+  {
+    "prompt": "burot",
+    "truth": "Høy plante i kurvplantefamilien med finnete blader og en lang topp av små, grågrønne blomster – veikantens grå kjempe.",
+    "difficulty": 2,
+    "dict": "bm:8181",
+    "def": "høy plante i kurvplantefamilie, Artemisia vulgaris"
+  },
+  {
+    "prompt": "bøkker",
+    "truth": "Håndverker som setter sammen tønner og kar av trestaver – fatmakeren fra den gang alt ble fraktet i tønner.",
+    "difficulty": 2,
+    "dict": "bm:8476",
+    "def": "håndverker som lager tønner og kar av staver av tre"
+  },
+  {
+    "prompt": "bekkasin",
+    "truth": "Vadefugl med absurd langt nebb, korte bein og brunspettet drakt – kamuflasjeekspert i myra.",
+    "difficulty": 2,
+    "dict": "bm:5100",
+    "def": "vadefugler i snipefamilie med langt nebb, korte bein, brunspettet fjærdrakt"
+  },
+  {
+    "prompt": "beinved",
+    "truth": "Gammelt navn på kristtorn – og på andre busker med ekstra hard ved.",
+    "difficulty": 2,
+    "dict": "bm:5056",
+    "def": "kristtorn; plantearter med hard ved"
+  },
+  {
+    "prompt": "bråte",
+    "truth": "En haug med kvist og skogsavfall – og et stykke skog som er ryddet ved å brenne det.",
+    "difficulty": 2,
+    "dict": "bm:7947",
+    "def": "haug av treavfall; avbrent stykke i skogen, åpen rydning"
+  },
+  {
+    "prompt": "bulmeurt",
+    "truth": "Giftig plante med klissete blader og grågule blomster som lukter vondt – ingen kandidat til buketten.",
+    "difficulty": 2,
+    "dict": "bm:8095",
+    "def": "giftig plante i søtvierfamilie med klebrige blader og grågule blomster med vond lukt"
+  },
+  {
+    "prompt": "budstikke",
+    "truth": "Stav av tre eller jern som ble båret fra gård til gård med viktige beskjeder – bygdas gamle gruppechat.",
+    "difficulty": 1,
+    "dict": "bm:7986",
+    "def": "stav av tre el jern båret fra hus til hus, brukt til offentlige kunngjøringer"
+  },
+  {
+    "prompt": "bislag",
+    "truth": "Lite tilbygg foran inngangsdøra – der snøen og vinden blir stående igjen utenfor.",
+    "difficulty": 1,
+    "dict": "bm:6096",
+    "def": "skjermende utbygg foran inngangsdør, vindfang"
+  },
+  {
+    "prompt": "byfogd",
+    "truth": "Gammel tittel på dommeren i byen – sorenskriverens urbane slektning.",
+    "difficulty": 2,
+    "dict": "bm:8278",
+    "def": "eldre betegnelse for sorenskriver"
+  },
+  {
+    "prompt": "bile",
+    "truth": "Ikke å kjøre bil: en øks med kort skaft og bredt blad – til å hogge tømmer glatt.",
+    "difficulty": 3,
+    "dict": "bm:5911",
+    "def": "øks med kort skaft og bredt blad"
+  },
+  {
+    "prompt": "barfrost",
+    "truth": "Frost på bar mark uten snø – bakken fryser steinhard uten dyne over seg.",
+    "difficulty": 2,
+    "dict": "bm:4515",
+    "def": "frost på mark uten snø"
+  },
+  {
+    "prompt": "bukkeblad",
+    "truth": "Myrplante med hvite, frynsete blomster og blader i tre – ingen bukk har noe med saken å gjøre.",
+    "difficulty": 2,
+    "dict": "bm:8032",
+    "def": "flerårig myrplante med hvite blomster og trekoplede blad"
+  },
+  {
+    "prompt": "davre",
+    "truth": "Nynorsk for å dabbe av – å bli svakere og svinne hen, som en storm som endelig gir seg.",
+    "difficulty": 2,
+    "dict": "nn:11060",
+    "def": "bli døyvd, gå tilbake, minke, veikne"
+  },
+  {
+    "prompt": "degge",
+    "truth": "Å stelle overdrevent godt med noen – å kjæle og dulle helt til de blir bortskjemt.",
+    "difficulty": 2,
+    "dict": "bm:9496",
+    "def": "stelle overdrevent godt, kjæle for, dulle"
+  },
+  {
+    "prompt": "demre",
+    "truth": "Å lysne svakt – både når morgenen gryr og når noe langsomt begynner å gå opp for deg.",
+    "difficulty": 2,
+    "dict": "bm:9724",
+    "def": "lysne, dages, lyse svakt; begynne å gå opp for"
+  },
+  {
+    "prompt": "dorg",
+    "truth": "Fiskesnøre med kroker som slepes etter båten – fiske med minst mulig anstrengelse.",
+    "difficulty": 2,
+    "dict": "bm:10660",
+    "def": "fiskesnøre med kroker til å slepe etter båten"
+  },
+  {
+    "prompt": "drott",
+    "truth": "Eldre ord for konge eller fyrste – opprinnelig han som ledet hirden.",
+    "difficulty": 2,
+    "dict": "bm:10981",
+    "def": "eldre betegnelse for konge eller fyrste"
+  },
+  {
+    "prompt": "drøvel",
+    "truth": "Den lille tappen som henger ned bakerst i munnen – ganens egen boksesekk.",
+    "difficulty": 2,
+    "dict": "bm:11053",
+    "def": "liten tapp som henger ned fra den myke gane"
+  },
+  {
+    "prompt": "dugurd",
+    "truth": "Måltidet mellom frokost og middag – en tidlig lunsj fra den tiden dagen startet før fem.",
+    "difficulty": 1,
+    "dict": "bm:11117",
+    "def": "måltid mellom frokost og middag, som en tidlig lunsj"
+  },
+  {
+    "prompt": "dysse",
+    "truth": "Ikke å bysse et barn i søvn: en steingrav fra yngre steinalder.",
+    "difficulty": 3,
+    "dict": "bm:11435",
+    "def": "steingrav fra yngre steinalder"
+  },
+  {
+    "prompt": "døgenikt",
+    "truth": "En doven og udugelig person – ordet betyr bokstavelig talt «duger ingenting».",
+    "difficulty": 1,
+    "dict": "bm:11514",
+    "def": "doven og udugelig person (l.ty. dögen 'duge' + nichts)"
+  },
+  {
+    "prompt": "dåm",
+    "truth": "En svak lukt eller duft – og det særpreget som henger igjen ved noe, som en dåm av gamle dager.",
+    "difficulty": 2,
+    "dict": "bm:11603",
+    "def": "lukt, duft; preg, egenart, særpreg"
+  },
+  {
+    "prompt": "degn",
+    "truth": "Gammelt ord for klokker – prestens faste medhjelper i kirken.",
+    "difficulty": 2,
+    "dict": "bm:9497",
+    "def": "om e forh: klokker"
+  },
+  {
+    "prompt": "doning",
+    "truth": "Kjøretøy av alle slag – fra høykjerra til den rustne bilen i garasjen.",
+    "difficulty": 1,
+    "dict": "bm:10639",
+    "def": "redskap til å kjøre med, kjøretøy"
+  },
+  {
+    "prompt": "dengje",
+    "truth": "Nynorsk for å slå hardt – og for å forme noe ved å hamre løs på det.",
+    "difficulty": 2,
+    "dict": "nn:11362",
+    "def": "slå, gje juling; arbeide med eller forme om ved slag"
+  },
+  {
+    "prompt": "dirk",
+    "truth": "Redskap som åpner låser uten nøkkel – innbruddstyvens hemmelige hovednøkkel.",
+    "difficulty": 2,
+    "dict": "bm:10229",
+    "def": "redskap til å åpne låser med uten nøkkel"
+  },
+  {
+    "prompt": "dragsug",
+    "truth": "Suget når sjøen trekker seg tilbake etter et bølgeslag – eller rundt et skip som synker.",
+    "difficulty": 1,
+    "dict": "bm:10732",
+    "def": "sugende bevegelse i vann der sjøen drar seg tilbake etter bølgeslag el av skip som synker"
+  },
+  {
+    "prompt": "dølge",
+    "truth": "Å holde noe hemmelig – å gjemme og skjule det, slik at det forblir dulgt.",
+    "difficulty": 2,
+    "dict": "bm:11536",
+    "def": "holde hemmelig, gjemme, skjule"
+  },
+  {
+    "prompt": "digel",
+    "truth": "Kar som tåler at metall smeltes i det – smelteovnens suppegryte.",
+    "difficulty": 2,
+    "dict": "bm:10084",
+    "def": "kar til å smelte metall i"
+  },
+  {
+    "prompt": "dåsemikkel",
+    "truth": "En dum, klossete og tiltaksløs person – han som snubler i sine egne skolisser.",
+    "difficulty": 2,
+    "dict": "bm:11624",
+    "def": "dum, klossete, tiltaksløs person"
+  },
+  {
+    "prompt": "døkk",
+    "truth": "Nynorsk for mørkaktig og matt – ikke helt svart, bare litt dyster i fargen.",
+    "difficulty": 2,
+    "dict": "nn:13545",
+    "def": "nokså mørk, dim, uklar, matt"
+  },
+  {
+    "prompt": "dekken",
+    "truth": "Teppet som legges over hesten – så den ikke fryser mens den venter.",
+    "difficulty": 2,
+    "dict": "bm:9543",
+    "def": "klede til å legge over hest og husdyr"
+  },
+  {
+    "prompt": "drabant",
+    "truth": "Fyrstens livvakt i gamle dager – og en måne som går i bane rundt en planet.",
+    "difficulty": 2,
+    "dict": "bm:10698",
+    "def": "om e forh: livvakt hos fyrste; trofast medhjelper; måne til planet"
+  },
+  {
+    "prompt": "dragon",
+    "truth": "Ingen drage: en soldat til hest i eldre tider – en kavalerist.",
+    "difficulty": 3,
+    "dict": "bm:10721",
+    "def": "om eldre forhold: soldat til hest, kavalerist"
+  },
+  {
+    "prompt": "dalte",
+    "truth": "Å trippe og dilte etter noen – som en valp i hælene på eieren.",
+    "difficulty": 2,
+    "dict": "bm:9185",
+    "def": "trippe, dilte"
+  },
+  {
+    "prompt": "drunte",
+    "truth": "Å somle og late seg – å bruke en evighet på å komme seg i gang.",
+    "difficulty": 2,
+    "dict": "bm:111748",
+    "def": "late seg, være treg, somle"
+  },
+  {
+    "prompt": "drog",
+    "truth": "På nynorsk både en lat slask, en kort slede for stein og en liten dal – ett ord, mange jobber.",
+    "difficulty": 3,
+    "dict": "nn:12755",
+    "def": "lat person; flokk; kort slede, særleg til stein; sti; liten dal"
+  },
+  {
+    "prompt": "dasse",
+    "truth": "Å rusle sakte og formålsløst rundt – helst i joggebukse og ullsokker.",
+    "difficulty": 2,
+    "dict": "bm:111085",
+    "def": "bevege seg ørkesløst og sakte rundt, ofte i uformelt og komfortabelt antrekk"
+  },
+  {
+    "prompt": "dryl",
+    "truth": "Nynorsk for en stor kar – eller en stor kølle, eller en som er sen i vendingen.",
+    "difficulty": 2,
+    "dict": "nn:12877",
+    "def": "stor lurk; stor kar; sein person"
+  },
+  {
+    "prompt": "eim",
+    "truth": "Damp, dis eller en svak lukt – og et lite snev av noe, som en eim av skandale.",
+    "difficulty": 1,
+    "dict": "bm:11876",
+    "def": "damp, dis; lukt, dunst; snev, preg"
+  },
+  {
+    "prompt": "eiter",
+    "truth": "Giften fra orm, maur og edderkopp – det er faktisk den edderkoppen har navnet sitt etter.",
+    "difficulty": 2,
+    "dict": "bm:11900",
+    "def": "giftig væske fra dyr som orm, maur og edderkopp"
+  },
+  {
+    "prompt": "eitrende",
+    "truth": "Forsterkende ord for svært og veldig – som i eitrende sint. Opprinnelig om noe som sprutet gift.",
+    "difficulty": 1,
+    "dict": "bm:11903",
+    "def": "brukt forsterkende: svært, veldig (av eitre 'spy, blåse eiter')"
+  },
+  {
+    "prompt": "elde",
+    "truth": "Gammelt ord for høy alder – det som til slutt innhenter oss alle, også dem som trener.",
+    "difficulty": 2,
+    "dict": "bm:12243",
+    "def": "høy alder, alderdom"
+  },
+  {
+    "prompt": "erle",
+    "truth": "Liten, vippende spurvefugl som spiser insekter – linerla er den mest kjente i familien.",
+    "difficulty": 2,
+    "dict": "bm:13035",
+    "def": "insektetende spurvefugl i erlefamilie, Motacilla; linerle"
+  },
+  {
+    "prompt": "esse",
+    "truth": "Ildstedet i smia – der jernet varmes glødende før det hamres til.",
+    "difficulty": 2,
+    "dict": "bm:13164",
+    "def": "ildsted i smie, avl"
+  },
+  {
+    "prompt": "evje",
+    "truth": "Stille bakevje i elva der strømmen går i ring – og et gammelt ord for gjørme.",
+    "difficulty": 2,
+    "dict": "bm:13491",
+    "def": "sidestrøm som går i ring i elv, bakevje; gjørme, dy"
+  },
+  {
+    "prompt": "evle",
+    "truth": "Nynorsk for kraft og styrke – det du trenger for å bære vedsekken opp trappa.",
+    "difficulty": 2,
+    "dict": "nn:16131",
+    "def": "kraft, styrke, evne"
+  },
+  {
+    "prompt": "eldhus",
+    "truth": "Lite hus på gården med åpent ildsted – til baking, brygging og klesvask, trygt unna våningshuset.",
+    "difficulty": 2,
+    "dict": "bm:12257",
+    "def": "mindre hus på gård med åpent ildsted brukt til baking, brygging og klesvask"
+  },
+  {
+    "prompt": "eid",
+    "truth": "Ikke et løfte i retten: en smal landstripe med vann på begge sider – naturens egen bro.",
+    "difficulty": 3,
+    "dict": "bm:11815",
+    "def": "landstripe med vann på begge sider som binder sammen to landområder"
+  },
+  {
+    "prompt": "einstape",
+    "truth": "Stor bregne med krypende rot og lange, finnete blad – kan legge hele lia under seg.",
+    "difficulty": 2,
+    "dict": "bm:11891",
+    "def": "bregne med krypende rotstokk og langstilkete, finnete blad"
+  },
+  {
+    "prompt": "eldhug",
+    "truth": "Brennende iver og glød – det du har for et nytt prosjekt de tre første dagene.",
+    "difficulty": 2,
+    "dict": "bm:12255",
+    "def": "brennende iver, entusiasme"
+  },
+  {
+    "prompt": "einerlåg",
+    "truth": "Utkok av einerkvister – et kraftig avkok som dufter av skog.",
+    "difficulty": 2,
+    "dict": "bm:11884",
+    "def": "utkok av einer"
+  },
+  {
+    "prompt": "eftasverd",
+    "truth": "Nynorsk for et måltid om ettermiddagen – matpausen mellom middag og kveldsmat.",
+    "difficulty": 2,
+    "dict": "nn:322",
+    "def": "måltid om ettermiddagen"
+  },
+  {
+    "prompt": "esle",
+    "truth": "Å ha til hensikt – eller å sette noe av til et bestemt formål, som kaka du esler til søndag.",
+    "difficulty": 2,
+    "dict": "bm:13145",
+    "def": "ha til hensikt; tiltenke et formål, sette av; spare, reservere"
+  },
+  {
+    "prompt": "eldstål",
+    "truth": "Stålbit du slår gnister med for å få fyr – fyrstikkens tippoldefar.",
+    "difficulty": 2,
+    "dict": "nn:14813",
+    "def": "stål til å slå gneistar med for å lage eld, fyrstål"
+  },
+  {
+    "prompt": "fatle",
+    "truth": "Båndet eller det trekantede tørkleet over skulderen som bærer en skadd arm.",
+    "difficulty": 2,
+    "dict": "bm:14033",
+    "def": "bånd el trekantet tørkle over skulderen til å bære en skadd arm i"
+  },
+  {
+    "prompt": "fehirde",
+    "truth": "Skattmester i middelalderen – ordrett «gjeteren av feet», for fe betydde også rikdom.",
+    "difficulty": 2,
+    "dict": "bm:112764",
+    "def": "skattmester i middelalderen (norr. féhirðir)"
+  },
+  {
+    "prompt": "feig",
+    "truth": "Ikke bare redd: i gammel betydning en som snart skal dø – merket av skjebnen.",
+    "difficulty": 3,
+    "dict": "bm:14121",
+    "def": "lite modig; som snart skal dø"
+  },
+  {
+    "prompt": "flu",
+    "truth": "Ikke et insekt: et flatt skjær som ligger skjult under vann når det er flo.",
+    "difficulty": 3,
+    "dict": "bm:15499",
+    "def": "flatt skjær el grunne som ligger under vann ved flo"
+  },
+  {
+    "prompt": "fylgje",
+    "truth": "Verneånden som følger hvert menneske i norrøn tro – en usynlig følgesvenn.",
+    "difficulty": 2,
+    "dict": "bm:18492",
+    "def": "i norr. myt: kvinnelig verneånd; i folketro: vesen som følger et menneske"
+  },
+  {
+    "prompt": "føderåd",
+    "truth": "Det den nye gårdeieren lovet den gamle: faste ytelser av mat og husly resten av livet.",
+    "difficulty": 2,
+    "dict": "bm:18624",
+    "def": "avtalte ytelser fra ny til gammel gårdeier, kår"
+  },
+  {
+    "prompt": "farsott",
+    "truth": "Smittsom sykdom som farer over landet – og alt annet som sprer seg fort, som en ny dans.",
+    "difficulty": 2,
+    "dict": "bm:13936",
+    "def": "smittsom sykdom, epidemi; fenomen som brer seg fort"
+  },
+  {
+    "prompt": "fenrik",
+    "truth": "Offiser av laveste grad – navnet betyr opprinnelig han som bar fanen.",
+    "difficulty": 2,
+    "dict": "bm:14359",
+    "def": "offiser av laveste grad (ty. 'fanebærer')"
+  },
+  {
+    "prompt": "fluks",
+    "truth": "Brått og øyeblikkelig – fluks var han ute av døra.",
+    "difficulty": 1,
+    "dict": "bm:15516",
+    "def": "brått, øyeblikkelig"
+  },
+  {
+    "prompt": "fattiglem",
+    "truth": "Person som ble forsørget av fattigstellet i eldre tider – bygdas ansvar, med alle øyne på seg.",
+    "difficulty": 2,
+    "dict": "bm:118094",
+    "def": "om eldre forhold: person forsørget av fattigstellet"
+  },
+  {
+    "prompt": "fesjå",
+    "truth": "Trolig fra engelsk «cattle show»: utstilling av husdyr – og en pinlig oppvisning der noen blir stilt til skue.",
+    "difficulty": 2,
+    "dict": "bm:14446",
+    "def": "utstilling av husdyr; overf: noe som stiller ut og latterliggjør"
+  },
+  {
+    "prompt": "fjesing",
+    "truth": "Giftig fisk som graver seg ned i sanden med bare piggene oppe – en god grunn til å bade med sko.",
+    "difficulty": 2,
+    "dict": "bm:15085",
+    "def": "giftig fisk i fjesingfamilie, Trachinus draco"
+  },
+  {
+    "prompt": "fallrep",
+    "truth": "Åpningen i skipssiden der leideren henger ned – derav å være «på fallrepet», helt på slutten.",
+    "difficulty": 2,
+    "dict": "bm:13698",
+    "def": "åpning i skansekledning for utenbords trapp; på fallrepet: helt på slutten"
+  },
+  {
+    "prompt": "frostrøyk",
+    "truth": "Skodde som stiger fra vannet når lufta er kaldere enn sjøen – det ser ut som havet koker.",
+    "difficulty": 1,
+    "dict": "bm:18214",
+    "def": "skodde over vann når lufta er kaldere enn vannet"
+  },
+  {
+    "prompt": "fyrbøter",
+    "truth": "Han som passet fyren på damptog og dampskip – svett jobb foran ovnen, langt fra utsikten.",
+    "difficulty": 1,
+    "dict": "bm:18550",
+    "def": "særlig eldre: person som passer fyren på tog, skip, fabrikk"
+  },
+  {
+    "prompt": "fagnad",
+    "truth": "Gammelt ord for glede – det som fyller stua når gjestene endelig står i døra.",
+    "difficulty": 2,
+    "dict": "bm:13588",
+    "def": "glede"
+  },
+  {
+    "prompt": "fræg",
+    "truth": "Nynorsk for vidkjent og berømt – men også om en som krever mye og aldri får nok.",
+    "difficulty": 2,
+    "dict": "nn:22553",
+    "def": "namngjeten, vidkjend; gjæv, gild; som treng mykje, frek"
+  },
+  {
+    "prompt": "fråsegn",
+    "truth": "Nynorsk for uttalelse, rapport eller fortelling – det offisielle ordet etter et langt møte.",
+    "difficulty": 2,
+    "dict": "bm:18314",
+    "def": "uttalelse, rapport, utgreiing"
+  },
+  {
+    "prompt": "freiste",
+    "truth": "Nynorsk for å prøve – å freiste lykka, eller å friste noen ut på glattisen.",
+    "difficulty": 2,
+    "dict": "nn:21931",
+    "def": "gå i gang i vona om å greie det; prøve; setje på prøve, lokke"
+  },
+  {
+    "prompt": "fælen",
+    "truth": "Redd og skremt – slik du blir når det knirker i trappa midt på natta.",
+    "difficulty": 2,
+    "dict": "bm:18601",
+    "def": "redd, skremt"
+  },
+  {
+    "prompt": "føremon",
+    "truth": "Nynorsk for fordel eller forsprang – det lille ekstra som gir deg overtaket.",
+    "difficulty": 2,
+    "dict": "nn:23454",
+    "def": "mon føre andre, forsprang; fordel"
+  },
+  {
+    "prompt": "fausk",
+    "truth": "Morken ved – trestammen som smuldrer opp når du tråkker på den.",
+    "difficulty": 2,
+    "dict": "nn:16903",
+    "def": "morken ved, morke tre"
+  },
+  {
+    "prompt": "flor",
+    "truth": "Ikke blomsterprakt: et gammelt ord for fjøs – i slekt med engelsk «floor».",
+    "difficulty": 3,
+    "dict": "bm:113549",
+    "def": "fjøs (norr. flórr, jf eng. floor)"
+  },
+  {
+    "prompt": "flikke",
+    "truth": "Å lappe og reparere – og i fotball å sende ballen videre med en liten, lur berøring.",
+    "difficulty": 1,
+    "dict": "bm:15393",
+    "def": "sette flikk på, reparere, lappe; (bm:113565) i fotball: sende ballen videre med kort spark"
+  },
+  {
+    "prompt": "firmenning",
+    "truth": "Barnet til mors eller fars tremenning – her begynner slektstreet å bli tynt.",
+    "difficulty": 2,
+    "dict": "bm:14886",
+    "def": "slektning som er barn av tremenning til mor eller far"
+  },
+  {
+    "prompt": "fordums",
+    "truth": "Forhenværende, fra gamle dager – fordums prakt er det som en gang var flott.",
+    "difficulty": 1,
+    "dict": "bm:16086",
+    "def": "forhenværende, gammel"
+  },
+  {
+    "prompt": "fnatt",
+    "truth": "Skabb – det kløende utslettet som har gitt oss uttrykket «å få fnatt».",
+    "difficulty": 1,
+    "dict": "bm:15729",
+    "def": "skabb; få fnatt: bli irritert"
+  },
+  {
+    "prompt": "fusentast",
+    "truth": "En som handler før han tenker – fremfusende og full av ville innfall.",
+    "difficulty": 2,
+    "dict": "bm:18454",
+    "def": "person som handler overilt, framfusende person"
+  },
+  {
+    "prompt": "forfang",
+    "truth": "Nynorsk for skade eller overgrep – å gjøre noen forfang er å krenke dem.",
+    "difficulty": 2,
+    "dict": "nn:20233",
+    "def": "overgrep, krenking, skade, mein"
+  },
+  {
+    "prompt": "forkomen",
+    "truth": "Helt utkjørt, rådvill og motløs – slik man føler seg etter en flyttedag.",
+    "difficulty": 2,
+    "dict": "nn:20437",
+    "def": "sterkt medteken, utmødd; i beit, rådvill; motlaus"
+  },
+  {
+    "prompt": "fåvis",
+    "truth": "Nynorsk for dum og enfoldig – ordrett «lite vis».",
+    "difficulty": 2,
+    "dict": "nn:23734",
+    "def": "fåvettig (norr. fávíss)"
+  },
+  {
+    "prompt": "fjellvåk",
+    "truth": "Rovfugl i haukefamilien med lange vinger – fjellets oppsynsmann med blikket festet på bakken.",
+    "difficulty": 2,
+    "dict": "bm:15040",
+    "def": "fugl i haukefamilie med lange vinger, Buteo lagopus"
+  },
+  {
+    "prompt": "fe",
+    "truth": "Både en eventyrskikkelse med tryllestav, husdyrene på gården og en skikkelig tosk.",
+    "difficulty": 3,
+    "dict": "bm:14080",
+    "def": "husdyr, krøtter; tosk; (bm:14079) kvinnelig eventyrskikkelse"
+  },
+  {
+    "prompt": "fjott",
+    "truth": "En naiv og uselvstendig person – en dott som gjør akkurat det han blir bedt om.",
+    "difficulty": 1,
+    "dict": "bm:15124",
+    "def": "uselvstendig og naiv person, mehe, dott"
+  },
+  {
+    "prompt": "forsjå",
+    "truth": "Nynorsk: å forsjå seg på noen er å bli helt betatt – eller å ta feil av dem.",
+    "difficulty": 2,
+    "dict": "nn:20808",
+    "def": "forsjå seg på: sjå feil på, ta feil av; bli hugteken i"
+  },
+  {
+    "prompt": "fillerye",
+    "truth": "Teppe vevd av oppklipte tøyremser – gamle klær som får et nytt liv på golvet.",
+    "difficulty": 1,
+    "dict": "bm:14633",
+    "def": "rye vevd av oppklipte tøyremser"
+  },
+  {
+    "prompt": "cembalo",
+    "truth": "Klaverinstrument der strengene knipses av små tagger i stedet for å slås av hammere.",
+    "difficulty": 1,
+    "dict": "bm:8767",
+    "def": "klaverinstrument der strengene knipses med små kiler el tagger"
+  },
+  {
+    "prompt": "cicerone",
+    "truth": "En omviser eller guide – oppkalt etter den romerske taleren Cicero.",
+    "difficulty": 2,
+    "dict": "bm:8865",
+    "def": "guide, omviser (etter Cicero)"
+  },
+  {
+    "prompt": "dokk",
+    "truth": "Ikke bare for skip: et rundaktig søkk i terrenget – en liten grop i landskapet.",
+    "difficulty": 3,
+    "dict": "bm:10522",
+    "def": "rundaktig søkk (norr. dǫkk 'vannhull')"
+  },
+  {
+    "prompt": "duppe",
+    "truth": "Saus, melk eller fett du dypper maten i – den gamle norske dippen.",
+    "difficulty": 2,
+    "dict": "bm:11210",
+    "def": "saus, melk el særlig fett til å dyppe matbiter i"
+  },
+  {
+    "prompt": "dyngje",
+    "truth": "Nynorsk for haug eller dunge – men i norrøn tid var dyngja kvinnenes egen stue.",
+    "difficulty": 3,
+    "dict": "nn:13346",
+    "def": "haug, dunge; avfallshaug (norr. dyngja 'kvinnestove')"
+  },
+  {
+    "prompt": "dørk",
+    "truth": "Gulvet om bord på et skip – å «gå i dørken» er å besvime.",
+    "difficulty": 2,
+    "dict": "bm:11565",
+    "def": "gulv i et rom i et skip; gå i dørken: besvime"
+  },
+  {
+    "prompt": "dåne",
+    "truth": "Å besvime – fra et norrønt ord for død, så dramatisk var det ment.",
+    "difficulty": 2,
+    "dict": "bm:11604",
+    "def": "besvime (av norr. dáinn)"
+  },
+  {
+    "prompt": "dåre",
+    "truth": "Både en tosk – og det å forhekse noen og lokke dem på avveier.",
+    "difficulty": 1,
+    "dict": "bm:11617",
+    "def": "enfoldig person, tosk; (bm:11618) bedåre, fortrylle, forføre"
+  },
+  {
+    "prompt": "dresin",
+    "truth": "Lett vogn eller sykkel som triller på jernbaneskinnene – brukt når linjen skal inspiseres.",
+    "difficulty": 2,
+    "dict": "bm:10824",
+    "def": "lett, skinnegående vogn el sykkel brukt ved inspeksjon av jernbanelinje"
+  },
+  {
+    "prompt": "dukat",
+    "truth": "Gammel europeisk mynt, ofte i gull – skattekistas favorittinnhold.",
+    "difficulty": 1,
+    "dict": "bm:11119",
+    "def": "eldre europeisk mynt, ofte i gull"
+  },
+  {
+    "prompt": "berme",
+    "truth": "Grumset bunnfall i vin og øl – og i overført betydning samfunnets utskudd.",
+    "difficulty": 2,
+    "dict": "bm:5407",
+    "def": "grums, bunnfall i vin o.l.; overf: utskudd"
+  },
+  {
+    "prompt": "båke",
+    "truth": "Fast sjømerke av tre eller jern med et stort toppmerke – viser båtene trygg lei.",
+    "difficulty": 2,
+    "dict": "bm:8583",
+    "def": "faststående sjømerke med stort toppmerke som viser leia"
+  },
+  {
+    "prompt": "bedding",
+    "truth": "Ikke sengetøy: underlaget et skip hviler på mens det bygges eller repareres.",
+    "difficulty": 3,
+    "dict": "bm:4822",
+    "def": "underlag for skip som er under bygging el reparasjon"
+  },
+  {
+    "prompt": "blot",
+    "truth": "Ofring til de norrøne gudene – en offerfest med mat, drikke og mye seremoni.",
+    "difficulty": 2,
+    "dict": "bm:6585",
+    "def": "ofring til de norrøne gudene, offerfest"
+  },
+  {
+    "prompt": "bleike",
+    "truth": "Ikke å bleke tøy: en småvokst laks som lever i ferskvann – eller sjøørret, alt etter hvor du spør.",
+    "difficulty": 3,
+    "dict": "bm:6328",
+    "def": "småvokst laks i ferskvann; sjøørret; hvitting"
+  },
+  {
+    "prompt": "barnsøl",
+    "truth": "Gildet som ble holdt når et barn ble døpt – med øl, som navnet røper.",
+    "difficulty": 2,
+    "dict": "nn:4779",
+    "def": "(øl)gilde ved barnedåp; barnefødsel, barsel"
+  },
+  {
+    "prompt": "brim",
+    "truth": "Kraftig sjø med bølger som slår inn mot land – brenningene der havet møter fjellet.",
+    "difficulty": 2,
+    "dict": "bm:7537",
+    "def": "kraftig sjø med bølger som slår mot land, brenning"
+  },
+  {
+    "prompt": "blodklubb",
+    "truth": "Klubb laget av blod og mel – husmannskost fra slaktetida, ikke for sarte sjeler.",
+    "difficulty": 2,
+    "dict": "bm:109761",
+    "def": "klubb av blod og mjøl"
+  },
+  {
+    "prompt": "blokkebær",
+    "truth": "Blått bær som er hvitt inni – blåbærets bleke fetter, også kalt mikkelsbær.",
+    "difficulty": 2,
+    "dict": "bm:6537",
+    "def": "spiselig blått bær, hvitt innvendig; mikkelsbær, skinntryte"
+  },
+  {
+    "prompt": "bergfrue",
+    "truth": "Ingen dame på fjellet: en plante i sildreslekta som klamrer seg fast i bergveggen.",
+    "difficulty": 2,
+    "dict": "bm:5363",
+    "def": "plante av slekta sildre, Saxifraga cotyledon"
+  },
+  {
+    "prompt": "brushane",
+    "truth": "Vadefugl der hannen reiser en svær fjærkrage når han slåss – og en person som farer opp.",
+    "difficulty": 2,
+    "dict": "bm:7782",
+    "def": "vadefugl der hannen har stor fjærkrage som den reiser under kamp; oppfarende person"
+  },
+  {
+    "prompt": "berggylte",
+    "truth": "Ingen gris: en leppefisk på opptil en halv meter – navnet kommer fra et gammelt ord for hunngris.",
+    "difficulty": 3,
+    "dict": "bm:5364",
+    "def": "opptil 50 cm lang leppefisk (norr. gylta 'hunngris')"
+  },
+  {
+    "prompt": "breiflabb",
+    "truth": "Bunnfisk med enormt bredt hode, stor kjeft og skarpe tenner – havets minst heldige profil.",
+    "difficulty": 1,
+    "dict": "bm:7385",
+    "def": "bunnfisk med bredt hode, stor kjeft og skarpe tenner"
+  },
+  {
+    "prompt": "bekkeblom",
+    "truth": "Gul blomst i soleiefamilien med nyreformede blader – vårens gullklump langs bekken.",
+    "difficulty": 1,
+    "dict": "bm:5101",
+    "def": "flerårig plante i soleiefamilie med gule blomster og nyreformede blad"
+  },
+  {
+    "prompt": "bjørnemose",
+    "truth": "Bladmose som kan bli opptil en halv meter høy – skogbunnens høyreiste kjempe.",
+    "difficulty": 2,
+    "dict": "bm:6210",
+    "def": "inntil 0,5 m høy mose i rekke bladmose, Polytrichum"
+  },
+  {
+    "prompt": "age",
+    "truth": "Respekt blandet med frykt – å holde noen i age er å holde dem i sjakk.",
+    "difficulty": 2,
+    "dict": "bm:341",
+    "def": "respekt blandet med frykt; holde i age; lydighet, disiplin"
+  },
+  {
+    "prompt": "ange",
+    "truth": "Poetisk ord for god lukt – som den søte angen av nyslått høy.",
+    "difficulty": 2,
+    "dict": "bm:1769",
+    "def": "(god) lukt"
+  },
+  {
+    "prompt": "allfarvei",
+    "truth": "Den vanlige ferdselsveien for alle og enhver – det stikk motsatte av en avkrok.",
+    "difficulty": 1,
+    "dict": "bm:879",
+    "def": "allmannvei, vanlig ferdselsvei"
+  },
+  {
+    "prompt": "avtrede",
+    "truth": "Fint, gammeldags ord for do – stedet man diskré «trer av» til.",
+    "difficulty": 2,
+    "dict": "bm:3924",
+    "def": "pissoar, do"
+  },
+  {
+    "prompt": "apanasje",
+    "truth": "Årslønna kongehuset får fra statskassa – fra latin for å «forsyne med brød».",
+    "difficulty": 2,
+    "dict": "bm:2313",
+    "def": "årslønn fra statskasse til statsoverhode el kongelige"
+  },
+  {
+    "prompt": "attende",
+    "truth": "Både nummer atten i rekka – og et gammelt ord for tilbake.",
+    "difficulty": 3,
+    "dict": "bm:3130",
+    "def": "tilbake; (bm:3129) ordenstall til 18"
+  },
+  {
+    "prompt": "attåt",
+    "truth": "I tillegg, sammen med – litt ekstra attåt middagen.",
+    "difficulty": 1,
+    "dict": "bm:3170",
+    "def": "i tillegg, sammen med"
+  },
+  {
+    "prompt": "arrestforvarer",
+    "truth": "Han som har tilsyn med de arresterte – vokteren med nøkkelknippet.",
+    "difficulty": 1,
+    "dict": "bm:108645",
+    "def": "tittel på person som har tilsyn med arrestanter"
+  },
+  {
+    "prompt": "elveblest",
+    "truth": "Ingen elv i sikte: en allergisk hudsykdom med kløende, hovne vabler.",
+    "difficulty": 3,
+    "dict": "bm:12479",
+    "def": "allergisk hudsykdom med kløende vabler"
+  },
+  {
+    "prompt": "egn",
+    "truth": "Strøk eller område – «i disse egner» betyr rett og slett her omkring.",
+    "difficulty": 2,
+    "dict": "bm:11793",
+    "def": "strøk, område"
+  },
+  {
+    "prompt": "eggje",
+    "truth": "Nynorsk for å kvesse en egg – og for å hisse og egge noen opp.",
+    "difficulty": 2,
+    "dict": "nn:13896",
+    "def": "setje egg på, kvesse; stimulere, hisse, terge"
+  },
+  {
+    "prompt": "etterslått",
+    "truth": "Gresset som vokser opp etter første slått – og jobben med å slå det en gang til.",
+    "difficulty": 2,
+    "dict": "bm:13342",
+    "def": "gress vokst opp etter første slått; det å slå det"
+  },
+  {
+    "prompt": "ekre",
+    "truth": "Eng som vokser der det før var åker – åkerens rolige pensjonisttilværelse.",
+    "difficulty": 2,
+    "dict": "bm:11927",
+    "def": "eng som vokser der det har vært åker, gjenlegg"
+  },
+  {
+    "prompt": "ekvipasje",
+    "truth": "Herskapelig hestevogn – eller hest og rytter, eller en tjenestehund med føreren sin.",
+    "difficulty": 2,
+    "dict": "bm:12220",
+    "def": "herskapelig hestekjøretøy; hest og rytter; spesialdressert hund med fører"
+  },
+  {
+    "prompt": "fles",
+    "truth": "Lavt skjær som havet skyller over – og på nynorsk også flass i hårbunnen.",
+    "difficulty": 2,
+    "dict": "bm:15367",
+    "def": "lavt skjær som havet skyller over; (nn:19062) flas i hårbotnen"
+  },
+  {
+    "prompt": "flog",
+    "truth": "Bratt fjellvegg eller stup – på nynorsk også selve flyturen gjennom lufta.",
+    "difficulty": 2,
+    "dict": "bm:15439",
+    "def": "bratt fjellvegg, stup; (nn) det å flyge i lufta"
+  },
+  {
+    "prompt": "favn",
+    "truth": "Både rommet mellom utstrakte armer og brystet – og et gammelt lengdemål på nesten to meter.",
+    "difficulty": 1,
+    "dict": "bm:14065",
+    "def": "rom mellom utstrakte armer og brystet; gammelt lengdemål, 6 fot = 1,882 m"
+  },
+  {
+    "prompt": "fimbulvinter",
+    "truth": "Den lange, harde vinteren som kommer før ragnarok i norrøn myte – og en skikkelig streng vinter i dag.",
+    "difficulty": 2,
+    "dict": "bm:14682",
+    "def": "i norr. myt: lang og hard vinter før ragnarok; streng vinter"
+  },
+  {
+    "prompt": "fostbror",
+    "truth": "I norrøn tid: mannen du hadde inngått fostbrorskap med – bror ved ed, ikke ved fødsel.",
+    "difficulty": 2,
+    "dict": "bm:17326",
+    "def": "o norr forh: person som en har inngått fostbrorskap med"
+  },
+  {
+    "prompt": "fredløs",
+    "truth": "Ikke bare lovløs: en høy plante med store, gule blomster i nøkleblomstfamilien.",
+    "difficulty": 3,
+    "dict": "bm:17685",
+    "def": "flerårig plante av slekta Lysimachia med store, gule blomster"
+  },
+  {
+    "prompt": "føresegn",
+    "truth": "Nynorsk for forskrift og regel – det som står med liten skrift under paragrafen.",
+    "difficulty": 2,
+    "dict": "bm:18730",
+    "def": "rettledning, instruks, forskrift, regel, påbud"
+  },
+  {
+    "prompt": "fure",
+    "truth": "Ikke en renne i åkeren: på nynorsk å gni og skubbe – eller å ake ned bakken.",
+    "difficulty": 3,
+    "dict": "nn:22899",
+    "def": "gnike, skubbe, skuve; sende fort, fare fort; ake"
+  },
+  {
+    "prompt": "cerise",
+    "truth": "Kirsebærrød farge – ordet betyr rett og slett kirsebær på fransk.",
+    "difficulty": 2,
+    "dict": "bm:8784",
+    "def": "kirsebær; farge som kirsebær"
+  },
+  {
+    "prompt": "cedille",
+    "truth": "Den lille haken under en c (ç) som får den til å uttales som s – som i façade.",
+    "difficulty": 2,
+    "dict": "bm:8728",
+    "def": "diakritisk tegn, liten hake under c (ç), uttales s"
+  },
+  {
+    "prompt": "chiffon",
+    "truth": "Glatt, tynt og gjennomsiktig silkestoff – oppkalt etter det franske ordet for fille.",
+    "difficulty": 1,
+    "dict": "bm:8844",
+    "def": "glatt, tynt og gjennomsiktig (silke)stoff (fr. 'fille')"
+  },
+  {
+    "prompt": "celeber",
+    "truth": "Kjent og mye omtalt – en celeber gjest er en fin måte å si kjendis på.",
+    "difficulty": 2,
+    "dict": "bm:8729",
+    "def": "kjent og omtalt, berømt"
+  },
+  {
+    "prompt": "avbikt",
+    "truth": "Å gjøre avbikt er å innrømme skylden og be om tilgivelse – gjerne med lua i hånda.",
+    "difficulty": 2,
+    "dict": "bm:3371",
+    "def": "bekjennelse og bønn om forlatelse"
+  },
+  {
+    "prompt": "alkove",
+    "truth": "Sengeplass bygd inn i veggen – et lite sengerom, nesten som et skap du kan sove i.",
+    "difficulty": 2,
+    "dict": "bm:837",
+    "def": "sengeplass innebygd i en vegg, lite sengerom"
+  },
+  {
+    "prompt": "akeleie",
+    "truth": "Prydplante i soleiefamilien, oftest med blå, nikkende blomster – hagens elegante dame.",
+    "difficulty": 1,
+    "dict": "bm:438",
+    "def": "plante i soleiefamilie, oftest med blå blomster, prydplante"
+  },
+  {
+    "prompt": "aurikkel",
+    "truth": "Dyrket nøkleblom av flere hybrider – navnet betyr «lite øre» på latin.",
+    "difficulty": 2,
+    "dict": "bm:3226",
+    "def": "dyrket art av hybrider av slekta nøkleblom (lat. auricula 'lite øre')"
+  },
+  {
+    "prompt": "admiral",
+    "truth": "Ikke bare på flåten: en sommerfugl med svarte vinger og knallrøde bånd.",
+    "difficulty": 3,
+    "dict": "nn:203",
+    "def": "sjøoffiser av høgste rang; sommarfugl, Vanessa atalanta"
+  },
+  {
+    "prompt": "al",
+    "truth": "Kjerneveden i furua – den harde, harpiksrike midten av stammen.",
+    "difficulty": 3,
+    "dict": "bm:663",
+    "def": "kjerneved (av furu), malm"
+  },
+  {
+    "prompt": "estrade",
+    "truth": "Opphøyd plattform for den som skal opptre – en liten tribune å stå på.",
+    "difficulty": 2,
+    "dict": "bm:13183",
+    "def": "plattform, tribune for opptredende"
+  },
+  {
+    "prompt": "epitaf",
+    "truth": "Minnetavle med innskrift på kirkeveggen – eller en gravskrift.",
+    "difficulty": 2,
+    "dict": "bm:12939",
+    "def": "minnetavle med innskrift på kirkevegg, gravskrift"
+  },
+  {
+    "prompt": "egg",
+    "truth": "Ikke til frokost: en smal, skarp fjellrygg – eller den slipte kanten på kniven.",
+    "difficulty": 3,
+    "dict": "bm:11755",
+    "def": "slipt kant på skjæreredskap; kvass, smal fjellrygg; rygg i havbunnen"
+  },
+  {
+    "prompt": "eir",
+    "truth": "Det grønne belegget som dannes på kobber i fuktig luft – opprinnelig var eir selve kobberet.",
+    "difficulty": 3,
+    "dict": "bm:27155",
+    "def": "grønt belegg på kobber (norr. eir 'kobber')"
+  },
+  {
+    "prompt": "ambrosia",
+    "truth": "Gudenes mat i gresk myte – og en plante i kurvplantefamilien som ofte regnes som ugress.",
+    "difficulty": 1,
+    "dict": "bm:1479",
+    "def": "i gr. myt: gudenes mat; plante i slekta Ambrosia, ofte ugress"
+  },
+  {
+    "prompt": "arkebuse",
+    "truth": "Et gammelt skytevåpen – navnet stammer fra tysk for «hakebørse».",
+    "difficulty": 2,
+    "dict": "bm:2656",
+    "def": "gammel type skytevåpen (m.h.ty. hakenbühse)"
+  },
+  {
+    "prompt": "attpåsleng",
+    "truth": "Noe ekstra på kjøpet – eller et barn som kommer lenge etter de andre søsknene.",
+    "difficulty": 1,
+    "dict": "bm:3158",
+    "def": "noe gitt i tillegg; barn født lenge etter søsknene"
+  },
+  {
+    "prompt": "bakkels",
+    "truth": "Smått bakverk, gjerne kokt i smult – julens fettglinsende småkaker.",
+    "difficulty": 1,
+    "dict": "bm:4144",
+    "def": "smått bakverk, ofte kokt i smult"
+  },
+  {
+    "prompt": "ambolt",
+    "truth": "Ikke bare smedens: det midterste av de tre bitte små beina inne i mellomøret.",
+    "difficulty": 3,
+    "dict": "bm:1477",
+    "def": "blokk av stål til å hamre metall på; det midtre av tre små bein i mellomøret"
+  },
+  {
+    "prompt": "bringe",
+    "truth": "Ikke å ta med seg: et gammelt ord for elgokse – og for brystet på et dyr.",
+    "difficulty": 3,
+    "dict": "bm:7540",
+    "def": "elgokse; (bm:7539) fremste del av brystet på visse dyr"
+  },
+  {
+    "prompt": "brissel",
+    "truth": "En kjertel øverst i brysthulen – som også havner på middagstallerkenen, særlig fra kalv.",
+    "difficulty": 3,
+    "dict": "bm:7563",
+    "def": "kjertel i øverste del av brysthulen, også brukt som mat"
+  },
+  {
+    "prompt": "bisp",
+    "truth": "Ikke bare en biskop: en gammeldags punsj av rødvin og sukker, oppkalt etter fargen på bispens drakt.",
+    "difficulty": 3,
+    "dict": "bm:6109",
+    "def": "særl e forh: punsj av rødvin, sukker og essens (etter fargelikhet med biskopens drakt)"
+  },
+  {
+    "prompt": "eismal",
+    "truth": "Nynorsk for helt alene – ensom som den siste sokken i skuffen.",
+    "difficulty": 2,
+    "dict": "nn:14342",
+    "def": "aleine, einsleg"
+  },
+  {
+    "prompt": "buntmaker",
+    "truth": "Håndverker som er faglært i skinn og pels – navnet kommer fra et gammelt ord for pelsverk.",
+    "difficulty": 2,
+    "dict": "bm:8153",
+    "def": "person som er faglært i skinnarbeid (l.ty. bunt 'pelsverk')"
+  },
+  {
+    "prompt": "barkebrød",
+    "truth": "Brød bakt av mel fra bark, spedd med litt rugmel – maten folk tydde til når kornet slapp opp.",
+    "difficulty": 1,
+    "dict": "bm:4528",
+    "def": "brød av barkemel tilsatt rugmel"
+  },
+  {
+    "prompt": "dyrtid",
+    "truth": "Tider med høye priser og lite varer – det bestemor mintes hver gang hun sparte på smøret.",
+    "difficulty": 1,
+    "dict": "bm:11422",
+    "def": "periode med høye priser og knapt med varer"
+  },
+  {
+    "prompt": "flintebørse",
+    "truth": "Gevær med flintlås – flinten slo gnister som tente kruttet.",
+    "difficulty": 1,
+    "dict": "bm:114609",
+    "def": "gevær med flintlås"
+  },
+  {
+    "prompt": "dunkjevle",
+    "truth": "Høy vannplante med brune aks formet som en kjevle – pølsene i sivkanten.",
+    "difficulty": 1,
+    "dict": "bm:11185",
+    "def": "slekt av høye, flerårige vannplanter med kjevleformede aks, Typha"
+  },
+  {
+    "prompt": "engsyre",
+    "truth": "Plante med pilformede blader og små, rødlige blomster – smaker syrlig, til barnas store glede.",
+    "difficulty": 1,
+    "dict": "bm:12749",
+    "def": "syre med pilformede blader og små, rødaktige blomster, Rumex acetosa"
+  }
+]

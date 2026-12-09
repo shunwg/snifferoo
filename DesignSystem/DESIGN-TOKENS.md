@@ -48,6 +48,43 @@ Edit this file only. Regenerate: node Tools/tokens-build.mjs · Gate: node Tools
 | 4 | `#69696f` |
 | 5 | `#76767c` |
 
+### Avatar builder tints (Lab only)
+
+Avatar builder (2026-12-09, Lab only). The 3D kit renders every person white and the app multiplies the pixels by these: skin by skin[i], hair and beard by hair[i], the sweater by cloth[seat]. cloth is the Protokoll player palette on purpose, so a person wears their seat colour in both skins. The last two hair colours are dyed; their brows take hair[2].
+
+| Set | # | Hex |
+|---|---|---|
+| skin | 1 | `#F6DCC8` |
+| skin | 2 | `#F0CFB2` |
+| skin | 3 | `#E6BF9B` |
+| skin | 4 | `#D9A77F` |
+| skin | 5 | `#C99872` |
+| skin | 6 | `#A87352` |
+| skin | 7 | `#8A5A3C` |
+| skin | 8 | `#6B4430` |
+| skin | 9 | `#4E2F20` |
+| hair | 1 | `#16110E` |
+| hair | 2 | `#2B1B12` |
+| hair | 3 | `#4F3320` |
+| hair | 4 | `#8F6538` |
+| hair | 5 | `#7A3420` |
+| hair | 6 | `#B5592A` |
+| hair | 7 | `#A8834A` |
+| hair | 8 | `#D1AD66` |
+| hair | 9 | `#E6D8B4` |
+| hair | 10 | `#9E978D` |
+| hair | 11 | `#E8E4DC` |
+| hair | 12 | `#3D5F9A` |
+| hair | 13 | `#B0507A` |
+| cloth | 1 | `#23408E` |
+| cloth | 2 | `#2F5F3E` |
+| cloth | 3 | `#5E3B6E` |
+| cloth | 4 | `#8A4B1E` |
+| cloth | 5 | `#1D1F2B` |
+| cloth | 6 | `#4A4A52` |
+| cloth | 7 | `#7A5A12` |
+| cloth | 8 | `#1F5A60` |
+
 ## Semantic roles
 
 | Role | References | Resolves to |

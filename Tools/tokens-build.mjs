@@ -147,6 +147,15 @@ function buildCss() {
     L.push(`  --color-${path.map(kebab).join("-")}: ${resolveRef(v)};`);
   }
 
+  if (tokens.color.avatar) {
+    L.push("");
+    L.push("  /* ---- color.avatar — avatar builder tints (Lab only, multiplied into the 3D kit) ---- */");
+    for (const [name, list] of Object.entries(tokens.color.avatar)) {
+      if (isMeta(name) || !Array.isArray(list)) continue;
+      list.forEach((hex, i) => L.push(`  --color-avatar-${kebab(name)}-${i + 1}: ${hex};`));
+    }
+  }
+
   L.push("");
   L.push("  /* ---- color.themes — background-layer overrides only (DESIGN.md §3) ---- */");
   for (const [path, v] of flatten(tokens.color.themes)) {
@@ -448,6 +457,19 @@ function buildMarkdown() {
   L.push("|---|---|");
   tokens.color.palette.confetti.forEach((hex, i) => L.push(`| ${i + 1} | \`${hex}\` |`));
   L.push("");
+  if (tokens.color.avatar) {
+    L.push("### Avatar builder tints (Lab only)");
+    L.push("");
+    L.push(tokens.color.avatar._note ?? "");
+    L.push("");
+    L.push("| Set | # | Hex |");
+    L.push("|---|---|---|");
+    for (const [name, list] of Object.entries(tokens.color.avatar)) {
+      if (isMeta(name) || !Array.isArray(list)) continue;
+      list.forEach((hex, i) => L.push(`| ${name} | ${i + 1} | \`${hex}\` |`));
+    }
+    L.push("");
+  }
 
   L.push("## Semantic roles");
   L.push("");

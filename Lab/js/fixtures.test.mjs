@@ -16,13 +16,15 @@ const SCREEN_IDS = [
   // are the permanent handles the whole team points at. SCREENS.md states the
   // same rule for the same reason.
   "FRIENDS", "SIGNIN",
+  // 26. Your own look, reached from the profile.
+  "AVATAR",
 ];
 const SCREEN_COUNT = SCREEN_IDS.length;   // numbers are permanent; new screens append
 // Keys of the G literal in ui.js startGame() — fxMakeG must mirror it.
 const G_KEYS = [
   "players", "target", "round", "gm", "phase", "card", "bluffs", "decoys", "gmDecoyDone",
   "options", "doubles", "votes", "deltas", "gmStole", "revealIdx", "timedOut", "deadline", "theme",
-  "pendingSeats", "lateJoin",
+  "pendingSeats", "lateJoin", "avatars",
   "timers", "inOmkamp", "omkampParticipants",
   "preOmkampScores", "goalCelebrated", "celebrated", "awaitingNext", "ratingDone",
   "lm33", "lm66",
