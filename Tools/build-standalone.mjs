@@ -36,7 +36,7 @@ const scriptSafe = (obj) => JSON.stringify(obj).replace(/<\//g, "<\\/");
 
 // skin-protokoll.css last, as in index.html: every rule in it is scoped under
 // [data-skin="protokoll"], so it is inert unless the opt-in skin is on.
-const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css", "skin-protokoll.css", "look-nattmote.css", "look-hyttekveld.css", "look-sendetid.css"];
+const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css", "skin-protokoll.css", "look-nattmote.css", "look-hyttekveld.css", "look-sendetid.css", "look-rosetrykk.css"];
 // The looks' faces, in the order index.html links them. A missing file fails the build.
 const LOOK_FONTS = ["look-sendetid-fonts.css", "look-nattmote-fonts.css", "look-rosetrykk-fonts.css", "look-hyttekveld-fonts.css"];
 // Dependency order: leaves first, entry (ui.js, which runs render() at its foot) last.

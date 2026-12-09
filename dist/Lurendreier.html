@@ -2954,6 +2954,141 @@ html, body { overscroll-behavior-y: contain; }
   [data-skin="protokoll"][data-look="sendetid"] .t3-ctotal.t3-new { animation: none; }
 }
 
+/* look-rosetrykk.css */
+/* look-rosetrykk.css — Rosetrykk, a look on Protokoll's structure (.design/looks/spec.md §Rosetrykk).
+ *
+ * A folk-art riso poster in two inks, fluo pink and federal blue. Every answer card is printed on two
+ * plates: while the table votes, every card drifts a few pixels out of register, all alike (the ballot
+ * must never single out the truth); on the reveal each lie stays out of register and the truth's pink
+ * plate snaps into place under its blue one, marked with a printer's registration mark. The offset
+ * carries the meaning without colour. The room itself is printed as one blue plate on cream paper.
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="rosetrykk"]; Protokoll's own
+ *   rules still apply underneath, with Rosetrykk's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --rt-*.
+ *   The registration mark is a mask (shape only, no colour).
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+[data-skin="protokoll"][data-look="rosetrykk"] {
+  --rt-mask-register: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='currentColor' stroke-width='2.6'%3E%3Ccircle cx='20' cy='20' r='10.5'/%3E%3Cpath d='M20 1.5v37M1.5 20h37'/%3E%3C/g%3E%3C/svg%3E");
+  --rt-plate: var(--rt-motion-skjelv-offset);
+}
+
+/* a print has no minutes: the page has no ruled margin */
+[data-skin="protokoll"][data-look="rosetrykk"] #app { background: none; }
+
+/* ---- titles and the word are printed twice: the pink plate a little off the blue --------- */
+[data-skin="protokoll"][data-look="rosetrykk"] :is(h1, h2, .hero-title, .word) {
+  text-shadow: 3px 2px 0 color-mix(in srgb, var(--rt-rosa) 70%, transparent);
+}
+[data-skin="protokoll"][data-look="rosetrykk"] body[data-pk-screen="HOME"] :is(h1, .hero-title) {
+  text-shadow: 3px 2px 0 var(--rt-rosa);
+}
+
+/* ---- the main button is fluo pink with dark type ------------------------------------------ */
+[data-skin="protokoll"][data-look="rosetrykk"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="rosetrykk"] .btn.gm:not(:disabled) {
+  background: var(--rt-rosa); color: var(--rt-rosa-blekk); border-color: var(--rt-rosa-blekk);
+}
+[data-skin="protokoll"][data-look="rosetrykk"] .btn:not(.secondary):not(.modebtn):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--rt-rosa) 84%, var(--pk-papir-lys));
+}
+[data-skin="protokoll"][data-look="rosetrykk"] .btn:not(.secondary):not(.modebtn):active:not(:disabled) {
+  background: color-mix(in srgb, var(--rt-rosa) 92%, var(--pk-papir-lys));
+}
+
+/* ---- 01: blue stock, the halftone of the print showing through ---------------------------- */
+[data-skin="protokoll"][data-look="rosetrykk"] body[data-pk-screen="HOME"] {
+  background:
+    radial-gradient(circle, var(--pk-eik2) 0 1.2px, transparent 1.7px) 0 0 / 7px 7px,
+    var(--pk-eik);
+}
+
+/* ---- 10, 11, 14: the room, printed as one blue plate on cream paper ----------------------- */
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.t3-stage, .t3-world) { isolation: isolate; }
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.t3-l, .t3-p, .t3-post, .t3-near) { filter: grayscale(1) contrast(1.6) brightness(1.06); }
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.t3-stage, .t3-world)::before,
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.t3-stage, .t3-world)::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+}
+/* the dark becomes blue ink ... */
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.t3-stage, .t3-world)::before { background: var(--rt-blaa); mix-blend-mode: screen; }
+/* ... and the light becomes the paper */
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.t3-stage, .t3-world)::after { background: var(--pk-papir); mix-blend-mode: multiply; }
+/* names, slips and the Chair's mark sit on top of the print, unprinted */
+[data-skin="protokoll"][data-look="rosetrykk"] .t3-over { z-index: 2; }
+
+/* ---- every answer card carries a pink second plate ---------------------------------------- */
+/* Both plates are drawn as frames over the card's paper and under its words: pink first, then blue
+   overprinted on it (multiply), so where they cross the inks mix as they would on the drum. */
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.pk-ballot, .pk-ent:is(.truth, .bluff, .decoy)) {
+  position: relative; isolation: isolate;
+  border: 2px solid transparent;
+}
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.pk-ballot, .pk-ent:is(.truth, .bluff, .decoy))::before,
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.pk-ballot, .pk-ent:is(.truth, .bluff, .decoy))::after {
+  content: ""; position: absolute; inset: -2px; z-index: -1; pointer-events: none;
+  border: 2px solid var(--rt-blaa); border-radius: inherit;
+}
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.pk-ballot, .pk-ent:is(.truth, .bluff, .decoy))::before {
+  border-color: var(--rt-rosa);
+  transform: translate(var(--rt-plate), calc(var(--rt-plate) * .7));
+}
+[data-skin="protokoll"][data-look="rosetrykk"] :is(.pk-ballot, .pk-ent:is(.truth, .bluff, .decoy))::after { mix-blend-mode: multiply; }
+/* the chosen slip keeps Protokoll's heavier frame, in the blue plate */
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ballot.sel::after { border-width: 3px; }
+/* the letters too, so the drift reads even in a single colour */
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ballot .letter,
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent:is(.bluff, .decoy) .pk-ltr {
+  filter: drop-shadow(var(--rt-plate) calc(var(--rt-plate) * .6) 0 color-mix(in srgb, var(--rt-rosa) 80%, transparent));
+}
+
+/* 11: while the table votes, every card's plate drifts, all alike */
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ballot::before {
+  animation: rt-skjelv var(--rt-motion-skjelv-duration) var(--rt-motion-skjelv-ease) infinite alternate;
+}
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ballot:nth-child(2n)::before { animation-delay: calc(var(--rt-motion-skjelv-duration) * -.5); }
+@keyframes rt-skjelv {
+  from { transform: translate(calc(var(--rt-plate) - 1px), calc(var(--rt-plate) * .5)); }
+  to { transform: translate(calc(var(--rt-plate) + 1px), calc(var(--rt-plate) * .9)); }
+}
+
+/* 13: the truth is the one card in register, and carries the mark that says so */
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth { background: var(--pk-segl-lys); padding-right: 70px; }
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth::before { transform: none; }
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth.enter::before {
+  animation: rt-register var(--rt-motion-register-duration) var(--rt-motion-register-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes rt-register { from { transform: translate(var(--rt-plate), calc(var(--rt-plate) * .7)); } }
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth .pk-seal { top: 10px; right: 12px; transform: none; filter: none; isolation: isolate; }
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth .pk-seal > svg { display: none; }
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth .pk-seal::before,
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth .pk-seal::after {
+  content: ""; display: block; width: 44px; height: 44px;
+  -webkit-mask: var(--rt-mask-register) center / contain no-repeat;
+          mask: var(--rt-mask-register) center / contain no-repeat;
+}
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth .pk-seal::before { background: var(--rt-rosa); }
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth .pk-seal::after {
+  position: absolute; inset: 0; background: var(--rt-blaa); mix-blend-mode: multiply;
+}
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth.enter .pk-seal::before {
+  animation: rt-register var(--rt-motion-register-duration) var(--rt-motion-register-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+
+/* ---- 14: the fifth stroke across each gate is printed on the pink plate ------------------- */
+[data-skin="protokoll"][data-look="rosetrykk"] .t3-tally:is([data-k$="0"], [data-k$="5"]) {
+  stroke: color-mix(in srgb, var(--rt-rosa) 78%, var(--pk-blekk));
+}
+
+/* ---- Reduced Motion: a still offset while voting; the truth simply in register ------------ */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="rosetrykk"] .pk-ballot::before,
+  [data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth.enter::before,
+  [data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth.enter .pk-seal::before { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -6038,7 +6173,7 @@ const lkLabelKey = (name) => {
 /** Looks whose room has been re-lit and rendered (.design/table3d/render-table3d.cjs
  *  --look <name>). A look not listed here sits in Protokoll's room; a test checks
  *  that every listed folder holds its three pictures. */
-const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid"];
+const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk"];
 
 /** Folder of the pre-rendered room (back, front, tavle-near). Each look has its own
  *  light; the kit, the cast and table3d.json stay shared in `base`. */

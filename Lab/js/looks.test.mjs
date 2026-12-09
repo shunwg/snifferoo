@@ -200,3 +200,21 @@ test("Sendetid's bulb chase never flashes three times a second (WCAG 2.3.1)", ()
   for (const m of css.matchAll(/animation: st-jag ([^;]+);/g)) assert.match(m[1], /calc\(var\(--st-motion-paere-duration\) \* 2\) steps\(1, end\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.pk-ent\.truth::before/, "Reduced Motion stops the chase");
 });
+
+test("Rosetrykk's plates: the ballot drifts every card alike; only the reveal puts the truth in register", () => {
+  const css = readFileSync(lookCss("rosetrykk"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  // On 11 the voter must not be able to tell the truth from a lie: no ballot rule may depend on anything
+  // but the row itself, its position, or the voter's own choice.
+  for (const m of css.matchAll(/^\s*([^@{}\s][^{}]*)\{/gm)) {
+    for (const sel of topLevel(m[1]).filter((s) => s.includes("pk-ballot"))) {
+      const rest = sel.replace(/\[data-[^\]]+\]/g, "").replace(/\.pk-ballot|\.pk-ent:is\(\.truth, \.bluff, \.decoy\)|\.letter|\.sel|:nth-child\(2n\)|::?(before|after)|:is\(|\)|,|\s/g, "");
+      assert.equal(rest, "", `ballot selector leans on more than the row: ${sel}`);
+    }
+  }
+  // and the ballot markup itself carries no hint of which row is true
+  const row = UI.match(/<div class="opt pk-ballot stagger"[^>]*>/)[0];
+  assert.doesNotMatch(row, /truth|kind|real/i, "the ballot row names nothing about the answer");
+  // the reveal: lies keep the offset, the truth's pink plate sits square under the blue
+  assert.match(css, /\.pk-ent\.truth::before \{ transform: none; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.pk-ballot::before/, "Reduced Motion stills the drift");
+});
