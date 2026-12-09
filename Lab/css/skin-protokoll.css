@@ -776,7 +776,8 @@
   [data-skin="protokoll"] .t3-mine { animation-duration: var(--pk-motion-reduced-duration); animation-delay: 0ms !important; }
   [data-skin="protokoll"] .t3-zoom-in .t3-world, [data-skin="protokoll"] .t3-zoom-in .t3-near { animation: none; }
   [data-skin="protokoll"] .t3-zoom-in .t3-card { animation-duration: var(--pk-motion-reduced-duration); animation-delay: 0ms; }
-  [data-skin="protokoll"] .t3-tally.fresh { animation-duration: var(--pk-motion-reduced-duration); animation-timing-function: linear; }
+  /* base.css stops every animation here, so a stroke must not depend on its draw-in to be seen (QA ISSUE-002) */
+  [data-skin="protokoll"] .t3-tally.fresh { stroke-dasharray: none; stroke-dashoffset: 0; }
   [data-skin="protokoll"] .t3-hand { display: none; }
 }
 

@@ -60,3 +60,12 @@ test("2026-12-08: the hops write the tallies, and the zoom's lead comes out of t
   assert.match(fn("goBoard"), /animateBoard\(pre\)/);
   for (const k of ["tavleLabel", "tallyPlayer", "tallyTotal", "tallyGoal"]) assert.ok(STR.nb[k] && STR.en[k], `${k} in nb and en`);
 });
+
+test("2026-12-09 ISSUE-002: under Reduced Motion a fresh tally stroke is drawn outright", () => {
+  // base.css turns every animation off under Reduced Motion, so a stroke that only becomes
+  // visible by animating its dash in stayed invisible: totals rose, strokes never appeared.
+  const PK = readFileSync(new URL("../css/skin-protokoll.css", import.meta.url), "utf8");
+  const rm = [...PK.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((x) => x[1]).join("\n");
+  assert.match(rm, /\.t3-tally\.fresh \{[^}]*stroke-dashoffset: 0/, "the stroke rests drawn");
+  assert.match(BASE, /\* \{ animation: none !important;/, "the reason: Reduced Motion stops every animation");
+});
