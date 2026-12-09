@@ -137,7 +137,7 @@ export const t3TallySvg = (L, r, k, cls = "") => {
 };
 
 /** The board scene: the room from your chair, zoomed into the score card on the wall, with the
- *  names, every tally already on it and each total. rows: [{name, count, total, gm}], one per player.
+ *  names, every tally already on it and each total. rows: [{name, count, total}], one per player.
  *  zoom: play the move in from the wide shot (else start on the card). gmSeat: whose hand writes. */
 export function t3Board({ m, base, seats = [], rows = [], target = 15, most = 0, zoom = false, gmSeat = 0, labels = {}, label = "" } = {}) {
   const [W, H] = m.size; const B = m.board; const [nw, nh] = B.near;
@@ -164,9 +164,8 @@ export function t3Board({ m, base, seats = [], rows = [], target = 15, most = 0,
     if (r) ink += `<line class="t3-rule" x1="10" y1="${(L.top + L.rowH * r).toFixed(1)}" x2="${(L.cw - 10).toFixed(1)}" y2="${(L.top + L.rowH * r).toFixed(1)}"/>`;
     const nm = String(row.name ?? ""); const short = [...nm].length > 12 ? [...nm].slice(0, 11).join("") + "…" : nm;
     // a long name steps down in size rather than running into the tallies
-    const room = L.x0 - L.nameX - (row.gm ? 40 : 12); const fs = Math.max(16, Math.min(L.font, room / ([...short].length * 0.56)));
+    const room = L.x0 - L.nameX - 12; const fs = Math.max(16, Math.min(L.font, room / ([...short].length * 0.56)));
     ink += `<text class="t3-cname" x="${L.nameX}" y="${(cy + fs * 0.35).toFixed(1)}" style="font-size:${fs.toFixed(1)}px">${t3Esc(short)}</text>`;
-    if (row.gm) ink += `<g class="t3-cgavel" transform="translate(${(L.x0 - 34).toFixed(1)} ${(cy - 14).toFixed(1)}) scale(0.9)"><path d="M13.6 11.2l7.2-7.2 7.2 7.2-7.2 7.2z"/><path d="M17.2 14.8L5.3 26.7"/></g>`;
     for (let c = 1; c <= row.count; c++) ink += t3TallySvg(L, r, c);
     ink += `<text class="t3-ctotal" id="t3tot${r}" x="${L.totalX.toFixed(1)}" y="${(cy + L.font * 0.36).toFixed(1)}" text-anchor="middle" style="font-size:${(L.font * 1.05).toFixed(1)}px">${t3Esc(row.total)}</text>`;
   });

@@ -16,10 +16,19 @@ export const TUNING = Object.freeze({
   REVEAL_TO_BOARD_MS: 1600,
 });
 
+// Plain first names, no robot mark (2026-12-09: the setup already says you play bots, and the
+// emoji was noise on the table, the card and every face strip). Seven per language, so up to five
+// bots can still be seated after skipping names a human at the table already uses.
 export const BOT_NAMES = Object.freeze({
-  nb: ["Kåre 🤖", "Berit 🤖", "Odd 🤖", "Solveig 🤖", "Trygve 🤖"],
-  en: ["Max 🤖", "Ava 🤖", "Pip 🤖", "Ida 🤖", "Leo 🤖"],
+  nb: ["Kåre", "Berit", "Odd", "Solveig", "Trygve", "Sigrid", "Arne"],
+  en: ["Max", "Ava", "Pip", "Ida", "Leo", "Zoe", "Sam"],
 });
+
+/** n bot names for a table, skipping any a human already uses (case-insensitive). */
+export function botNamesFor(lang, n, taken = []) {
+  const used = new Set(taken.map((x) => String(x ?? "").trim().toLocaleLowerCase()));
+  return (BOT_NAMES[lang] ?? BOT_NAMES.nb).filter((x) => !used.has(x.toLocaleLowerCase())).slice(0, Math.max(0, n));
+}
 
 const inRange = ([lo, hi], rng) => lo + Math.floor(rng() * (hi - lo + 1));
 

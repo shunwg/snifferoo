@@ -7,7 +7,7 @@ import {
   buildOptions, scoreRound, winCheck, omkampResolve, visibleOptionsFor, isValidBluff,
   bluffersExpected, votersExpected, readyToOpenVote,
 } from "./engine.js";
-import { TUNING, BOT_NAMES, botPick, bluffOffsets, voteOffsets } from "./bots.js";
+import { TUNING, botNamesFor, botPick, bluffOffsets, voteOffsets } from "./bots.js";
 import { pickFakes, safePool } from "./fakepool.js";
 import { play, setMuted, isMuted, audioUnlock } from "./audio.js";
 import { haptic, hapticsBindMute, hapticsCancel, wakeOn, wakeOff } from "./haptics.js";
@@ -892,7 +892,7 @@ SCREENS.PARTYSETUP = () => {
   app.querySelectorAll("[data-bots]").forEach((b) => b.onclick = () => { U.botCount = Number(b.dataset.bots); play("toggle"); render(); });
   document.getElementById("tonext").onclick = () => {
     const n = U.uname.trim() || (U.lang === "nb" ? "Du" : "You");
-    U.names = [n, ...BOT_NAMES[U.lang].slice(0, U.botCount)];
+    U.names = [n, ...botNamesFor(U.lang, U.botCount, [n])];
     U.screen = "SETUP"; play("confirm"); render();
   };
 };
@@ -904,9 +904,9 @@ SCREENS.SETUP = () => {
    <h2>${t("length")}</h2>
    <div class="seg">${[["kort", 8], ["std", 15], ["mara", 25]].map(([k, v]) => `
      <button class="${U.target === v ? "on" : ""}" data-target="${v}">${t(k)}</button>`).join("")}</div>
-   <h2>${t("theme")}</h2>
+   ${tavleExpected() ? "" : `<h2>${t("theme")}</h2>
    <div class="seg">${Object.keys(THEMES).map((th) => `
-     <button class="${U.theme === th ? "on" : ""}" data-theme="${th}">${t(THEMES[th].nameKey)}</button>`).join("")}</div>
+     <button class="${U.theme === th ? "on" : ""}" data-theme="${th}">${t(THEMES[th].nameKey)}</button>`).join("")}</div>`}
    ${ownScreen() ? `
    <h2>${t("timerTitle")}</h2>
    <div class="seg">
@@ -1138,7 +1138,7 @@ SCREENS.GM_INTRO = () => {
    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
      <div class="banner gm">${G.inOmkamp ? t("omkamp") : t("roundN", G.round)}</div>
      <h1 style="color:var(--color-text-on-bg)">${ownScreen() && userIsGm() ? t("youAreGm") : t("gmIs", esc(gm.name))}</h1>
-     <p class="sub">${t("tagline")}</p>
+     <p class="sub">${ownScreen() ? (userIsGm() ? t("gmJob") : t("playerJob")) : t("gmSees", esc(gm.name))}</p>
      <div style="display:flex;justify-content:center;margin:16px 0;">
        ${badge({ color: gm.color, size: 68, tone: "gm", bob: true, name: gm.name })}</div>
    </div>
@@ -1219,7 +1219,8 @@ function refreshGmAction() {
   el.innerHTML = allIn
     ? `<div class="banner ok">${t("allIn")}</div>
        <button class="btn pulse" id="openvote">${skinOn() ? "" : "🎉 "}${t("openVote")}</button>`
-    : `<p class="small">${t("waitingFor")}: ${waiting.map(esc).join(", ")}</p>
+    // (Protokoll: the chips above already say who is still writing; one list is enough.)
+    : `${skinOn() ? "" : `<p class="small">${t("waitingFor")}: ${waiting.map(esc).join(", ")}</p>`}
        ${ownScreen() ? "" : `<button class="btn gm" id="passbtn">${t("passOn")} →</button>`}`;
   const ov = document.getElementById("openvote");
   if (ov) ov.onclick = gmOpensVote;
@@ -1370,8 +1371,7 @@ SCREENS.WAIT = () => {
    <div class="card"><div class="word" style="font-size:34px">${esc(G.card.prompt)}</div>
      ${watching ? watchingBanner("margin:10px 0 0") : `<div class="banner ok" style="margin:10px 0 0">${tick()}${skinOn() ? ` ${t("bluffIn")}` : ""}</div>`}</div>
    ${clockHtml("clockWait")}
-   ${tsOn() ? `<ul class="sr-only">${tsSeats().filter((x) => !x.me).map((x) => `<li>${esc(x.name)}: ${x.state === "gm" ? t("gmComposing", esc(x.name)) : x.state === "done" ? t("tsDone") : t("thinkingDots")}</li>`).join("")}</ul>
-   <p class="small" style="margin:4px 0 0">${t("shuffling")}</p>` : `<div class="card">
+   ${tsOn() ? `<ul class="sr-only">${tsSeats().filter((x) => !x.me).map((x) => `<li>${esc(x.name)}: ${x.state === "gm" ? t("gmComposing", esc(x.name)) : x.state === "done" ? t("tsDone") : t("thinkingDots")}</li>`).join("")}</ul>` : `<div class="card">
      <div class="chiprow">
        ${bluffOrder().map((i) => {
          const p = G.players[i]; const done = G.bluffs[i] !== undefined;
@@ -1437,7 +1437,7 @@ SCREENS.VOTE = () => {
    ${skinOn() ? holderBand(voter, ownScreen() ? t("yourVote") : t("votingTime", esc(p.name)), ownScreen() ? esc(p.name) : "") : `<div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">
      ${ownScreen() ? t("yourVote") : t("votingTime", esc(p.name))}</div>`}
    ${wordChip()}
-   <p class="small">${t("cantOwn")}</p>
+   ${skinOn() ? "" : `<p class="small">${t("cantOwn")}</p>`}${/* the ballot keeps your row, marked as yours */""}
    ${clockHtml("clockVote")}
    ${skinOn() ? pkBallot(voter, visible) : G.options.map((o, i) => !visible.includes(o) ? "" : `
      <div class="opt stagger" style="animation-delay:${i * 70}ms" data-opt="${o.id}">
@@ -1607,7 +1607,7 @@ SCREENS.REVEAL = () => {
 };
 
 /* Protokoll's minutes entry (spec §Components, 13). A bluff's LETTER is struck
-   (Strykningen) and "Avslørt" is set by its author; the proposal itself stays
+   (Strykningen) and "Løgn" is set by its author; the proposal itself stays
    unstruck so the lie can still be re-read in the argument. The decoy is dashed
    asur with the gavel. The truth is the only entry in Gloock, inside a double
    segl rule, and the seal lands on it (Klubbeslaget). Only the entry that just
@@ -1737,9 +1737,11 @@ SCREENS.BOARD = () => {
               ${i === 0 ? "▶" : i}${marks[i] ? `<span class="mark">${marks[i]}</span>` : ""}</div>`;
   }
   shell(`
-   <h2>${t("board")}</h2><p class="sub">${t("boardSub", T)}</p>
-   ${tavle ? `<div class="ts-tavlewrap">${tavle}</div>` : ""}
-   <div class="boardwrap"><svg class="track-path" id="trackpath" preserveAspectRatio="none"></svg><div class="board">${cells}</div><div id="pawns"></div></div>
+   <h2>${t(tavle ? "boardTavle" : "board")}</h2><p class="sub">${t("boardSub", T)}</p>
+   ${tavle
+    // The card on the wall is the whole scene: the tallies are the score, so no pawn track under it.
+    ? `<div class="ts-tavlewrap">${tavle}</div>`
+    : `<div class="boardwrap"><svg class="track-path" id="trackpath" preserveAspectRatio="none"></svg><div class="board">${cells}</div><div id="pawns"></div></div>`}
    <div ${tavle ? 'class="sr-only"' : 'style="margin-top:10px"'}>
      ${G.players.map((p, i) => `<div class="scoreline">
         <span>${skinOn() ? dot(p.color, p.name) : `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${p.color}"></span>`}
@@ -1789,7 +1791,7 @@ function moveTo(i, space, offset) {
   el.style.top = (r.top - wrap.top + r.height / 2 - 15 - offset * 5) + "px";
 }
 
-function placePawns() { G.players.forEach((p, i) => moveTo(i, p.score, i)); markLeader(); drawTrack(); }
+function placePawns() { if (!document.getElementById("pawns")) return; G.players.forEach((p, i) => moveTo(i, p.score, i)); markLeader(); drawTrack(); }
 
 // Draw the winding route through the cell centers — reframes the board from a
 // score list into a physical track. Stroke color is themed (themes.css).
@@ -1810,6 +1812,7 @@ function drawTrack() {
 }
 
 function markLeader() {
+  if (!document.getElementById("pawns")) return;      // the wall card has no pawns
   const max = Math.max(...G.players.map((p) => p.score));
   G.players.forEach((p, i) => pawnEl(i).classList.toggle("leader", p.score === max && max > 0));
 }
@@ -1878,9 +1881,10 @@ function animateBoard(pre = 0) {
         G.goalCelebrated = true;
         playCelebration(LANDMARK_FOR[U.theme] ?? "celebration_salongen");
       }
-      moveTo(i, after, i);
-      const el = pawnEl(i);
-      if (!reduceMotion() && el.animate) {         // squash-stretch arc — the piece HOPS, not glides
+      const track = !!document.getElementById("pawns");   // no pawns under the wall card
+      if (track) moveTo(i, after, i);
+      const el = track ? pawnEl(i) : null;
+      if (el && !reduceMotion() && el.animate) {         // squash-stretch arc — the piece HOPS, not glides
         el.classList.add("hopping");               // rocket exhaust puff (rom theme)
         el.animate([
           { transform: "translateY(0) scale(1,1)" },
@@ -2182,7 +2186,7 @@ function netStartNextGame(target, theme) {
   if (!isHost()) return;
   const humans = NET.peers.filter((p) => p.connected);
   const want = Math.max(NET_CONFIG.MIN_PLAYERS, humans.length + 1);
-  const bots = BOT_NAMES[U.lang].slice(0, Math.max(0, want - humans.length));
+  const bots = botNamesFor(U.lang, want - humans.length, humans.map((p) => p.name));
   U.names = [...humans.map((p) => p.name), ...bots].slice(0, NET_CONFIG.MAX_PLAYERS);
   U.netSeats = humans.map((p) => p.pid);
   if (Number.isFinite(target)) U.target = target;
@@ -2283,7 +2287,7 @@ function netFail(reason) {
 // still picking a board still gets a chair.
 function netStartRoom() {
   const humans = NET.peers.filter((p) => p.connected);
-  const botNames = BOT_NAMES[U.lang].slice(0, Math.max(0, U.botCount));
+  const botNames = botNamesFor(U.lang, U.botCount, humans.map((p) => p.name));
   U.names = [...humans.map((p) => p.name), ...botNames].slice(0, NET_CONFIG.MAX_PLAYERS);
   U.mode = "party";                       // same screens as practice; the seats differ
   U.netSeats = humans.map((p) => p.pid);  // startGame reads this to seat real peers
@@ -2320,7 +2324,7 @@ SCREENS.HOST_LOBBY = () => {
    <input type="text" id="hostname" maxlength="14" placeholder="${t("namePh")}" value="${esc(U.uname ?? "")}">
    <h2>${t("lobbyBots")}</h2>
    <div class="seg">${[0, 1, 2, 3].map((n) => `
-     <button class="${U.botCount === n ? "on" : ""}" data-bots="${n}">${skinOn() ? n : `${n} 🤖`}</button>`).join("")}</div>
+     <button class="${U.botCount === n ? "on" : ""}" data-bots="${n}">${n}</button>`).join("")}</div>
    ${need ? `<p class="small">${t("lobbyNeed", need)}</p>` : ""}
    <div style="flex:1"></div>
    <p class="small" style="text-align:center;margin:0 0 8px">${t("lobbyLateWindow")}</p>
@@ -2616,7 +2620,7 @@ function netDoOpen() {
       // Nobody was here, so open the table rather than showing a lobby with one
       // name in it and a Start button that is the only thing to press.
       U.botCount = Math.max(2, NET_CONFIG.MIN_PLAYERS - 1);
-      U.names = [U.uname || PROFILE.name || "?", ...BOT_NAMES[U.lang].slice(0, U.botCount)];
+      U.names = [U.uname || PROFILE.name || "?", ...botNamesFor(U.lang, U.botCount, [U.uname || PROFILE.name])];
       startGame();
     },
     onReady: () => { if (U.screen === "HOST_LOBBY") render(); },
@@ -2876,6 +2880,9 @@ function t3PostState() {
   if (t > ms + 400) { U.postAt = 0; return null; }
   return { seat: U.postSeat, t, ms, still: reduceMotion() };
 }
+// The board theme only dresses the pawn track. Where the wall card replaces the track (Protokoll on a
+// hosted build, where the 3D media loads) there is nothing for it to dress, so setup does not offer it.
+function tavleExpected() { return skinOn() && location.protocol !== "file:" && typeof fetch === "function"; }
 function tavleM() { const m = skinOn() ? t3M() : null; return m && t3HasBoard(m) ? m : null; }
 // How long the move in from your chair takes; the hops wait for it (0 when it does not play).
 function tavleLeadMs() {
@@ -2884,7 +2891,7 @@ function tavleLeadMs() {
 }
 function tavleRows() {
   const T = U.tally;
-  return G.players.map((p, i) => ({ name: p.name, gm: i === G.gm, count: Math.min(T.shown[i] ?? p.score, p.score), total: Math.min(T.shown[i] ?? p.score, p.score) }));
+  return G.players.map((p, i) => ({ name: p.name, count: Math.min(T.shown[i] ?? p.score, p.score), total: Math.min(T.shown[i] ?? p.score, p.score) }));
 }
 function tavleLayout(m) {
   const most = Math.max(0, ...G.players.map((p, i) => p.score + (G.deltas?.[i] ?? 0)));

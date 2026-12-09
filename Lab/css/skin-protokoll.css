@@ -639,7 +639,7 @@
 [data-skin="protokoll"] .ts .ts-name { fill: var(--pk-papir); font: 700 11px var(--pk-font-body); }
 [data-skin="protokoll"] .ts-st-gm .ts-line:first-child { stroke: var(--pk-asur); stroke-width: 2.4; }
 
-[data-skin="protokoll"] .ts-tablewrap { position: relative; margin: auto; width: 100%; max-width: 440px; }
+[data-skin="protokoll"] .ts-tablewrap { position: relative; margin: 16px auto 0; width: 100%; max-width: 440px; }  /* right under the clock: no stranded gap */
 [data-skin="protokoll"] .ts-tablewrap .ts-table { width: 100%; height: auto; }
 [data-skin="protokoll"] .ts-sketchwrap { float: right; margin: -6px -6px 0 8px; width: 120px; height: 96px; }
 
@@ -766,7 +766,6 @@
 [data-skin="protokoll"] .t3-goaltxt { fill: var(--pk-segl); }
 [data-skin="protokoll"] .t3-goal { stroke: var(--pk-segl); stroke-width: 2; stroke-dasharray: 6 5; opacity: .7; }
 [data-skin="protokoll"] .t3-rule { stroke: var(--pk-papir-linje); stroke-width: 1.5; }
-[data-skin="protokoll"] .t3-cgavel { fill: none; stroke: var(--pk-blekk2); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 [data-skin="protokoll"] .t3-tally { stroke: var(--pk-blekk); stroke-width: 3.4; stroke-linecap: round; }
 /* a fresh stroke draws from its first point to its last (pathLength normalises the dash) */
 [data-skin="protokoll"] .t3-tally.fresh { stroke-dasharray: 1; stroke-dashoffset: 1; animation: t3-ink var(--pk-motion-tellestrek-duration) var(--pk-motion-tellestrek-ease) forwards; }
@@ -780,3 +779,8 @@
   [data-skin="protokoll"] .t3-tally.fresh { animation-duration: var(--pk-motion-reduced-duration); animation-timing-function: linear; }
   [data-skin="protokoll"] .t3-hand { display: none; }
 }
+
+/* QA 2026-12-09 ISSUE-001: beside the notebook (09) a long word split mid-word ("flumme/ry" at
+   360 px in English). The word breaks only between words now: if it does not fit beside the
+   notebook it drops under it whole, and only a word wider than the whole card may still wrap. */
+[data-skin="protokoll"] .card:has(> .ts-sketchwrap) .word { word-break: normal; overflow-wrap: normal; clear: none; }

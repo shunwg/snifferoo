@@ -35,8 +35,12 @@ test("ISSUE-001: each mode button reads title and subtitle as two phrases", () =
 });
 
 test("ISSUE-004: the verdicts speak the game's language in both nb and en", () => {
-  assert.deepEqual([STR.nb.verdictStruck, STR.nb.verdictCarried], ["Avslørt", "Sant"]);
-  assert.deepEqual([STR.en.verdictStruck, STR.en.verdictCarried], ["Exposed", "True"]);
+  // 2026-12-09 (Shun): the story is "mislead the others, see the truth yourself". A lie is a lie
+  // that misled n players, not an "exposed" one; the truth is the one people saw.
+  assert.deepEqual([STR.nb.verdictStruck, STR.nb.verdictCarried, STR.nb.fooled(2), STR.nb.foundIt], ["Løgn", "Sant", "villedet 2", "så den"]);
+  assert.deepEqual([STR.en.verdictStruck, STR.en.verdictCarried, STR.en.fooled(2), STR.en.foundIt], ["Lie", "True", "misled 2", "saw it"]);
+  assert.equal(STR.nb.homePitch, "Villed de andre. Se sannheten selv.");
+  assert.equal(STR.en.homePitch, "Mislead the others. See the truth yourself.");
 });
 
 test("2026-12-08: a fixture of 14 renders while ui.js is still loading, so the board's helpers must be hoisted", () => {

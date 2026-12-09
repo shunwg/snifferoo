@@ -122,6 +122,6 @@ test("the board names every player escaped, writes in the Chair's hand and never
   assert.equal((html.match(/class="t3-tally"/g) || []).length, 8, "one stroke per point already on the card");
   assert.match(html, /t3-zoom-in/);
   assert.match(html, /--t3-z1:translate\([^)]*\) scale\([0-9.]+\)/);
-  assert.match(html, /class="t3-cgavel"/);
+  assert.ok(!html.includes("t3-cgavel"), "the card carries names, strokes and totals only");
   assert.ok(!t3Board({ m: REAL, base: B, rows }).includes("t3-zoom-in"), "a re-render starts on the card, it does not zoom again");
 });
