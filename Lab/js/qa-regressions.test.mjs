@@ -69,3 +69,16 @@ test("2026-12-09 ISSUE-002: under Reduced Motion a fresh tally stroke is drawn o
   assert.match(rm, /\.t3-tally\.fresh \{[^}]*stroke-dashoffset: 0/, "the stroke rests drawn");
   assert.match(BASE, /\* \{ animation: none !important;/, "the reason: Reduced Motion stops every animation");
 });
+
+test("2026-12-09 ISSUE-005: the player card speaks about any player, and one game is singular", () => {
+  // The card opens for anyone at the table, so its notes cannot say "you"/"du" or "your"/"ditt".
+  for (const lang of ["nb", "en"]) {
+    const s = STR[lang];
+    assert.doesNotMatch(s.formHelp, /\b(du|you)\b/i, `${lang} formHelp is about the player shown`);
+    assert.doesNotMatch(s.ryProvisional(3), /\b(ditt|your)\b/i, `${lang} ryProvisional(3) is about the player shown`);
+  }
+  assert.match(STR.nb.ryProvisional(1), /ett rangert spill/);
+  assert.match(STR.en.ryProvisional(1), /one rated game/);
+  assert.match(STR.nb.ryProvisional(4), /4 rangerte spill/);
+  assert.match(STR.en.ryProvisional(4), /4 rated games/);
+});

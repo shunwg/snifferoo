@@ -70,7 +70,7 @@ const rtTIERS = [
   { min: 1200, nb: "Rutinert", en: "Seasoned" },
   { min: 1000, nb: "Habil", en: "Capable" },
   { min: 800, nb: "Ærlig sjel", en: "Honest soul" },
-  { min: 0, nb: "Ukjent", en: "Unknown" },
+  { min: 0, nb: "Ny ved bordet", en: "New at the table" },
 ];
 export const ratingTier = (r, lang = "nb") =>
   (rtTIERS.find((x) => r >= x.min) ?? rtTIERS[rtTIERS.length - 1])[lang];

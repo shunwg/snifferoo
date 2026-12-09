@@ -23,7 +23,7 @@ test("Ry rewards doing well again and again, not one lucky game", () => {
 
 test("tiers follow Ry and keep the corrected name", () => {
   assert.equal(ratingTier(1600, "nb"), "Mesterløgner");
-  assert.equal(ratingTier(ratingRy(ratingFresh()), "en"), "Unknown");
+  assert.equal(ratingTier(ratingRy(ratingFresh()), "en"), "New at the table");
 });
 
 test("places share ties the sporting way, and a place reads as the share of the table beaten", () => {

@@ -3215,9 +3215,9 @@ const STR = {
     // Ry og spillerkort
     ryLabel: "Ry",
     ryHelp: "Ryet ditt stiger når du gjør det godt gang på gang. Ett heldig spill flytter det nesten ikke.",
-    ryProvisional: (n) => (n === 0 ? "Ingen rangerte spill ennå, så ryet starter lavt. Det stiger når du spiller mot folk på nett." : `Bare ${n} rangerte spill så langt. Ryet stiger etter hvert som flere spill bekrefter nivået ditt.`),
+    ryProvisional: (n) => (n === 0 ? "Ingen rangerte spill ennå, så ryet starter lavt. Det stiger når du spiller mot folk på nett." : `Bare ${n === 1 ? "ett rangert spill" : `${n} rangerte spill`} så langt. Ryet stiger etter hvert som flere spill bekrefter nivået.`),
     formLabel: (n) => (n === 1 ? "Form – siste spill" : `Form – de siste ${n} spillene`),
-    formHelp: "Hver søyle er ett spill. Jo høyere, jo bedre plassering. Over streken slo du minst halve bordet.",
+    formHelp: "Hver søyle er ett spill. Jo høyere, jo bedre plassering. En søyle over streken betyr at minst halve bordet ble slått.",
     formAria: (f) => `Hvor stor del av bordet du slo i hvert av de siste ${f.length} spillene, i prosent: ${f.join(", ")}`,
     formNone: "Ingen spill ennå.",
     statPodium: "Topp tre", statSeen: "Fant sannheten", statStreak: "Lengste seiersrekke",
@@ -3421,9 +3421,9 @@ const STR = {
     // Standing and player cards
     ryLabel: "Standing",
     ryHelp: "Your standing rises when you do well again and again. One lucky game barely moves it.",
-    ryProvisional: (n) => (n === 0 ? "No rated games yet, so your standing starts low. It climbs as you play people online." : `Only ${n} rated ${n === 1 ? "game" : "games"} so far. Your standing climbs as more games confirm your level.`),
+    ryProvisional: (n) => (n === 0 ? "No rated games yet, so your standing starts low. It climbs as you play people online." : `Only ${n === 1 ? "one rated game" : `${n} rated games`} so far. Standing climbs as more games confirm the level.`),
     formLabel: (n) => `Form – the last ${n} ${n === 1 ? "game" : "games"}`,
-    formHelp: "Each bar is one game. The taller, the better you finished. On or above the line, you beat at least half the table.",
+    formHelp: "Each bar is one game. The taller, the better the finish. A bar on or above the line beat at least half the table.",
     formAria: (f) => `Share of the table you beat in each of the last ${f.length} games, in percent: ${f.join(", ")}`,
     formNone: "No games yet.",
     statPodium: "Top three", statSeen: "Found the truth", statStreak: "Longest win streak",
@@ -4133,7 +4133,7 @@ const rtTIERS = [
   { min: 1200, nb: "Rutinert", en: "Seasoned" },
   { min: 1000, nb: "Habil", en: "Capable" },
   { min: 800, nb: "Ærlig sjel", en: "Honest soul" },
-  { min: 0, nb: "Ukjent", en: "Unknown" },
+  { min: 0, nb: "Ny ved bordet", en: "New at the table" },
 ];
 const ratingTier = (r, lang = "nb") =>
   (rtTIERS.find((x) => r >= x.min) ?? rtTIERS[rtTIERS.length - 1])[lang];
