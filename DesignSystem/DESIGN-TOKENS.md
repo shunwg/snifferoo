@@ -709,7 +709,7 @@ Emitted as `:root[data-skin="protokoll"][data-look="hyttekveld"]`; switched by `
 | `--pk-asur` | `#A3302A` | Game master, GM decoy, focus ring |
 | `--pk-paa-gull` | `#25211C` | Text on gull |
 | `--pk-paa-eik` | `#F4F1EA` | Text on eik |
-| `--hk-ull` | `#B5352F` | Wool red: the main button, the knit band |
+| `--hk-ull` | `#B5352F` | Wool red: the main button and the knitted star |
 | `--hk-ull-blekk` | `#FBF9F4` | Text on ull |
 | `--hk-havre` | `#E9E2D3` | Oat: a bluff once it is found out |
 | `--hk-fyrstikk` | `#C9A06A` | Matchstick wood |
@@ -769,6 +769,9 @@ Type scale, radius and stroke: inherited from protokoll.
 | `papirLys` `#FBF9F4` | `player8` `#3B4A55` | 8.69 | 4.5 | ✓ |
 | `ullBlekk` `#FBF9F4` | `ull` `#B5352F` | 5.68 | 4.5 | ✓ |
 | `blekk` `#25211C` | `havre` `#E9E2D3` | 12.40 | 4.5 | ✓ |
+| `blekk2` `#5B554D` | `havre` `#E9E2D3` | 5.71 | 4.5 | ✓ |
+| `asur` `#A3302A` | `havre` `#E9E2D3` | 5.40 | 4.5 | ✓ |
+| `segl` `#2F5446` | `gullLys` `#FBEBCB` | 7.20 | 4.5 | ✓ |
 
 Non-text: gull on papir measures 1.45:1, so every gold surface on paper carries a 1.5 px blekk outline.
 
@@ -781,3 +784,4 @@ Soft springs, slow snow. Reduced Motion: still snow, matchsticks appear at once,
 | `stjerne` | duration 460ms, ease cubic-bezier(.34,1.4,.64,1) | The knitted star settles on the truth (13) |
 | `snoe` | duration 16000ms | One snowfall cycle on Home |
 | `fyrstikk` | duration 240ms, ease cubic-bezier(.3,.7,.4,1) | A matchstick laid down per point (14) |
+| `flamme` | duration 2800ms, ease ease-in-out | The candle's glow breathes around the truth (13) |

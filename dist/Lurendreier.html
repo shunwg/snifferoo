@@ -592,6 +592,8 @@
   --hk-motion-snoe-duration: 16000ms;
   --hk-motion-fyrstikk-duration: 240ms;
   --hk-motion-fyrstikk-ease: cubic-bezier(.3,.7,.4,1);
+  --hk-motion-flamme-duration: 2800ms;
+  --hk-motion-flamme-ease: ease-in-out;
 }
 
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
@@ -2657,6 +2659,147 @@ html, body { overscroll-behavior-y: contain; }
   [data-skin="protokoll"][data-look="nattmote"] .pk-ent.truth.enter::before,
   [data-skin="protokoll"][data-look="nattmote"] .pk-ent:is(.bluff, .decoy).enter::after,
   [data-skin="protokoll"][data-look="nattmote"] .t3-table::after { animation: none; }
+}
+
+/* look-hyttekveld.css */
+/* look-hyttekveld.css — Hyttekveld, a look on Protokoll's structure (.design/looks/spec.md §Hyttekveld).
+ *
+ * A snowed-in cabin evening at the low table, playing for matchsticks by candlelight. The page is
+ * birch and oat, Home is blue hour with slow snow outside, the truth is the one card the candle
+ * finds (a gold ring and a knitted Selbu star), every lie dims to oat with its stitching loosened,
+ * and the wall card counts points in matchsticks instead of pen strokes.
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="hyttekveld"]; Protokoll's own
+ *   rules still apply underneath, with Hyttekveld's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --hk-*.
+ *   The star is a mask (shape only, no colour), drawn stitch by stitch on a 15 x 15 knitting chart.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+[data-skin="protokoll"][data-look="hyttekveld"] {
+  --hk-mask-stjerne: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Cpath d='M7 0h1v1h-1zM6 1h3v1h-3zM1 2h1v1h-1zM6 2h3v1h-3zM13 2h1v1h-1zM1 3h2v1h-2zM6 3h3v1h-3zM12 3h2v1h-2zM1 4h3v1h-3zM6 4h3v1h-3zM11 4h3v1h-3zM1 5h4v1h-4zM6 5h3v1h-3zM10 5h4v1h-4zM2 6h4v1h-4zM7 6h1v1h-1zM9 6h4v1h-4zM0 7h7v1h-7zM8 7h7v1h-7zM2 8h4v1h-4zM7 8h1v1h-1zM9 8h4v1h-4zM1 9h4v1h-4zM6 9h3v1h-3zM10 9h4v1h-4zM1 10h3v1h-3zM6 10h3v1h-3zM11 10h3v1h-3zM1 11h2v1h-2zM6 11h3v1h-3zM12 11h2v1h-2zM1 12h1v1h-1zM6 12h3v1h-3zM13 12h1v1h-1zM6 13h3v1h-3zM7 14h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+/* a cabin keeps no minutes: the page has no ruled margin */
+[data-skin="protokoll"][data-look="hyttekveld"] #app { background: none; }
+
+/* ---- the main button is wool red; every other button keeps Protokoll's plates ------------- */
+[data-skin="protokoll"][data-look="hyttekveld"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="hyttekveld"] .btn.gm:not(:disabled) {
+  background: var(--hk-ull); color: var(--hk-ull-blekk); border-color: var(--hk-ull);
+}
+[data-skin="protokoll"][data-look="hyttekveld"] .btn:not(.secondary):not(.modebtn):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hk-ull) 88%, var(--pk-blekk));
+}
+[data-skin="protokoll"][data-look="hyttekveld"] .btn:not(.secondary):not(.modebtn):active:not(:disabled) {
+  background: color-mix(in srgb, var(--hk-ull) 76%, var(--pk-blekk));
+}
+
+/* ---- 01: blue hour at the window, and it is snowing --------------------------------------- */
+/* Two layers of flakes, the near one larger and faster. Each layer is one tile tall too long and
+   slides exactly one tile, so the loop has no seam. Behind everything; never takes a tap. */
+[data-skin="protokoll"][data-look="hyttekveld"] body[data-pk-screen="HOME"]::before,
+[data-skin="protokoll"][data-look="hyttekveld"] body[data-pk-screen="HOME"]::after {
+  content: ""; position: fixed; left: 0; right: 0; z-index: -1; pointer-events: none;
+  will-change: transform;
+}
+[data-skin="protokoll"][data-look="hyttekveld"] body[data-pk-screen="HOME"]::before {
+  top: -170px; height: calc(100% + 170px);
+  background-image:
+    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--hk-sno) 55%, transparent) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 46% 64%, color-mix(in srgb, var(--hk-sno) 45%, transparent) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 78% 30%, color-mix(in srgb, var(--hk-sno) 50%, transparent) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 64% 92%, color-mix(in srgb, var(--hk-sno) 40%, transparent) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 30% 82%, color-mix(in srgb, var(--hk-sno) 50%, transparent) 0 1.1px, transparent 1.7px);
+  background-size: 170px 170px;
+  animation: hk-snoe-fjern calc(var(--hk-motion-snoe-duration) * 1.6) linear infinite;
+}
+[data-skin="protokoll"][data-look="hyttekveld"] body[data-pk-screen="HOME"]::after {
+  top: -260px; height: calc(100% + 260px);
+  background-image:
+    radial-gradient(circle at 22% 40%, color-mix(in srgb, var(--hk-sno) 80%, transparent) 0 1.9px, transparent 2.6px),
+    radial-gradient(circle at 70% 12%, color-mix(in srgb, var(--hk-sno) 70%, transparent) 0 1.6px, transparent 2.3px),
+    radial-gradient(circle at 88% 70%, color-mix(in srgb, var(--hk-sno) 75%, transparent) 0 2px, transparent 2.7px);
+  background-size: 260px 260px;
+  animation: hk-snoe-naer var(--hk-motion-snoe-duration) linear infinite;
+}
+@keyframes hk-snoe-fjern { to { transform: translateY(170px); } }
+@keyframes hk-snoe-naer { to { transform: translateY(260px); } }
+/* the minutes' ruling would read as a frosted window grid; blue hour is one ground */
+[data-skin="protokoll"][data-look="hyttekveld"] body[data-pk-screen="HOME"] { background: var(--pk-eik); }
+
+/* ---- 13: the candle finds the truth: a gold ring, a warm card, a knitted star ------------- */
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth {
+  isolation: isolate;
+  background: var(--pk-gull-lys); border: 3px solid var(--pk-gull-trykk);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pk-gull) 38%, transparent);
+}
+/* the glow is its own layer so it can breathe on opacity alone */
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth::before {
+  content: ""; position: absolute; inset: -14px; z-index: -1; pointer-events: none; border-radius: 22px;
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, color-mix(in srgb, var(--pk-gull) 62%, transparent), transparent 72%);
+  animation: hk-flamme var(--hk-motion-flamme-duration) var(--hk-motion-flamme-ease) infinite alternate;
+}
+@keyframes hk-flamme { from { opacity: .72; } to { opacity: 1; } }
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth .pk-bar { background: color-mix(in srgb, var(--pk-gull-trykk) 34%, transparent); }
+/* the seal becomes a Selbu star, knitted in wool red; the verdict line beside it still says it */
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth .pk-seal {
+  top: -14px; right: 8px; transform: none; filter: none;
+}
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth .pk-seal > svg { display: none; }
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth .pk-seal::before {
+  content: ""; display: block; width: 62px; height: 62px;
+  background: var(--hk-ull);
+  -webkit-mask: var(--hk-mask-stjerne) center / contain no-repeat;
+          mask: var(--hk-mask-stjerne) center / contain no-repeat;
+}
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth.enter .pk-seal {
+  animation: hk-stjerne var(--hk-motion-stjerne-duration) var(--hk-motion-stjerne-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes hk-stjerne { from { opacity: 0; transform: scale(.35) rotate(-45deg); } }
+
+/* ---- 13: a lie dims to oat and its stitching loosens -------------------------------------- */
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.bluff {
+  background: var(--hk-havre); border: 2px dashed color-mix(in srgb, var(--pk-blekk2) 55%, transparent);
+}
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.decoy { background: var(--hk-havre); }
+[data-skin="protokoll"][data-look="hyttekveld"] .pk-ent:is(.bluff, .decoy).enter {
+  animation:
+    pk-rise var(--pk-motion-strykningen-duration) var(--pk-motion-strykningen-ease) backwards,
+    hk-havre var(--pk-motion-strykningen-duration) ease-out var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes hk-havre { from { background-color: var(--pk-papir-lys); } }
+
+/* ---- 14: points are matchsticks laid on the card, head up --------------------------------- */
+[data-skin="protokoll"][data-look="hyttekveld"] .t3-tally {
+  stroke: var(--hk-fyrstikk); stroke-width: 4.4; stroke-linecap: butt;
+  marker-start: url(#t3-tip);
+  filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--pk-blekk) 45%, transparent));
+}
+[data-skin="protokoll"][data-look="hyttekveld"] .t3-tip { fill: var(--hk-fyrstikk-hode); }
+/* a match is laid down, not drawn: it drops into place instead of inking along its length */
+[data-skin="protokoll"][data-look="hyttekveld"] .t3-tally.fresh {
+  stroke-dasharray: none; stroke-dashoffset: 0;
+  transform-box: fill-box; transform-origin: center;
+  animation: hk-fyrstikk var(--hk-motion-fyrstikk-duration) var(--hk-motion-fyrstikk-ease) backwards;
+}
+@keyframes hk-fyrstikk { from { opacity: 0; transform: translateY(-7px) rotate(-10deg); } }
+
+/* ---- the cast: candlelight from the middle of the table ----------------------------------- */
+[data-skin="protokoll"][data-look="hyttekveld"] .t3-bust::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(ellipse 90% 70% at 50% 110%, color-mix(in srgb, var(--pk-gull) 70%, transparent), transparent 70%);
+}
+[data-skin="protokoll"][data-look="hyttekveld"] .t3-p { filter: sepia(.16) saturate(1.06); }
+
+/* ---- Reduced Motion: the snow holds still, the star and the oat are simply there ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="hyttekveld"] body[data-pk-screen="HOME"]::before,
+  [data-skin="protokoll"][data-look="hyttekveld"] body[data-pk-screen="HOME"]::after,
+  [data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth::before,
+  [data-skin="protokoll"][data-look="hyttekveld"] .pk-ent.truth.enter .pk-seal,
+  [data-skin="protokoll"][data-look="hyttekveld"] .t3-tally.fresh { animation: none; }
+  [data-skin="protokoll"][data-look="hyttekveld"] .pk-ent:is(.bluff, .decoy).enter { animation: none; }
 }
 
 </style>
@@ -5743,7 +5886,7 @@ const lkLabelKey = (name) => {
 /** Looks whose room has been re-lit and rendered (.design/table3d/render-table3d.cjs
  *  --look <name>). A look not listed here sits in Protokoll's room; a test checks
  *  that every listed folder holds its three pictures. */
-const LK_ROOMS = ["nattmote"];
+const LK_ROOMS = ["nattmote", "hyttekveld"];
 
 /** Folder of the pre-rendered room (back, front, tavle-near). Each look has its own
  *  light; the kit, the cast and table3d.json stay shared in `base`. */
@@ -7436,9 +7579,14 @@ function t3TallyLine(L, r, k) {
   const x = L.at(k) + t3Jit(r, k, 3) * 1.6;
   return [x + t3Jit(r, k, 4) * 2.2, cy - h / 2 + t3Jit(r, k, 5) * 2, x - t3Jit(r, k, 6) * 2.2, cy + h / 2 + t3Jit(r, k, 7) * 2];
 }
-/* One marker a look may hang on the start of each stroke (Hyttekveld's match head). Unused unless a
-   look's CSS sets marker-start: url(#t3-tip); its fill comes from CSS (.t3-tip). */
-const T3_TIP = `<defs><marker id="t3-tip" viewBox="-5 -5 10 10" markerWidth="1.5" markerHeight="1.5" markerUnits="strokeWidth" orient="auto"><ellipse class="t3-tip" rx="4.6" ry="3.4"/></marker></defs>`;
+/* Two hidden defs a look may use; Protokoll uses neither, and their colours come from CSS.
+   - #t3-tip: a marker on the start of each stroke (Hyttekveld's match head), via marker-start.
+   - #t3-flap: a tile with a seam behind a total (Sendetid's split-flap), via filter: url(#t3-flap). */
+const T3_DEFS = `<defs><marker id="t3-tip" viewBox="-5 -5 10 10" markerWidth="1.5" markerHeight="1.5" markerUnits="strokeWidth" orient="auto"><ellipse class="t3-tip" rx="4.8" ry="4.4"/></marker>`
+  + `<filter id="t3-flap" primitiveUnits="objectBoundingBox" x="-.3" y="-.1" width="1.6" height="1.2">`
+  + `<feFlood class="t3-flap" x="-.3" y="-.1" width="1.6" height="1.2" result="tile"/>`
+  + `<feFlood class="t3-flap-seam" x="-.3" y=".52" width="1.6" height=".035" result="seam"/>`
+  + `<feMerge><feMergeNode in="tile"/><feMergeNode in="seam"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 const t3TallySvg = (L, r, k, cls = "") => {
   const [a, b, c, d] = t3TallyLine(L, r, k);
   return `<line class="t3-tally${cls ? " " + cls : ""}" pathLength="1" data-r="${r}" data-k="${k}" x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}"/>`;
@@ -7490,7 +7638,7 @@ function t3Board({ m, base, seats = [], rows = [], target = 15, most = 0, zoom =
     + `<img class="t3-l" src="${base}/front.webp" alt="" draggable="false" decoding="async">`
     + `<img class="t3-near" src="${base}/tavle-near.webp" alt="" draggable="false" decoding="async" style="left:${t3Pct(rx, W)};top:${t3Pct(ry, H)};width:${t3Pct(rw, W)};height:${t3Pct(rh, H)}">`
     + `</div>`
-    + `<svg class="t3-card" id="t3card" viewBox="0 0 ${cw} ${ch}" aria-hidden="true" focusable="false" style="left:${t3Pct(cx, nw)};top:${t3Pct(cy, nh)};width:${t3Pct(cw, nw)};height:${t3Pct(ch, nh)}">${T3_TIP}${ink}</svg>`
+    + `<svg class="t3-card" id="t3card" viewBox="0 0 ${cw} ${ch}" aria-hidden="true" focusable="false" style="left:${t3Pct(cx, nw)};top:${t3Pct(cy, nh)};width:${t3Pct(cw, nw)};height:${t3Pct(ch, nh)}">${T3_DEFS}${ink}</svg>`
     + (handSrc ? `<img class="t3-hand" id="t3hand" src="${t3Esc(handSrc)}" alt="" draggable="false" decoding="async" `
     + `data-tip="${(B.hand.tip[0] / nw).toFixed(4)},${(B.hand.tip[1] / nh).toFixed(4)}" data-card="${(cx / nw).toFixed(4)},${(cy / nh).toFixed(4)},${(cw / nw).toFixed(4)},${(ch / nh).toFixed(4)}" `
     + `style="width:${t3Pct(hs[0], nw)}">` : "")

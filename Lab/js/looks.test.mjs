@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { STR } from "./state.js";
 import { LK_LOOKS, LK_STYLES, LK_ROOMS, lkValid, lkAttrs, lkFromAttrs, lkLabelKey, lkRoom } from "./looks.js";
+import { t3Board, t3TallyLine } from "./table3d.js";
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const TOKENS = JSON.parse(read("../../DesignSystem/tokens.json"));
@@ -148,4 +149,30 @@ test("Nattmøte's stamp: every lie carries its word in both languages; the truth
   assert.equal(STR.nb.stampLie, "LØGN");
   assert.equal(STR.en.stampLie, "LIE");
   assert.match(UI, /\$\{isT \? "" : ` data-stamp="\$\{esc\(t\("stampLie"\)\)\}"`\}/);
+});
+
+test("each look reads only its own --<prefix>-* tokens that tokens.css or the look itself declares", () => {
+  for (const n of BUILT) {
+    const own = TOKENS.skins[n].meta.ownPrefix; const css = readFileSync(lookCss(n), "utf8");
+    const declared = new Set([...(TOKENS_CSS + css).matchAll(new RegExp(`(--${own}-[\\w-]+)\\s*:`, "g"))].map((m) => m[1]));
+    for (const m of css.matchAll(new RegExp(`var\\((--${own}-[\\w-]+)`, "g"))) assert.ok(declared.has(m[1]), `look-${n}.css reads undeclared ${m[1]}`);
+  }
+});
+
+test("Hyttekveld's matchsticks: the score card carries one head marker, at the top of each upright", () => {
+  const m = JSON.parse(read("../media/table3d/table3d.json"));
+  const html = t3Board({ m, base: "x", rows: [{ name: "Åse", count: 6, total: 6 }, { name: "Bo", count: 0, total: 0 }], target: 15, most: 6 });
+  assert.equal((html.match(/<marker id="t3-tip"/g) ?? []).length, 1, "one marker def per card");
+  assert.match(html, /<marker id="t3-tip"[^>]*>.*class="t3-tip".*<\/marker>/, "the head is styled by class, so a look picks its colour");
+  assert.equal((html.match(/class="t3-tally/g) ?? []).length, 6);
+  // marker-start sits on (x1, y1): for an upright that must be its top end
+  const L = { top: 0, rowH: 40, sh: 30, gap: 8, at: (k) => k * 12 };
+  for (const k of [1, 2, 3, 4, 6]) { const [, y1, , y2] = t3TallyLine(L, 0, k); assert.ok(y1 < y2, `stroke ${k} starts at its top`); }
+  const css = readFileSync(lookCss("hyttekveld"), "utf8");
+  assert.match(css, /\.t3-tally \{[^}]*marker-start: url\(#t3-tip\)/);
+  assert.match(css, /\.t3-tip \{ fill: var\(--hk-fyrstikk-hode\); \}/);
+  // Protokoll and every other look never show the head
+  for (const f of ["../css/skin-protokoll.css", ...BUILT.filter((n) => n !== "hyttekveld").map((n) => `../css/look-${n}.css`)]) {
+    assert.doesNotMatch(read(f), /marker-start/, `${f} hangs a match head on a pen stroke`);
+  }
 });

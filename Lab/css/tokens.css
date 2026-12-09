@@ -521,6 +521,8 @@
   --hk-motion-snoe-duration: 16000ms;
   --hk-motion-fyrstikk-duration: 240ms;
   --hk-motion-fyrstikk-ease: cubic-bezier(.3,.7,.4,1);
+  --hk-motion-flamme-duration: 2800ms;
+  --hk-motion-flamme-ease: ease-in-out;
 }
 
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
