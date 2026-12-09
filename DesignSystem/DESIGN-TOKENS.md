@@ -480,6 +480,7 @@ Type scale, radius and stroke: inherited from protokoll.
 | `signalBlekk` `#2A1810` | `signal` `#E2571B` | 4.54 | 4.5 | ✓ |
 | `tealLys` `#F5E6C8` | `teal` `#1E6E6A` | 4.88 | 4.5 | ✓ |
 | `blekk` `#2A1810` | `paereAv` `#E3D2B0` | 11.41 | 4.5 | ✓ |
+| `blekk2` `#5E4636` | `paereAv` `#E3D2B0` | 5.87 | 4.5 | ✓ |
 
 Non-text: gull on papir measures 1.52:1, so every gold surface on paper carries a 1.5 px blekk outline.
 

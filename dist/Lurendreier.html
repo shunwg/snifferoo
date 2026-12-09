@@ -2802,6 +2802,158 @@ html, body { overscroll-behavior-y: contain; }
   [data-skin="protokoll"][data-look="hyttekveld"] .pk-ent:is(.bluff, .decoy).enter { animation: none; }
 }
 
+/* look-sendetid.css */
+/* look-sendetid.css — Sendetid, a look on Protokoll's structure (.design/looks/spec.md §Sendetid).
+ *
+ * A 1970s Saturday-night studio. Every bluff goes out live and the Chair is the host who knows the
+ * answer. Every answer on the reveal is a lit-up panel in the set: the truth stays teal with its whole
+ * ring of bulbs chasing, and each lie's lights cut out the moment it is shown. The scoreboard turns
+ * its totals on split-flap tiles. Screens change on hard cuts, like a vision mixer.
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="sendetid"]; Protokoll's own
+ *   rules still apply underneath, with Sendetid's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --st-*.
+ * - The bulb chase changes state every 420 ms (--st-motion-paere-duration): under three flashes a second.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+
+/* a studio keeps no minutes: the page has no ruled margin */
+[data-skin="protokoll"][data-look="sendetid"] #app { background: none; }
+
+/* ---- the main button is signal orange with dark type ------------------------------------- */
+[data-skin="protokoll"][data-look="sendetid"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="sendetid"] .btn.gm:not(:disabled) {
+  background: var(--st-signal); color: var(--st-signal-blekk); border-color: var(--st-signal-blekk);
+}
+[data-skin="protokoll"][data-look="sendetid"] .btn:not(.secondary):not(.modebtn):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--st-signal) 86%, var(--pk-papir-lys));
+}
+[data-skin="protokoll"][data-look="sendetid"] .btn:not(.secondary):not(.modebtn):active:not(:disabled) {
+  background: color-mix(in srgb, var(--st-signal) 93%, var(--pk-papir-lys));
+}
+
+/* ---- 01: the host's spot on the wordmark, over the teak panelling ------------------------ */
+[data-skin="protokoll"][data-look="sendetid"] body[data-pk-screen="HOME"] {
+  background:
+    radial-gradient(ellipse 85% 42% at 50% 34%, color-mix(in srgb, var(--pk-gull) 20%, transparent), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 37px, var(--pk-eik2) 37px 38px),
+    var(--pk-eik);
+}
+
+/* ---- hard cuts: a screen arrives whole, as on a vision mixer ----------------------------- */
+[data-skin="protokoll"][data-look="sendetid"] .fade,
+[data-skin="protokoll"][data-look="sendetid"] .fade.ceremony,
+[data-skin="protokoll"][data-look="sendetid"] .fade .pk-band { animation: none; }
+
+/* ---- 13: every answer is a panel in the set, with a ring of bulbs ------------------------ */
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy) { padding: 22px 22px 22px 20px; }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy)::before,
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy)::after {
+  content: ""; position: absolute; inset: 4px; pointer-events: none;
+}
+
+/* the truth: teal, the seal's place taken by its own lights, every bulb lit and chasing */
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth {
+  --st-bulb: var(--st-paere);
+  background: var(--st-teal); border: 2px solid var(--st-signal-blekk);
+}
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth :is(.pk-ent-txt, .pk-ltr, .pk-verdict.truth, .pk-meta, .pk-vlabel, .pk-num, .pk-tally) {
+  color: var(--st-teal-lys);
+}
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth .pk-bar { background: color-mix(in srgb, var(--st-teal-lys) 26%, transparent); }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth .pk-bar i { background: var(--st-paere); }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth::before,
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth::after {
+  filter: drop-shadow(0 0 3px var(--st-paere));
+  animation: st-jag calc(var(--st-motion-paere-duration) * 2) steps(1, end) infinite;
+}
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth::before {
+  background:
+    radial-gradient(circle at 7px 6px, var(--st-bulb) 0 3px, transparent 3.6px) 0 0 / 28px 12px round no-repeat,
+    radial-gradient(circle at 7px 6px, var(--st-bulb) 0 3px, transparent 3.6px) 0 100% / 28px 12px round no-repeat,
+    radial-gradient(circle at 6px 7px, var(--st-bulb) 0 3px, transparent 3.6px) 0 0 / 12px 28px no-repeat round,
+    radial-gradient(circle at 6px 7px, var(--st-bulb) 0 3px, transparent 3.6px) 100% 0 / 12px 28px no-repeat round;
+}
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth::after {
+  background:
+    radial-gradient(circle at 21px 6px, var(--st-bulb) 0 3px, transparent 3.6px) 0 0 / 28px 12px round no-repeat,
+    radial-gradient(circle at 21px 6px, var(--st-bulb) 0 3px, transparent 3.6px) 0 100% / 28px 12px round no-repeat,
+    radial-gradient(circle at 6px 21px, var(--st-bulb) 0 3px, transparent 3.6px) 0 0 / 12px 28px no-repeat round,
+    radial-gradient(circle at 6px 21px, var(--st-bulb) 0 3px, transparent 3.6px) 100% 0 / 12px 28px no-repeat round;
+  animation-delay: calc(-1 * var(--st-motion-paere-duration));
+}
+@keyframes st-jag { 0% { opacity: 1; } 50% { opacity: .3; } }
+
+/* a lie: the panel drops to unlit beige; its bulbs flash once as it is shown, then cut out */
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.bluff, .decoy) { background: var(--st-paere-av); }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.bluff { border: 2px solid color-mix(in srgb, var(--pk-blekk2) 45%, transparent); }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent.decoy :is(.pk-verdict.gm, .pk-ltr) { color: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.bluff, .decoy)::before {
+  --st-bulb: color-mix(in srgb, var(--pk-blekk2) 26%, transparent);
+  background:
+    radial-gradient(circle at 7px 6px, var(--st-bulb) 0 3px, transparent 3.6px) 0 0 / 14px 12px round no-repeat,
+    radial-gradient(circle at 7px 6px, var(--st-bulb) 0 3px, transparent 3.6px) 0 100% / 14px 12px round no-repeat,
+    radial-gradient(circle at 6px 7px, var(--st-bulb) 0 3px, transparent 3.6px) 0 0 / 12px 14px no-repeat round,
+    radial-gradient(circle at 6px 7px, var(--st-bulb) 0 3px, transparent 3.6px) 100% 0 / 12px 14px no-repeat round;
+}
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.bluff, .decoy)::after {
+  --st-bulb: var(--st-paere);
+  background:
+    radial-gradient(circle at 7px 6px, var(--st-bulb) 0 3px, transparent 3.6px) 0 0 / 14px 12px round no-repeat,
+    radial-gradient(circle at 7px 6px, var(--st-bulb) 0 3px, transparent 3.6px) 0 100% / 14px 12px round no-repeat,
+    radial-gradient(circle at 6px 7px, var(--st-bulb) 0 3px, transparent 3.6px) 0 0 / 12px 14px no-repeat round,
+    radial-gradient(circle at 6px 7px, var(--st-bulb) 0 3px, transparent 3.6px) 100% 0 / 12px 14px no-repeat round;
+  opacity: 0;
+}
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.bluff, .decoy).enter::after {
+  animation: st-kutt var(--st-motion-paere-duration) steps(1, end) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes st-kutt { from { opacity: 1; } to { opacity: 1; } }
+
+/* ---- 14: the totals turn on split-flap tiles --------------------------------------------- */
+[data-skin="protokoll"][data-look="sendetid"] .t3-ctotal {
+  fill: var(--pk-papir-lys); font-family: var(--pk-font-body); font-weight: 700;
+  filter: url(#t3-flap);
+  transform-box: fill-box; transform-origin: 50% 52%;
+}
+[data-skin="protokoll"][data-look="sendetid"] .t3-flap { flood-color: var(--pk-eik); }
+[data-skin="protokoll"][data-look="sendetid"] .t3-flap-seam { flood-color: color-mix(in srgb, var(--pk-papir) 24%, var(--pk-eik)); }
+/* the board rolls each total once as the card comes up, one row after the other ... */
+[data-skin="protokoll"][data-look="sendetid"] .t3-zoom-in .t3-ctotal {
+  animation: st-flapp var(--st-motion-flapp-duration) var(--st-motion-flapp-ease) backwards;
+  animation-delay: calc(var(--pk-motion-tavlezoom-hold) + var(--pk-motion-tavlezoom-duration) + var(--st-rad, 0) * var(--st-motion-flapp-stagger));
+}
+[data-skin="protokoll"][data-look="sendetid"] #t3tot1 { --st-rad: 1; }
+[data-skin="protokoll"][data-look="sendetid"] #t3tot2 { --st-rad: 2; }
+[data-skin="protokoll"][data-look="sendetid"] #t3tot3 { --st-rad: 3; }
+[data-skin="protokoll"][data-look="sendetid"] #t3tot4 { --st-rad: 4; }
+[data-skin="protokoll"][data-look="sendetid"] #t3tot5 { --st-rad: 5; }
+[data-skin="protokoll"][data-look="sendetid"] #t3tot6 { --st-rad: 6; }
+[data-skin="protokoll"][data-look="sendetid"] #t3tot7 { --st-rad: 7; }
+/* ... and turns a tile again whenever a point lands on it */
+[data-skin="protokoll"][data-look="sendetid"] .t3-ctotal.t3-new {
+  animation: st-flapp var(--st-motion-flapp-duration) var(--st-motion-flapp-ease);
+}
+@keyframes st-flapp { 50% { transform: scaleY(.08); } }
+
+/* ---- the cast: under the studio spot ------------------------------------------------------ */
+[data-skin="protokoll"][data-look="sendetid"] .t3-bust::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(ellipse 70% 60% at 50% 18%, color-mix(in srgb, var(--pk-papir-lys) 75%, transparent), transparent 70%);
+}
+[data-skin="protokoll"][data-look="sendetid"] .t3-p { filter: saturate(1.1) contrast(1.04); }
+
+/* ---- Reduced Motion: every bulb simply lit on the truth, simply dark on a lie; tiles snap -- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth::before,
+  [data-skin="protokoll"][data-look="sendetid"] .pk-ent.truth::after,
+  [data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.bluff, .decoy).enter::after,
+  [data-skin="protokoll"][data-look="sendetid"] .t3-zoom-in .t3-ctotal,
+  [data-skin="protokoll"][data-look="sendetid"] .t3-ctotal.t3-new { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -5886,7 +6038,7 @@ const lkLabelKey = (name) => {
 /** Looks whose room has been re-lit and rendered (.design/table3d/render-table3d.cjs
  *  --look <name>). A look not listed here sits in Protokoll's room; a test checks
  *  that every listed folder holds its three pictures. */
-const LK_ROOMS = ["nattmote", "hyttekveld"];
+const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid"];
 
 /** Folder of the pre-rendered room (back, front, tavle-near). Each look has its own
  *  light; the kit, the cast and table3d.json stay shared in `base`. */
@@ -7583,9 +7735,9 @@ function t3TallyLine(L, r, k) {
    - #t3-tip: a marker on the start of each stroke (Hyttekveld's match head), via marker-start.
    - #t3-flap: a tile with a seam behind a total (Sendetid's split-flap), via filter: url(#t3-flap). */
 const T3_DEFS = `<defs><marker id="t3-tip" viewBox="-5 -5 10 10" markerWidth="1.5" markerHeight="1.5" markerUnits="strokeWidth" orient="auto"><ellipse class="t3-tip" rx="4.8" ry="4.4"/></marker>`
-  + `<filter id="t3-flap" primitiveUnits="objectBoundingBox" x="-.3" y="-.1" width="1.6" height="1.2">`
-  + `<feFlood class="t3-flap" x="-.3" y="-.1" width="1.6" height="1.2" result="tile"/>`
-  + `<feFlood class="t3-flap-seam" x="-.3" y=".52" width="1.6" height=".035" result="seam"/>`
+  + `<filter id="t3-flap" primitiveUnits="objectBoundingBox" x="-.45" y="-.1" width="1.9" height="1.2">`
+  + `<feFlood class="t3-flap" x="-.45" y="-.1" width="1.9" height="1.2" result="tile"/>`
+  + `<feFlood class="t3-flap-seam" x="-.45" y=".52" width="1.9" height=".035" result="seam"/>`
   + `<feMerge><feMergeNode in="tile"/><feMergeNode in="seam"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 const t3TallySvg = (L, r, k, cls = "") => {
   const [a, b, c, d] = t3TallyLine(L, r, k);
@@ -11274,7 +11426,10 @@ function tavleSync(pace) {
   const k = (T.shown[i] ?? 0) + 1; T.shown[i] = k;
   const L = tavleLayout(m);
   svg.insertAdjacentHTML("beforeend", t3TallySvg(L, i, k, "fresh"));
-  const tot = document.getElementById("t3tot" + i); if (tot) tot.textContent = String(k);
+  const tot = document.getElementById("t3tot" + i);
+  if (tot) {   // t3-new restarts on every change, so a look can turn the total (Sendetid's flap); Protokoll leaves it be
+    tot.textContent = String(k); tot.classList.remove("t3-new"); void tot.getBBox?.(); tot.classList.add("t3-new");
+  }
   const ln = svg.lastElementChild;
   tavleHand(hand, [Number(ln.getAttribute("x1")), Number(ln.getAttribute("y1")), Number(ln.getAttribute("x2")), Number(ln.getAttribute("y2"))], L);
   // the host's next hop calls back in; a client catching up paces itself

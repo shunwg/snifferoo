@@ -140,9 +140,9 @@ export function t3TallyLine(L, r, k) {
    - #t3-tip: a marker on the start of each stroke (Hyttekveld's match head), via marker-start.
    - #t3-flap: a tile with a seam behind a total (Sendetid's split-flap), via filter: url(#t3-flap). */
 const T3_DEFS = `<defs><marker id="t3-tip" viewBox="-5 -5 10 10" markerWidth="1.5" markerHeight="1.5" markerUnits="strokeWidth" orient="auto"><ellipse class="t3-tip" rx="4.8" ry="4.4"/></marker>`
-  + `<filter id="t3-flap" primitiveUnits="objectBoundingBox" x="-.3" y="-.1" width="1.6" height="1.2">`
-  + `<feFlood class="t3-flap" x="-.3" y="-.1" width="1.6" height="1.2" result="tile"/>`
-  + `<feFlood class="t3-flap-seam" x="-.3" y=".52" width="1.6" height=".035" result="seam"/>`
+  + `<filter id="t3-flap" primitiveUnits="objectBoundingBox" x="-.45" y="-.1" width="1.9" height="1.2">`
+  + `<feFlood class="t3-flap" x="-.45" y="-.1" width="1.9" height="1.2" result="tile"/>`
+  + `<feFlood class="t3-flap-seam" x="-.45" y=".52" width="1.9" height=".035" result="seam"/>`
   + `<feMerge><feMergeNode in="tile"/><feMergeNode in="seam"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 export const t3TallySvg = (L, r, k, cls = "") => {
   const [a, b, c, d] = t3TallyLine(L, r, k);

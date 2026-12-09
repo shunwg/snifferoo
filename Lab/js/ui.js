@@ -3297,7 +3297,10 @@ function tavleSync(pace) {
   const k = (T.shown[i] ?? 0) + 1; T.shown[i] = k;
   const L = tavleLayout(m);
   svg.insertAdjacentHTML("beforeend", t3TallySvg(L, i, k, "fresh"));
-  const tot = document.getElementById("t3tot" + i); if (tot) tot.textContent = String(k);
+  const tot = document.getElementById("t3tot" + i);
+  if (tot) {   // t3-new restarts on every change, so a look can turn the total (Sendetid's flap); Protokoll leaves it be
+    tot.textContent = String(k); tot.classList.remove("t3-new"); void tot.getBBox?.(); tot.classList.add("t3-new");
+  }
   const ln = svg.lastElementChild;
   tavleHand(hand, [Number(ln.getAttribute("x1")), Number(ln.getAttribute("y1")), Number(ln.getAttribute("x2")), Number(ln.getAttribute("y2"))], L);
   // the host's next hop calls back in; a client catching up paces itself

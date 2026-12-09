@@ -176,3 +176,27 @@ test("Hyttekveld's matchsticks: the score card carries one head marker, at the t
     assert.doesNotMatch(read(f), /marker-start/, `${f} hangs a match head on a pen stroke`);
   }
 });
+
+test("Sendetid's split-flap: one tile filter on the card, restarted by ui.js whenever a total changes", () => {
+  const m = JSON.parse(read("../media/table3d/table3d.json"));
+  const html = t3Board({ m, base: "x", rows: [{ name: "Åse", count: 3, total: 3 }], target: 15, most: 3 });
+  assert.equal((html.match(/<filter id="t3-flap"/g) ?? []).length, 1);
+  assert.match(html, /<feFlood class="t3-flap"/, "the tile's colour comes from CSS");
+  assert.match(html, /<feFlood class="t3-flap-seam"/, "so does the seam's");
+  assert.match(UI, /tot\.classList\.remove\("t3-new"\);[^\n]*tot\.classList\.add\("t3-new"\)/, "a changed total restarts its turn");
+  const css = readFileSync(lookCss("sendetid"), "utf8");
+  assert.match(css, /\.t3-ctotal \{[^}]*filter: url\(#t3-flap\)/);
+  assert.match(css, /\.t3-ctotal\.t3-new \{/);
+  for (const f of ["../css/skin-protokoll.css", ...BUILT.filter((n) => n !== "sendetid").map((n) => `../css/look-${n}.css`)]) {
+    assert.doesNotMatch(read(f), /url\(#t3-flap\)/, `${f} puts a flap tile behind a total`);
+  }
+});
+
+test("Sendetid's bulb chase never flashes three times a second (WCAG 2.3.1)", () => {
+  const ms = TOKENS.skins.sendetid.motion.paere.durationMs;
+  assert.ok(ms >= 1000 / 3, `one chase step is ${ms} ms; a flash must last at least 334 ms`);
+  const css = readFileSync(lookCss("sendetid"), "utf8");
+  // the chase runs on stepped opacity, one state per paere duration, and nowhere faster
+  for (const m of css.matchAll(/animation: st-jag ([^;]+);/g)) assert.match(m[1], /calc\(var\(--st-motion-paere-duration\) \* 2\) steps\(1, end\)/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.pk-ent\.truth::before/, "Reduced Motion stops the chase");
+});
