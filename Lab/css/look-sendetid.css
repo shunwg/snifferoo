@@ -42,7 +42,7 @@
 [data-skin="protokoll"][data-look="sendetid"] .fade .pk-band { animation: none; }
 
 /* ---- 13: every answer is a panel in the set, with a ring of bulbs ------------------------ */
-[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy) { padding: 22px 22px 22px 20px; }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy) { padding: 24px 24px 24px 20px; }
 [data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy)::before,
 [data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy)::after {
   content: ""; position: absolute; inset: 4px; pointer-events: none;

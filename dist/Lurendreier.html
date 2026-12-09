@@ -2611,11 +2611,11 @@ html, body { overscroll-behavior-y: contain; }
 @keyframes nm-lyskjegle { from { opacity: 0; transform: translateX(-70%); } }
 
 /* ---- 13: «LØGN» stamped on every bluff and on the Chair's false answer --------------------- */
-[data-skin="protokoll"][data-look="nattmote"] .pk-ent:is(.bluff, .decoy) { padding-right: 78px; }
+[data-skin="protokoll"][data-look="nattmote"] .pk-ent:is(.bluff, .decoy) { padding-right: 80px; }
 [data-skin="protokoll"][data-look="nattmote"] .pk-ent:is(.bluff, .decoy)::after {
   content: attr(data-stamp) / "";
   position: absolute; top: 12px; right: 10px; pointer-events: none;
-  padding: 1px 7px; border: 2px solid var(--nm-stempel); border-radius: 3px;
+  padding: 2px 8px; border: 2px solid var(--nm-stempel); border-radius: 3px;
   color: var(--nm-stempel); font-family: var(--pk-font-body); font-size: 15px; font-weight: 700; line-height: 1.3;
   transform: rotate(-9deg); opacity: .92;
 }
@@ -2847,7 +2847,7 @@ html, body { overscroll-behavior-y: contain; }
 [data-skin="protokoll"][data-look="sendetid"] .fade .pk-band { animation: none; }
 
 /* ---- 13: every answer is a panel in the set, with a ring of bulbs ------------------------ */
-[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy) { padding: 22px 22px 22px 20px; }
+[data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy) { padding: 24px 24px 24px 20px; }
 [data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy)::before,
 [data-skin="protokoll"][data-look="sendetid"] .pk-ent:is(.truth, .bluff, .decoy)::after {
   content: ""; position: absolute; inset: 4px; pointer-events: none;
@@ -3055,7 +3055,7 @@ html, body { overscroll-behavior-y: contain; }
 }
 
 /* 13: the truth is the one card in register, and carries the mark that says so */
-[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth { background: var(--pk-segl-lys); padding-right: 70px; }
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth { background: var(--pk-segl-lys); padding-right: 72px; }
 [data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth::before { transform: none; }
 [data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth.enter::before {
   animation: rt-register var(--rt-motion-register-duration) var(--rt-motion-register-ease) var(--pk-motion-strykningen-duration) backwards;

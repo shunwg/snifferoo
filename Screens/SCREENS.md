@@ -13,6 +13,8 @@ Alle visuelle referanser i dette prosjektet bruker **skjermnummer**. Si «endre 
 | Uten server (dobbeltklikk) | `dist/Lurendreier.html?fixture=07` — virker på `file://` |
 | Stillbilder (denne mappa) | `node Tools/snap-screens.mjs` (alle) eller `… 07` (én) — regenerer etter UI-endringer og commit dem sammen |
 
+**Stiler.** Registeret og PNG-ene viser klassisk stil. De samme 26 skjermene finnes i fem andre stiler (velges under «Stil» på 18 og 19): Protokoll og de fire lookene Sendetid, Nattmøte, Rosetrykk og Hyttekveld. Se en skjerm i en stil med `?fixture=13&skin=nattmote` (`protokoll`, `sendetid`, `nattmote`, `rosetrykk`, `hyttekveld`). Hva hver look gjør på 13 og 14 står i `.design/looks/spec.md`.
+
 Skjermene er *poserte*: faste spillere (Åse, Markus, Ingrid, Jonas), faste poeng, faste stemmer — definert i `Lab/js/fixtures.js`, voktet av `node --test Lab/js/fixtures.test.mjs`. PNG-ene er referanse, ikke fasit — galleriet er alltid sannheten.
 
 ## Registeret

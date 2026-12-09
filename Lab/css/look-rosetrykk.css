@@ -98,7 +98,7 @@
 }
 
 /* 13: the truth is the one card in register, and carries the mark that says so */
-[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth { background: var(--pk-segl-lys); padding-right: 70px; }
+[data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth { background: var(--pk-segl-lys); padding-right: 72px; }
 [data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth::before { transform: none; }
 [data-skin="protokoll"][data-look="rosetrykk"] .pk-ent.truth.enter::before {
   animation: rt-register var(--rt-motion-register-duration) var(--rt-motion-register-ease) var(--pk-motion-strykningen-duration) backwards;
