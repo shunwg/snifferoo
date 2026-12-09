@@ -330,7 +330,7 @@ function clockHtml(labelKey) {
   return `<div class="clockwrap">
     <div class="clockhead">
       <span class="clocklabel">${t(labelKey)}</span>
-      <span class="clocknum ${level}" id="clocknum">${clockSeconds(left)}</span>
+      <span class="clocknum ${level}"><span id="clocknum">${clockSeconds(left)}</span><span class="clockunit"> ${t("secShort")}</span></span>
     </div>
     <div class="clockbar ${level}" id="clockbar" role="timer" aria-live="off"
          style="--p:${clockFraction(G.deadline)}"><span class="clockfill"></span></div>
@@ -429,7 +429,7 @@ function ckPaint(leftMs, level) {
   const secs = clockSeconds(leftMs);
   if (num) {
     num.textContent = secs;
-    num.classList.toggle("urgent", level === "urgent");
+    num.parentElement.classList.toggle("urgent", level === "urgent");
   }
   // A silent countdown strands VoiceOver users (DESIGN.md §9). Two announcements
   // per phase, not sixty: one warning, one at zero.

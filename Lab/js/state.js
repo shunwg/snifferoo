@@ -20,7 +20,7 @@ export const STR = {
     // Fasefrister (PRD §5.2a)
     tooLate: "For sent. Runden gikk videre uten deg.",
     timeUp: "Tiden er ute.", tenLeft: "Ti sekunder igjen.",
-    clockBluff: "til å dikte", clockWait: "til alle er inne", clockDecoy: "til avstemningen åpner",
+    clockBluff: "til å dikte", secShort: "s", clockWait: "til alle er inne", clockDecoy: "til avstemningen åpner",
     clockVote: "til å stemme", clockReveal: "til neste avsløring",
     timerTitle: "Frister", timerOn: "På", timerOff: "Av",
     timerBluffLabel: "Tid til å dikte en løgn", timerVoteLabel: "Tid til å stemme",
@@ -236,7 +236,7 @@ export const STR = {
     // Phase timers (PRD §5.2a)
     tooLate: "Too late. The round moved on without you.",
     timeUp: "Time's up.", tenLeft: "Ten seconds left.",
-    clockBluff: "to make one up", clockWait: "until everyone's in", clockDecoy: "until voting opens",
+    clockBluff: "to make one up", secShort: "s", clockWait: "until everyone's in", clockDecoy: "until voting opens",
     clockVote: "to vote", clockReveal: "to the next reveal",
     timerTitle: "Timers", timerOn: "On", timerOff: "Off",
     timerBluffLabel: "Time to write a lie", timerVoteLabel: "Time to vote",
