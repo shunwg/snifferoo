@@ -47,3 +47,30 @@ test("faces are public state: netProject carries them to every seat, the truth s
   assert.equal(p.card.truth, null);
   assert.deepEqual(p.bluffs, {});
 });
+
+test("the drawn stand-in shows every avatar choice: hairstyle, beard and glasses", () => {
+  const base = { skin: "#f1c9a5", hair: "#2b1d14" };
+  const draw = (look) => tsAvatar({ seat: 0, face: "lur", look: { ...base, ...look } });
+  // Every hairstyle draws something different (bald draws no hair at all).
+  const styles = Array.from({ length: 11 }, (_, h) => draw({ h }));
+  assert.equal(new Set(styles).size, 11);
+  assert.ok(!styles[0].includes("ts-hair"), "bald: no hair");
+  assert.ok(styles[10].includes("<ellipse cx=\"30\" cy=\"20.6\""), "afro: the big back layer");
+  // Beards and glasses each change the picture, and carry the hair colour / ink classes.
+  assert.equal(new Set([0, 1, 2, 3, 4].map((b) => draw({ h: 2, b }))).size, 5);
+  assert.ok(draw({ h: 2, b: 4 }).includes('class="ts-hair ts-beard" style="fill:#2b1d14"'));
+  assert.equal(new Set([0, 1, 2].map((g) => draw({ h: 2, g }))).size, 3);
+  assert.ok(draw({ h: 2, g: 1 }).includes('class="ts-glasses"'));
+});
+
+test("the drawn stand-in ignores out-of-range or forged look values", () => {
+  const plain = tsAvatar({ seat: 1, face: "pokerfjes", look: { h: 2 } });
+  for (const bad of [{ h: 99 }, { h: -1 }, { h: "2" }, { b: 9, g: 7 }, { h: 1.5 }]) {
+    const svg = tsAvatar({ seat: 1, face: "pokerfjes", look: { h: 2, ...bad } });
+    assert.ok(!/undefined|NaN/.test(svg));
+  }
+  // An unknown hairstyle falls back to the short crop, like a look with none given.
+  assert.equal(tsAvatar({ seat: 1, face: "pokerfjes", look: { h: 99 } }), tsAvatar({ seat: 1, face: "pokerfjes", look: {} }));
+  assert.equal(tsAvatar({ seat: 1, face: "pokerfjes", look: {} }), plain);
+  assert.ok(!tsAvatar({ seat: 1, face: "pokerfjes", look: { bald: true } }).includes("ts-hair"), "the older bald flag still works");
+});

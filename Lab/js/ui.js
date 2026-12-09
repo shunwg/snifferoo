@@ -3002,12 +3002,12 @@ SCREENS.PROFILE = () => {
    <div class="card">${statsHtml(st)}
      <p class="small" style="margin:8px 0 0">${t("statRating", st.rating, st.rd)}${st.best > st.rating ? ` · ${t("profileBest", st.best)}` : ""}</p></div>
    ${st.recent.length ? `<div class="card"><b>${t("profileLast")}</b><ol class="track">${st.recent.map((e) => `
-     <li><span>${ordinal(e.p)} ${t("trackOf", e.k)} · ${t("trackPts", e.pts)}<span class="small"> · ${t("mode_" + e.m)}</span></span>
-       <span class="track-r">${e.d !== undefined ? `<span class="pchip ${e.d >= 0 ? "done" : ""}">${e.d >= 0 ? "+" : ""}${e.d}</span>` : ""}<span class="small">${esc(date(e.t))}</span></span></li>`).join("")}</ol></div>` : ""}
+     <li><span class="track-l"><span>${ordinal(e.p)} ${t("trackOf", e.k)}, ${t("trackPts", e.pts)}</span><span class="small">${t("mode_" + e.m)}, ${esc(date(e.t))}</span></span>
+       ${e.d !== undefined ? `<span class="pchip ${e.d >= 0 ? "done" : ""}">${e.d >= 0 ? "+" : ""}${e.d}</span>` : ""}</li>`).join("")}</ol></div>` : ""}
    ${roster.length ? `<div class="card"><b>${t("rosterTitle")}</b><p class="small" style="margin:2px 0 8px">${t("rosterHelp")}</p>
      <ul class="roster">${roster.map(({ k, e, ry }, i) => `<li><button type="button" class="rosterbtn" data-roster="${esc(k)}" aria-label="${esc(t("pcardOpen", e.name))}">
-       ${avSlot({ spec: avParse(e.av) ? e.av : null, seat: i, face: "pokerfjes", size: 34 })}<span class="roster-name">${esc(e.name)}</span>
-       <span class="small">${t("rosterGames", e.played ?? 0)}</span><span class="ratingpill">${ry}</span></button></li>`).join("")}</ul></div>` : ""}
+       ${avSlot({ spec: avParse(e.av) ? e.av : null, seat: i, face: "pokerfjes", size: 34 })}<span class="roster-l"><span class="roster-name">${esc(e.name)}</span>
+       <span class="small">${t("rosterGames", e.played ?? 0)}</span></span><span class="ratingpill">${ry}</span></button></li>`).join("")}</ul></div>` : ""}
    <p class="small">${AUTH.status === "signed-in" ? `${t("signinPrivacy")} ${t("profileErase")}` : t("profilePrivacy")}</p>
    ${skinPickHtml()}
    <div style="flex:1"></div>
@@ -3200,7 +3200,7 @@ function seatAv(i) { const v = G?.avatars?.[i]; return typeof v === "string" ? v
 // The colours of a look, for the drawn fallback when the 3D kit is not loaded (single file, slow first load).
 function tsLookOf(spec, seat) {
   const v = avLook(spec, seat); const pal = avPalette();
-  return { skin: pal.skin[v.s], hair: pal.hair[v.c], bald: v.h === 0 };
+  return { skin: pal.skin[v.s], hair: pal.hair[v.c], h: v.h, b: v.b, g: v.g };
 }
 function tsFaceIcon(o) {
   const m = t3M(); const spec = o.spec !== undefined ? o.spec : seatAv(o.seat);

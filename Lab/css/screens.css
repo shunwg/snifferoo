@@ -212,7 +212,7 @@
 .space.landmark .mark { animation: landmarkMark var(--motion-dur-overtake-wobble) var(--spring-tally-pop-ease) both; }
 @keyframes landmarkFlare {
   0%   { box-shadow: 0 0 0 0 var(--color-accent-turn), inset 0 0 0 var(--color-shade-0); }
-  45%  { box-shadow: 0 0 16px 5px var(--color-accent-turn), inset 0 0 12px rgba(255,197,61,.55); }
+  45%  { box-shadow: 0 0 16px 5px var(--color-accent-turn), inset 0 0 12px color-mix(in srgb, var(--color-accent-turn) 55%, transparent); }
   100% { box-shadow: 0 0 0 0 var(--color-shade-0), inset 0 0 0 var(--color-shade-0); }
 }
 @keyframes landmarkMark {
@@ -235,6 +235,9 @@
 .av-stage { display: flex; justify-content: center; margin: 4px 0 8px; }
 .seg.wrap { flex-wrap: wrap; }
 .seg.wrap button { flex: 1 1 auto; min-height: 44px; padding: 10px 12px; }
+/* A lone chip on the last row keeps its own width instead of stretching across the
+   screen: this spacer soaks up the leftover space, and only the last row has any. */
+.seg.wrap::after { content: ""; flex: 1000 1 0; }
 .av-faces { margin-bottom: 4px; }
 .av-h { font-size: var(--type-sub-size); font-weight: 700; margin: 14px 0 0; }
 .av-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
@@ -286,15 +289,16 @@
 .pstats dd { margin: 0; font-size: var(--type-body-size); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .track, .roster { list-style: none; padding: 0; margin: 8px 0 0; }
-.track li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1.5px dashed var(--color-shade-9); flex-wrap: wrap; }
+.track li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1.5px dashed var(--color-shade-9); }
+.track-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .track li:last-child, .roster li:last-child .rosterbtn { border-bottom: 0; }
-.track-r { display: flex; align-items: center; gap: 8px; }
 .rosterbtn {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 0;
   background: none; border: 0; border-bottom: 1.5px dashed var(--color-shade-9); color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .rosterbtn:focus-visible { outline: 3px solid var(--color-accent-turn); outline-offset: 2px; }
-.roster-name { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.roster-l { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.roster-name { font-weight: 600; overflow-wrap: break-word; }
 
 /* People in the lobby and on the winner list open their card. */
 .pchip-btn { font: inherit; cursor: pointer; }
@@ -311,3 +315,12 @@
 .card .track li, .card .rosterbtn { border-bottom-color: var(--color-surface-sunk); }
 .card .t3-bust, .card .t3-wait { background: var(--color-surface-sunk); }
 .avphoto-card input[type=range] { accent-color: var(--color-accent-turn); min-height: 44px; }
+
+/* The drawn stand-in for the avatar kit (the one-file bundle on file://), in the
+   classic inks. Protokoll restyles the same classes in skin-protokoll.css. */
+.ts .ts-line, .ts .ts-face, .ts .ts-glasses { stroke: var(--color-text-on-bg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ts .ts-glasses { stroke-width: 1.3; }
+.ts .ts-ink { fill: var(--color-text-on-bg); stroke: none; }
+.ts .ts-skin { fill: var(--color-ink); }
+.ts .ts-hair { fill: var(--color-text-on-bg); }
+.ts .ts-sweat { fill: var(--color-ink); stroke: var(--color-text-on-bg); }

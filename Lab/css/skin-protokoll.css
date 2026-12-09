@@ -626,6 +626,7 @@
 [data-skin="protokoll"] .ts .ts-skin { fill: var(--pk-papir-lys); }
 [data-skin="protokoll"] .ts .ts-hair { fill: var(--pk-blekk); }
 [data-skin="protokoll"] .ts .ts-sweat { fill: var(--pk-papir-lys); stroke: var(--pk-asur); }
+[data-skin="protokoll"] .ts .ts-glasses { stroke: var(--pk-blekk); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 [data-skin="protokoll"] .ts .ts-page { fill: var(--pk-papir-lys); }
 [data-skin="protokoll"] .ts .ts-rule { stroke: var(--pk-papir-linje); stroke-width: 1; fill: none; }
 [data-skin="protokoll"] .ts .ts-scrib { stroke: var(--pk-blekk); stroke-width: 1.2; fill: none; stroke-linecap: round; }

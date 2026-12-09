@@ -58,19 +58,63 @@ const TS_FEATURES = {
     + '<path d="M27 35.4q3 1 6 0"/>',
 };
 
+/* The drawn stand-in for the avatar kit (avatar.js), used where the rendered kit
+   cannot load (the one-file bundle on file://). Indexes follow AV_HAIR, AV_BEARD and
+   AV_GLASSES so every choice on 26 still shows: a hairstyle is a back layer (behind
+   the head) plus a front layer (over the brow), a beard sits under the face lines,
+   glasses over them. Simple shapes on purpose: it reads at 34 px. */
+const TS_CAP = "M16.9 25C16.4 11.6 43.6 11.6 43.1 25 38.6 18.4 23 17.8 16.9 25Z";
+const TS_HAIR = [
+  { },                                                                                   // none
+  { front: "M17 31Q15.6 22 19.6 19.4Q18.6 25 20.2 30ZM43 31Q44.4 22 40.4 19.4Q41.4 25 39.8 30Z" }, // band
+  { front: TS_CAP },                                                                     // crop
+  { front: "M16.9 25C16.4 11 43.6 10 43.6 24 40 19 30 16.5 22 21 20.5 22 18.4 23.4 16.9 25Z" }, // swoop
+  { front: "M16.5 27C15.5 10 44.5 10 43.5 27Q42 21.6 30 21.4Q18 21.6 16.5 27Z" },        // mop
+  { back: "M15.6 36C13 12 47 12 44.4 36Z", front: TS_CAP },                              // bob
+  { back: "M14.6 48C11 12 49 12 45.4 48Z", front: TS_CAP },                              // long
+  { back: '<circle cx="30" cy="10.4" r="4.8"/>', front: TS_CAP },                         // bun
+  { back: "M14.4 26h4v24a2 2 0 0 1-4 0ZM41.6 26h4v24a2 2 0 0 1-4 0Z", front: TS_CAP },  // braids
+  { back: '<circle cx="19" cy="18" r="5.4"/><circle cx="25" cy="13.4" r="5.4"/><circle cx="32" cy="12.6" r="5.4"/><circle cx="38.6" cy="15" r="5.4"/><circle cx="42.4" cy="21" r="5"/><circle cx="17" cy="24" r="4.6"/>',
+    front: '<circle cx="21.6" cy="17.6" r="3.8"/><circle cx="27" cy="15.6" r="4"/><circle cx="33" cy="15.6" r="4"/><circle cx="38.4" cy="17.6" r="3.8"/>' }, // curls
+  { back: '<ellipse cx="30" cy="20.6" rx="20" ry="16.4"/>', front: TS_CAP },              // afro
+];
+const TS_STACHE = "M24.6 33.4Q30 30.8 35.4 33.4Q33 34.6 30 33.6Q27 34.6 24.6 33.4Z";
+const TS_BEARD = [
+  "",
+  '<path d="M17.6 31Q19 41.5 30 42.2Q41 41.5 42.4 31Q40 38 30 38.6Q20 38 17.6 31Z" opacity=".38"/>',  // stubble
+  `<path d="${TS_STACHE}"/>`,                                                                       // moustache
+  `<path d="${TS_STACHE}"/><path d="M26.4 38.4Q30 37.2 33.6 38.4Q33 42.6 30 43.2Q27 42.6 26.4 38.4Z"/>`, // goatee
+  `<path d="M16.9 28Q17.4 44.4 30 45Q42.6 44.4 43.1 28Q41 37 36 37.6Q33 35.4 30 35.4Q27 35.4 24 37.6Q19 37 16.9 28Z"/><path d="${TS_STACHE}"/>`, // full
+];
+const TS_GLASSES = [
+  "",
+  '<circle cx="25" cy="27.4" r="3.8"/><circle cx="35" cy="27.4" r="3.8"/><path d="M28.8 27.1q1.2-.9 2.4 0M21.2 26.6l-4 -1M38.8 26.6l4 -1"/>',
+  '<rect x="20.6" y="24.4" width="8.6" height="6.2" rx="1.2"/><rect x="30.8" y="24.4" width="8.6" height="6.2" rx="1.2"/><path d="M29.2 27.2h1.6M20.6 26.4l-3.4-1M39.4 26.4l3.4-1"/>',
+];
+const tsPart = (d, cls, style = "") => !d ? "" : d.startsWith("<")
+  ? `<g class="${cls}"${style}>${d}</g>` : `<path d="${d}" class="${cls}"${style}/>`;
+const tsPick = (list, i) => (Number.isInteger(i) && i >= 0 && i < list.length ? list[i] : null);
+
 /** The body as SVG markup on the 60×64 box (no <svg> wrapper), so the table can place many. */
-// look: {skin, hair, bald} from the player's own look (avatar.js), so the drawn fallback
-// still shows who you made yourself; without it the drawing keeps the skin's own inks.
+// look: {skin, hair, h, b, g} from the player's own look (avatar.js), so the drawn
+// fallback still shows who you made yourself; without it the drawing keeps the skin's
+// own inks and a short crop. `bald` is the older spelling of h === 0.
 function tsBody(seat, face, look = null) {
   const f = TS_FEATURES[face] ?? TS_FEATURES.pokerfjes;
   const okHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v.trim());
   const skin = look && okHex(look.skin) ? ` style="fill:${look.skin.trim()}"` : "";
   const hair = look && okHex(look.hair) ? ` style="fill:${look.hair.trim()}"` : "";
-  return `<path d="M5 64C7 47 18 42.5 30 42.5S53 47 55 64Z" style="fill:${tsTint(seat)}" class="ts-line"/>`
+  const style = tsPick(TS_HAIR, look?.h) ?? (look?.bald ? TS_HAIR[0] : TS_HAIR[2]);
+  const beard = tsPick(TS_BEARD, look?.b) ?? "";
+  const specs = tsPick(TS_GLASSES, look?.g) ?? "";
+  return tsPart(style.back, "ts-hair", hair)
+    + `<path d="M5 64C7 47 18 42.5 30 42.5S53 47 55 64Z" style="fill:${tsTint(seat)}" class="ts-line"/>`
     + `<path d="M24 42.8q6 5.4 12 0" class="ts-line" fill="none"/>`
     + `<ellipse cx="30" cy="27" rx="13.2" ry="15.2" class="ts-line ts-skin"${skin}/>`
-    + (look?.bald ? "" : `<path d="M16.9 25C16.4 11.6 43.6 11.6 43.1 25 38.6 18.4 23 17.8 16.9 25Z" class="ts-hair"${hair}/>`)
-    + `<g class="ts-face" fill="none">${f}</g>`;
+    + (beard ? `<g class="ts-hair ts-beard"${hair}>${beard}</g>` : "")
+    + tsPart(style.front, "ts-hair", hair)
+    + `<g class="ts-face" fill="none">${f}</g>`
+    + (specs ? `<g class="ts-glasses" fill="none">${specs}</g>` : "");
 }
 
 /** One player, head and shoulders. `size` is the rendered height in px. */
