@@ -135,6 +135,26 @@
   font-weight: 600;
 }
 
+/* «Stil» (18, 19): six styles in two columns. Each choice is its own preview: the
+   name in that style's display face and its three colours (tokens.css
+   --swatch-<style>-*, handed in as --sw1..3 and --swf on the button). Chosen is a
+   heavier ink edge on a raised plate, not a fill, so the swatches stay readable. */
+.stylepick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.stylebtn {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px;
+  min-width: 0; min-height: 68px; padding: 10px 12px; text-align: left; cursor: pointer;
+  border-radius: var(--radius-button); border: 1px solid var(--color-hairline);
+  background: transparent; color: var(--color-text-on-bg); font: inherit;
+  transition: background-color var(--motion-dur-button-press), border-color var(--motion-dur-button-press);
+}
+.stylebtn.on { background: var(--color-bg-raised); border-color: var(--color-accent-turn); box-shadow: inset 0 0 0 1px var(--color-accent-turn); }
+.stylename { max-width: 100%; min-width: 0; overflow-wrap: break-word; font-family: var(--swf); font-size: 19px; font-weight: 400; line-height: 1.1; }
+.stylesw { display: flex; gap: 4px; }
+.stylesw i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px var(--color-hairline); }
+.stylesw i:nth-child(1) { background: var(--sw1); }
+.stylesw i:nth-child(2) { background: var(--sw2); }
+.stylesw i:nth-child(3) { background: var(--sw3); }
+
 /* VALUE IS THE HIERARCHY, so the values must actually differ. The CTA and a
    vote option were both `sheet` — pixel-identical — which meant the one control
    that COMMITS looked exactly like the four cards that merely OFFER. In colour
@@ -337,7 +357,7 @@
 .backing-fx > svg { width: 100%; height: 100%; }
 
 /* Keyboard / Switch-Control focus on every interactive tile (DESIGN §9) */
-.opt:focus-visible, .seg button:focus-visible, .modebtn:focus-visible {
+.opt:focus-visible, .seg button:focus-visible, .modebtn:focus-visible, .stylebtn:focus-visible {
   outline: 3px solid var(--color-accent-turn); outline-offset: 2px;
 }
 

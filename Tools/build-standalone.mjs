@@ -15,7 +15,7 @@
 // `node --test Lab/js/online.test.mjs` reads JS_MODULES below and fails on any
 // collision — a clash here is a SyntaxError that appears ONLY in the bundle,
 // never while serving the Lab, so it must not depend on anyone remembering.
-// Per-module prefixes: fixtures.js → fx*, clock.js → ck*, rating.js → rt*, net.js → nt*, avatar.js → av*.
+// Per-module prefixes: fixtures.js → fx*, clock.js → ck*, rating.js → rt*, net.js → nt*, avatar.js → av*, looks.js → lk*.
 //
 // Usage:  node Tools/build-standalone.mjs   →   dist/Lurendreier.html
 // The frozen demo and the componentized Lab remain the sources of truth; this is
@@ -37,8 +37,10 @@ const scriptSafe = (obj) => JSON.stringify(obj).replace(/<\//g, "<\\/");
 // skin-protokoll.css last, as in index.html: every rule in it is scoped under
 // [data-skin="protokoll"], so it is inert unless the opt-in skin is on.
 const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css", "skin-protokoll.css"];
+// The looks' faces, in the order index.html links them. A missing file fails the build.
+const LOOK_FONTS = ["look-sendetid-fonts.css", "look-nattmote-fonts.css", "look-rosetrykk-fonts.css", "look-hyttekveld-fonts.css"];
 // Dependency order: leaves first, entry (ui.js, which runs render() at its foot) last.
-const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "net.js", "lottie.js", "fixtures.js", "marks.js", "table-scene.js", "avatar.js", "table3d.js", "hairline-registry.js", "figure-valgurne.js", "hairline.js", "ui.js"];
+const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "looks.js", "net.js", "lottie.js", "fixtures.js", "marks.js", "table-scene.js", "avatar.js", "table3d.js", "hairline-registry.js", "figure-valgurne.js", "hairline.js", "ui.js"];
 
 // Turn one ES module into plain top-level code: drop import lines, drop the
 // `export` keyword. All modules then share the single IIFE scope in the bundle.
@@ -61,13 +63,19 @@ const LOTTIE = ["confetti_win", "rosette_shimmer", "gm_steal_sting",
 // 800-word library per language (PRD §9 amended), and the 1350 new cards are
 // ~140 KB of prompt/truth pairs that have to be in the file for the offline
 // promise. Still a gate — the next raise needs its own reason written here.
-const BUDGET_BYTES = 1536 * 1024;
+// RAISED DELIBERATELY to 2048 KB on 2026-12-09: Shun asked for the four proposed
+// looks (Sendetid, Nattmøte, Rosetrykk, Hyttekveld; .design/looks/spec.md) to be
+// built. Their seven faces (static Latin subsets, ~210 KB base64) and four small
+// CSS files have to be inside the file, or a look falls back to system fonts on a
+// plane. The file stays one double-click.
+const BUDGET_BYTES = 2048 * 1024;
 
 async function main() {
   // ---- fonts: Fredoka base64 @font-face (offline brand), then CSS ----
   const fontCss = [
     await read("Lab/vendor/fredoka.css").catch(() => ""),
     await read("Lab/vendor/protokoll-fonts.css").catch(() => ""),   // opt-in skin faces
+    ...(await Promise.all(LOOK_FONTS.map((f) => read(`Lab/vendor/${f}`)))), // the four looks' faces
   ].join("\n");
   const css = [fontCss, ...(await Promise.all(CSS_FILES.map((f) => read(`Lab/css/${f}`))))
     .map((c, i) => `/* ${CSS_FILES[i]} */\n${c}`)].join("\n");

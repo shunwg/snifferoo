@@ -1,0 +1,136 @@
+// looks.test.mjs — the six styles under «Stil» (2026-12-09, .design/looks/spec.md).
+// Four looks ride on Protokoll's structure: <html data-skin="protokoll" data-look="…">.
+// These pin the mapping, the tokens a look must declare, the faces it needs, and the
+// rules its CSS lives by (tokens only, a Reduced Motion end state). Screens are looked
+// at separately; a green test here is not a finished look.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { STR } from "./state.js";
+import { LK_LOOKS, LK_STYLES, LK_ROOMS, lkValid, lkAttrs, lkFromAttrs, lkLabelKey, lkRoom } from "./looks.js";
+
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
+const TOKENS = JSON.parse(read("../../DesignSystem/tokens.json"));
+const TOKENS_CSS = read("../css/tokens.css");
+const PK_CSS = read("../css/skin-protokoll.css");
+const INDEX = read("../index.html");
+const BUILD = read("../../Tools/build-standalone.mjs");
+const UI = read("./ui.js");
+const lookCss = (n) => new URL(`../css/look-${n}.css`, import.meta.url);
+const BUILT = LK_LOOKS.filter((n) => existsSync(lookCss(n)));
+
+test("six styles: Klassisk, Protokoll and the four looks, each named in bokmål and English", () => {
+  assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
+  assert.equal(LK_STYLES.length, 6);
+  for (const s of LK_STYLES) {
+    for (const lang of ["nb", "en"]) {
+      const v = STR[lang][lkLabelKey(s)];
+      assert.ok(typeof v === "string" && v.length > 0, `${lang}.${lkLabelKey(s)} is missing`);
+    }
+  }
+  assert.equal(STR.nb.skinNattmote, "Nattmøte");
+  assert.equal(STR.en.skinHyttekveld, "Cabin Night");
+});
+
+test("a style maps to two attributes on <html> and back again", () => {
+  for (const s of LK_STYLES) {
+    const { skin, look } = lkAttrs(s);
+    assert.equal(lkFromAttrs(skin ?? undefined, look ?? undefined), s, s);
+  }
+  assert.deepEqual(lkAttrs("classic"), { skin: null, look: null }, "Klassisk is the absence of both");
+  assert.deepEqual(lkAttrs("protokoll"), { skin: "protokoll", look: null }, "Protokoll clears any look");
+  assert.deepEqual(lkAttrs("nattmote"), { skin: "protokoll", look: "nattmote" }, "a look keeps data-skin=protokoll");
+  assert.equal(lkValid("vaporwave"), "classic", "an unknown style falls back to Klassisk");
+  assert.equal(lkValid(undefined), "classic");
+  assert.equal(lkFromAttrs(undefined, "nattmote"), "classic", "a stray data-look without the skin is not a look");
+  assert.equal(lkFromAttrs("protokoll", "vaporwave"), "protokoll");
+});
+
+test("ui.js routes the style only through looks.js", () => {
+  assert.match(UI, /const SKINS = LK_STYLES;/);
+  assert.match(UI, /lkAttrs\(s\)/, "skinSet writes both attributes from lkAttrs");
+  assert.match(UI, /const skinOn = \(\) => document\.documentElement\.dataset\.skin === "protokoll";/,
+    "skinOn stays a data-skin check, so every Protokoll branch renders under a look");
+  assert.match(BUILD, /"themes\.js", "looks\.js"/, "looks.js is bundled before its reader");
+});
+
+test("each look's room: unlisted looks sit in Protokoll's room; listed ones have all three pictures", () => {
+  assert.equal(lkRoom("classic"), "media/table3d");
+  assert.equal(lkRoom("protokoll"), "media/table3d");
+  for (const n of LK_LOOKS) {
+    if (!LK_ROOMS.includes(n)) { assert.equal(lkRoom(n), "media/table3d"); continue; }
+    assert.equal(lkRoom(n), `media/table3d-${n}`);
+    for (const f of ["back", "front", "tavle-near"]) {
+      assert.ok(existsSync(new URL(`../media/table3d-${n}/${f}.webp`, import.meta.url)), `${n}: ${f}.webp`);
+    }
+  }
+  for (const n of LK_ROOMS) assert.ok(LK_LOOKS.includes(n), `LK_ROOMS lists a look that does not exist: ${n}`);
+});
+
+test("tokens: every look extends Protokoll and re-declares every role it paints with", () => {
+  const pk = TOKENS.skins.protokoll;
+  for (const n of LK_LOOKS) {
+    const sk = TOKENS.skins[n];
+    assert.ok(sk, `skins.${n}`);
+    assert.equal(sk.meta.extends, "protokoll");
+    assert.equal(sk.meta.prefix, "pk");
+    assert.deepEqual(Object.keys(sk.palette).sort(), Object.keys(pk.palette).sort(), `${n}: same roles as Protokoll`);
+    assert.equal(sk.player.length, 8, `${n}: eight tinctures`);
+    assert.equal(sk.meta.swatch.length, 3, `${n}: three swatch colours for the picker`);
+    assert.match(TOKENS_CSS, new RegExp(`:root\\[data-skin="protokoll"\\]\\[data-look="${n}"\\] \\{`), `${n}: emitted`);
+    assert.match(TOKENS_CSS, new RegExp(`--swatch-${n}-font:`), `${n}: picker face`);
+  }
+  for (const s of LK_STYLES) for (const k of ["1", "2", "3", "font"]) {
+    assert.match(TOKENS_CSS, new RegExp(`--swatch-${s}-${k}:`), `--swatch-${s}-${k}`);
+  }
+});
+
+test("no Protokoll or look rule reads a --pk-* token that nothing declares", () => {
+  const declared = new Set([...(TOKENS_CSS + PK_CSS).matchAll(/(--pk-[\w-]+)\s*:/g)].map((m) => m[1]));
+  for (const n of BUILT) for (const m of readFileSync(lookCss(n), "utf8").matchAll(/(--pk-[\w-]+)\s*:/g)) declared.add(m[1]);
+  const sources = [["skin-protokoll.css", PK_CSS], ...BUILT.map((n) => [`look-${n}.css`, readFileSync(lookCss(n), "utf8")])];
+  for (const [file, css] of sources) {
+    for (const m of css.matchAll(/var\((--pk-[\w-]+)/g)) assert.ok(declared.has(m[1]), `${file} reads undeclared ${m[1]}`);
+  }
+});
+
+test("each look's faces are vendored, linked, bundled, and named by its type stacks", () => {
+  const faces = new Set();
+  for (const f of ["protokoll-fonts.css", ...LK_LOOKS.map((n) => `look-${n}-fonts.css`)]) {
+    const css = read(`../vendor/${f}`);
+    for (const m of css.matchAll(/font-family:'([^']+)'/g)) faces.add(m[1]);
+  }
+  for (const n of LK_LOOKS) {
+    const f = `look-${n}-fonts.css`;
+    assert.match(INDEX, new RegExp(`href="vendor/${f}"`), `index.html links ${f}`);
+    assert.match(BUILD, new RegExp(`"${f}"`), `build-standalone inlines ${f}`);
+    for (const role of ["display", "body"]) {
+      const first = TOKENS.skins[n].type[role].cssStack.match(/^'([^']+)'/)?.[1];
+      assert.ok(faces.has(first), `${n} ${role}: '${first}' has no @font-face, so it would fall back offline`);
+    }
+  }
+});
+
+test("look CSS: tokens only, a Reduced Motion end state, and linked + bundled", () => {
+  for (const n of BUILT) {
+    const css = readFileSync(lookCss(n), "utf8");
+    const body = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(body, /#[0-9a-fA-F]{3,8}\b/, `look-${n}.css: a literal hex colour`);
+    assert.doesNotMatch(body, /\b(rgb|rgba|hsl|hsla)\(/, `look-${n}.css: a literal colour function`);
+    for (const m of body.matchAll(/font-family\s*:\s*([^;}]+)/g)) {
+      assert.match(m[1].trim(), /^var\(--/, `look-${n}.css: font-family must be a token, got ${m[1]}`);
+    }
+    for (const m of body.matchAll(/(?:^|[;{\s])font\s*:\s*([^;}]+)/g)) {
+      assert.match(m[1], /var\(--[\w-]*font/, `look-${n}.css: font shorthand must name a token face, got ${m[1]}`);
+    }
+    assert.doesNotMatch(body, /transition\s*:\s*all\b/, `look-${n}.css: transition: all`);
+    assert.match(body, /@media \(prefers-reduced-motion: reduce\)/, `look-${n}.css: Reduced Motion block`);
+    for (const m of body.matchAll(/^([^@{}][^{}]*)\{/gm)) {
+      for (const sel of m[1].split(",").map((s) => s.trim()).filter((s) => s && !/^(from|to|\d+%)$/.test(s))) {
+        assert.ok(sel.includes(`[data-look="${n}"]`), `look-${n}.css: selector not scoped to the look: ${sel}`);
+      }
+    }
+    assert.match(INDEX, new RegExp(`href="css/look-${n}.css"`), `index.html links look-${n}.css`);
+    assert.match(BUILD, new RegExp(`"look-${n}.css"`), `build-standalone inlines look-${n}.css`);
+  }
+});

@@ -1,0 +1,52 @@
+# Build static, Latin-subset woff2 faces for the four looks and write Lab/vendor/look-<name>-fonts.css.
+# Dev-only (needs fontTools + brotli); the Lab ships the generated CSS. Sources: Google Fonts css2 woff2 downloads.
+import sys, base64, io, os
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+from fontTools import subset
+SRC = sys.argv[1]; OUT = sys.argv[2]; VENDOR = sys.argv[3]
+RANGES = [(0x20,0x7E),(0xA0,0xFF),(0x131,0x131),(0x152,0x153),(0x2013,0x2014),(0x2018,0x201E),(0x2022,0x2022),
+          (0x2026,0x2026),(0x2039,0x203A),(0x20AC,0x20AC),(0x2153,0x2154),(0x2190,0x2190),(0x2192,0x2192),(0x2212,0x2212),(0x2264,0x2264)]
+UR = ", ".join(f"U+{a:04X}" if a==b else f"U+{a:04X}-{b:04X}" for a,b in RANGES)
+CODEPOINTS = [c for a,b in RANGES for c in range(a,b+1)]
+def face(src, pins, family):
+    f = TTFont(os.path.join(SRC, src))
+    if 'fvar' in f:
+        axes = {a.axisTag for a in f['fvar'].axes}
+        f = instancer.instantiateVariableFont(f, {k:v for k,v in pins.items() if k in axes}, inplace=False)
+        assert 'fvar' not in f, (src, 'still variable')
+    opts = subset.Options(); opts.flavor = 'woff2'; opts.layout_features = ['kern','liga','calt','lnum','pnum','tnum','case','ccmp','locl','mark','mkmk']
+    opts.name_IDs = ['*']; opts.notdef_outline = True; opts.desubroutinize = True
+    s = subset.Subsetter(opts); s.populate(unicodes=CODEPOINTS); s.subset(f)
+    buf = io.BytesIO(); f.flavor = 'woff2'; f.save(buf); data = buf.getvalue()
+    open(os.path.join(OUT, f"{family.replace(' ','')}-{src}"), 'wb').write(data)
+    return data
+LOOKS = {
+ "sendetid": ("Shrikhand (display) + Rubik 400/700 (interface)", [
+   ("Shrikhand", "normal", "400", "Shrikhand-normal-400.woff2", {}),
+   ("Rubik", "normal", "400", "Rubik-normal-400_700.woff2", {"wght":400}),
+   ("Rubik", "normal", "700", "Rubik-normal-400_700.woff2", {"wght":700})]),
+ "nattmote": ("Bodoni Moda italic, pinned at weight 400 and optical size 28, served as 'Nattmote Display' in an upright slot so Protokoll's display rules set it italic without a CSS change; Courier Prime 400/700 (interface)", [
+   ("Nattmote Display", "normal", "100 900", "BodoniModa-italic-400_700.woff2", {"wght":400,"opsz":28}),
+   ("Courier Prime", "normal", "400", "CourierPrime-normal-400.woff2", {}),
+   ("Courier Prime", "normal", "700", "CourierPrime-normal-700.woff2", {})]),
+ "rosetrykk": ("Bricolage Grotesque ExtraBold, pinned at optical size 48, served as 'Rosetrykk Display' for any weight so Protokoll's weight-400 display rules get the 800 cut; Atkinson Hyperlegible is already in protokoll-fonts.css", [
+   ("Rosetrykk Display", "normal", "100 900", "BricolageGrotesque-normal-800.woff2", {"opsz":48})]),
+ "hyttekveld": ("Fraunces with the soft axis at 100, pinned at weight 600 and optical size 36, served as 'Hyttekveld Display' for any weight; Figtree 400/700 (interface)", [
+   ("Hyttekveld Display", "normal", "100 900", "Fraunces-normal-400_700.woff2", {"wght":600,"opsz":36}),
+   ("Figtree", "normal", "400", "Figtree-normal-400_700.woff2", {"wght":400}),
+   ("Figtree", "normal", "700", "Figtree-normal-400_700.woff2", {"wght":700})]),
+}
+for look, (desc, faces) in LOOKS.items():
+    rules = []; total = 0
+    for fam, style, wt, src, pins in faces:
+        data = face(src, pins, fam); total += len(data)
+        b64 = base64.b64encode(data).decode()
+        rules.append(f"@font-face{{font-family:'{fam}';font-style:{style};font-weight:{wt};font-display:swap;unicode-range:{UR};src:url(data:font/woff2;base64,{b64}) format('woff2')}}")
+    head = (f"/* GENERATED — the {look} look's faces (all OFL 1.1, Google Fonts): {desc}.\n"
+            f"   Static instances (fontTools instancer), subset to Latin + Latin-1 and the punctuation the copy uses,\n"
+            f"   base64-inlined so the look renders offline and from file:// (same pattern as vendor/protokoll-fonts.css).\n"
+            f"   Nothing selects these families unless <html data-look=\"{look}\"> or the «Stil» picker previews it.\n"
+            f"   Rebuild: python3 .design/looks/fonts-build.py <google-woff2-dir> <out> Lab/vendor (fontTools, dev only). License: OFL 1.1 (see ASSETS.md). */\n")
+    open(os.path.join(VENDOR, f"look-{look}-fonts.css"), 'w').write(head + "\n".join(rules) + "\n")
+    print(look, len(faces), 'faces', total, 'bytes woff2', os.path.getsize(os.path.join(VENDOR, f"look-{look}-fonts.css")), 'bytes css')

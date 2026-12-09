@@ -721,6 +721,23 @@ function buildSkinCss() {
     const dup = props.find((p, i) => props.indexOf(p) !== i);
     if (dup) throw new Error(`skins.${name}: two tokens emit ${dup} — rename one`);
   }
+  // The «Stil» picker (18, 19) shows every style's colours and display face while
+  // you are in another one, so these sit on bare :root, readable from anywhere.
+  // Unused custom properties change no pixel of any style. Classic is not a skin
+  // entry; its three point at its own tokens.
+  L.push(`/* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */`);
+  L.push(`:root {`);
+  L.push(`  --swatch-classic-1: var(--color-bg);`);
+  L.push(`  --swatch-classic-2: var(--color-surface);`);
+  L.push(`  --swatch-classic-3: var(--color-text-secondary);`);
+  L.push(`  --swatch-classic-font: var(--type-display-family);`);
+  for (const [name, skin] of skinEntries()) {
+    if (!skin.meta.swatch) throw new Error(`skins.${name}: meta.swatch (three colour names) is required by the style picker`);
+    skin.meta.swatch.forEach((k, i) => L.push(`  --swatch-${name}-${i + 1}: ${skinHex(skin, k)};`));
+    L.push(`  --swatch-${name}-font: ${skin.type.display.cssStack};`);
+  }
+  L.push("}");
+  L.push("");
   return L.join("\n");
 }
 

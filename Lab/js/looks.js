@@ -1,0 +1,46 @@
+// looks.js — the six styles a player can pick under «Stil» (screens 18, 19).
+//
+// Klassisk is the absence of any attribute. Protokoll is <html data-skin="protokoll">.
+// The four looks (2026-12-09, .design/looks/spec.md) are Protokoll's structure with
+// other values: <html data-skin="protokoll" data-look="nattmote">. data-skin stays
+// "protokoll", so every Protokoll branch in ui.js keeps rendering, and the look only
+// swaps tokens (DesignSystem/tokens.json → skins.<look>, extends "protokoll") plus one
+// CSS file of signature parts (Lab/css/look-<name>.css).
+//
+// Pure: no DOM, no storage, so the mapping is testable without a browser.
+// Top-level names carry the lk* prefix (the standalone bundle shares one scope).
+
+export const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk"];
+export const LK_STYLES = ["classic", "protokoll", ...LK_LOOKS];
+
+/** Any input → a style that exists. Unknown or missing means Klassisk. */
+export const lkValid = (name) => (LK_STYLES.includes(name) ? name : "classic");
+
+/** The two attributes a style sets on <html>; null means "remove it". */
+export function lkAttrs(name) {
+  const s = lkValid(name);
+  if (s === "classic") return { skin: null, look: null };
+  return { skin: "protokoll", look: LK_LOOKS.includes(s) ? s : null };
+}
+
+/** Read the style back from the two attributes (the inverse of lkAttrs). */
+export function lkFromAttrs(skin, look) {
+  if (skin !== "protokoll") return "classic";
+  return LK_LOOKS.includes(look) ? look : "protokoll";
+}
+
+/** The string key of a style's name: skinClassic, skinProtokoll, skinNattmote … */
+export const lkLabelKey = (name) => {
+  const s = lkValid(name);
+  return `skin${s[0].toUpperCase()}${s.slice(1)}`;
+};
+
+/** Looks whose room has been re-lit and rendered (.design/table3d/render-table3d.cjs
+ *  --look <name>). A look not listed here sits in Protokoll's room; a test checks
+ *  that every listed folder holds its three pictures. */
+export const LK_ROOMS = [];
+
+/** Folder of the pre-rendered room (back, front, tavle-near). Each look has its own
+ *  light; the kit, the cast and table3d.json stay shared in `base`. */
+export const lkRoom = (name, base = "media/table3d") =>
+  (LK_ROOMS.includes(name) ? `${base}-${name}` : base);

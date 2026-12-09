@@ -12,6 +12,7 @@ import { pickFakes, safePool } from "./fakepool.js";
 import { play, setMuted, isMuted, audioUnlock } from "./audio.js";
 import { haptic, hapticsBindMute, hapticsCancel, wakeOn, wakeOff } from "./haptics.js";
 import { THEMES, nextTheme } from "./themes.js";
+import { LK_STYLES, lkValid, lkAttrs, lkFromAttrs, lkLabelKey, lkRoom } from "./looks.js";
 import { STR, AVA, MINI_DECK, MINI_FAKES, esc, rnd, later, clearTimers, freshUi, newPid } from "./state.js";
 import {
   TIMERS, defaultTimers, clockDeadline, clockArm, clockClear, clockLeft, clockSeconds,
@@ -129,15 +130,22 @@ const markCrown = (h = 11) =>
    A device preference, so it rides in PROFILE next to `muted` (still one
    localStorage key). Applied as <html data-skin="protokoll">; the classic skin
    is the ABSENCE of the attribute, so a classic render touches nothing new.
-   Every Protokoll branch below is `skinOn() ? … : <the classic markup, verbatim>`. */
-const SKINS = ["classic", "protokoll"];
+   Every Protokoll branch below is `skinOn() ? … : <the classic markup, verbatim>`.
+   The four looks (looks.js, .design/looks/spec.md) ride on Protokoll: they add
+   data-look and leave data-skin="protokoll", so skinOn() stays true for them. */
+const SKINS = LK_STYLES;
 const skinOn = () => document.documentElement.dataset.skin === "protokoll";
+const skinCur = () => lkFromAttrs(document.documentElement.dataset.skin, document.documentElement.dataset.look);
 function skinSet(name, { persist = true } = {}) {
-  const s = SKINS.includes(name) ? name : "classic";
-  if (s === "protokoll") document.documentElement.dataset.skin = s;
-  else delete document.documentElement.dataset.skin;
+  const s = lkValid(name);
+  const { skin, look } = lkAttrs(s);
+  const el = document.documentElement;
+  if (skin) el.dataset.skin = skin; else delete el.dataset.skin;
+  if (look) el.dataset.look = look; else delete el.dataset.look;
   if (persist && PROFILE) { PROFILE = { ...PROFILE, skin: s }; profileSave(); }
 }
+// The room the 3D table and board sit in: a look's own light when it has one.
+const t3Room = () => lkRoom(skinCur(), T3_BASE);
 // GM marker vs winner marker. Classic draws the crown for both; Protokoll gives
 // the chair its gavel and keeps the crown for the winner (spec §Marks).
 const markGm = (h = 11) => (skinOn() ? mkGavel(h + 5, "pk-mark") : markCrown(h));
@@ -792,17 +800,22 @@ SCREENS.ABOUT = () => {
   document.getElementById("aback").onclick = () => { play("confirm"); U.screen = U.rulesReturn || "HOME"; render(); };
 };
 
-/* The "Utseende" switch, on 18 and 19 in BOTH skins — otherwise there is no way
-   back from one to the other. A segmented control like every other choice here. */
+/* The «Stil» switch, on 18 and 19 in EVERY style — otherwise there is no way back
+   from one to another. Six choices do not fit one segmented row, so it is a
+   two-column grid; each choice shows its name in its own display face and its
+   three colours (tokens.css --swatch-<style>-*), so you can see a look before
+   you are in it. */
 function skinPickHtml() {
-  const cur = skinOn() ? "protokoll" : "classic";
+  const cur = skinCur();
   return `<span class="fieldlabel" id="skinlbl">${t("skinLabel")}</span>
-   <div class="seg skinpick" role="group" aria-labelledby="skinlbl">${SKINS.map((s) => `
-     <button class="${cur === s ? "on" : ""}" data-skinpick="${s}" aria-pressed="${cur === s}">${t(s === "classic" ? "skinClassic" : "skinProtokoll")}</button>`).join("")}</div>`;
+   <div class="stylepick" role="group" aria-labelledby="skinlbl">${SKINS.map((s) => `
+     <button type="button" class="stylebtn${cur === s ? " on" : ""}" data-skinpick="${s}" aria-pressed="${cur === s}"
+       style="--sw1:var(--swatch-${s}-1);--sw2:var(--swatch-${s}-2);--sw3:var(--swatch-${s}-3);--swf:var(--swatch-${s}-font)">
+       <span class="stylename">${t(lkLabelKey(s))}</span><span class="stylesw" aria-hidden="true"><i></i><i></i><i></i></span></button>`).join("")}</div>`;
 }
 function bindSkinPick() {
   app.querySelectorAll("[data-skinpick]").forEach((b) => b.onclick = () => {
-    if ((skinOn() ? "protokoll" : "classic") === b.dataset.skinpick) return;
+    if (skinCur() === b.dataset.skinpick) return;
     skinSet(b.dataset.skinpick); play("toggle"); render();
   });
 }
@@ -3086,7 +3099,7 @@ if (PROFILE.name) U.uname = PROFILE.name;
 setMuted(!!PROFILE.muted);
 hapticsBindMute(isMuted);
 
-// The skin, the same way: PROFILE.skin, and ?skin=protokoll|classic to set it.
+// The style, the same way: PROFILE.skin, and ?skin=<any of LK_STYLES> to set it.
 // A posed fixture never writes it back (the gallery is a still life) and
 // defaults to classic so snap-screens stays reproducible on any machine.
 {
@@ -3173,7 +3186,7 @@ function t3Kit() {
     fetch(`${T3_BASE}/table3d.json`).then((r) => (r.ok ? r.json() : null)).then((m) => {
       if (!t3Ready(m)) return;
       S.t3 = m;
-      for (const f of ["back", "front", "tavle-near"]) { const im = new Image(); im.src = `${T3_BASE}/${f}.webp`; }
+      for (const f of ["back", "front", "tavle-near"]) { const im = new Image(); im.src = `${t3Room()}/${f}.webp`; }
       avWarmGame();
       t3Refresh();
     }).catch(() => {});
@@ -3210,7 +3223,7 @@ function tsFaceIcon(o) {
 function tsTableAny(o) {
   const m = t3M(); if (!m) return tsTable({ ...o, seats: o.seats.map((x) => ({ ...x, look: tsLookOf(seatAv(x.seat), x.seat) })) });
   const seats = o.seats.map((s) => ({ ...s, src: avSrc(seatAv(s.seat), s.seat, "bust", s.face) }));
-  return t3Table({ m, base: T3_BASE, ...o, seats });
+  return t3Table({ m, base: t3Room(), ...o, seats });
 }
 function tsSketchAny(o) { const m = t3M(); return m ? t3Write({ m, src: avSrc(seatAv(o.seat), o.seat, "write"), length: o.length, writing: o.writing }) : tsSketch({ ...o, look: tsLookOf(seatAv(o.seat), o.seat) }); }
 // Compose the pictures a game needs before it needs them: every face at rest and thinking, every
@@ -3262,7 +3275,7 @@ function tavleHtml() {
   const me = mySeat();
   const seats = G.players.map((p, i) => ({ seat: i, name: p.name, face: tsFace(i), me: ownScreen() && i === me, src: avSrc(seatAv(i), i, "bust", tsFace(i)) }));
   const most = Math.max(0, ...G.players.map((p, i) => p.score + (G.deltas?.[i] ?? 0)));
-  return t3Board({ m, base: T3_BASE, seats, rows: tavleRows(), target: G.target, most, zoom, handSrc: avSrc(seatAv(G.gm), G.gm, "hand"),
+  return t3Board({ m, base: t3Room(), seats, rows: tavleRows(), target: G.target, most, zoom, handSrc: avSrc(seatAv(G.gm), G.gm, "hand"),
     labels: { player: t("tallyPlayer"), total: t("tallyTotal"), goal: t("tallyGoal") }, label: t("tavleLabel") });
 }
 // Draw every point not yet on the card, one stroke at a time, the chair's hand moving with the pen.

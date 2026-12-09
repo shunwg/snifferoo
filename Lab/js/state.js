@@ -155,6 +155,7 @@ export const STR = {
     // 2026-12-09: the story is "mislead the others, see the truth yourself", so a lie that
     // fooled someone is not "exposed": it is a lie, and it misled n. The truth was seen.
     skinLabel: "Stil", skinClassic: "Klassisk", skinProtokoll: "Protokoll",
+    skinNattmote: "Nattmøte", skinHyttekveld: "Hyttekveld", skinSendetid: "Sendetid", skinRosetrykk: "Rosetrykk",
     verdictStruck: "Løgn", verdictCarried: "Sant",
     fooled: (n) => `villedet ${n}`, foundIt: "så den",
     privateMeeting: "Lukket møte",
@@ -211,7 +212,7 @@ export const STR = {
     introWatch: "Se filmen", introPlay: "Spill av filmen",
     introLabel: "Intro: fire spillere, én sannhet",
     ownProposal: "Ditt svar",
-    aboutCreditsSkin: "Skrift, animasjon og lyd: Fredoka, Gloock og Atkinson Hyperlegible (OFL), lottie-web (MIT), Kenney (CC0).",
+    aboutCreditsSkin: "Skrift, animasjon og lyd: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces og Figtree (OFL), lottie-web (MIT), Kenney (CC0).",
   },
   en: {
     // A translation of "Lurendreier" (renamed 2026-12-07 from Ordføreren, whose
@@ -361,6 +362,7 @@ export const STR = {
     backToLobby: "← Back to the lobby",
     setupForRoom: "You're the host. This applies to the whole room.",
     skinLabel: "Style", skinClassic: "Classic", skinProtokoll: "Minutes",
+    skinNattmote: "Night Session", skinHyttekveld: "Cabin Night", skinSendetid: "Airtime", skinRosetrykk: "Rose Print",
     verdictStruck: "Lie", verdictCarried: "True",
     fooled: (n) => `misled ${n}`, foundIt: "saw it",
     privateMeeting: "Closed session",
@@ -417,7 +419,7 @@ export const STR = {
     introWatch: "Watch the film", introPlay: "Play the film",
     introLabel: "Intro: four players, one truth",
     ownProposal: "Your answer",
-    aboutCreditsSkin: "Fonts, animation and audio: Fredoka, Gloock and Atkinson Hyperlegible (OFL), lottie-web (MIT), Kenney (CC0).",
+    aboutCreditsSkin: "Fonts, animation and audio: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces and Figtree (OFL), lottie-web (MIT), Kenney (CC0).",
   },
 };
 
