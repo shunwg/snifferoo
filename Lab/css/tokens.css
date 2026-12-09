@@ -254,6 +254,8 @@
   --pk-segl: #9C2A22;
   --pk-segl-lys: #F8E9E2;
   --pk-asur: #23408E;
+  --pk-paa-gull: #1D1F2B;
+  --pk-paa-eik: #F4EFE3;
   /* player tinctures — override the base palette, reached through AVA */
   --color-player-1: #23408E;
   --color-player-2: #2F5F3E;
@@ -332,4 +334,191 @@
   --pk-motion-tavlezoom-ease: cubic-bezier(.65,0,.35,1);
   --pk-motion-tellestrek-duration: 200ms;
   --pk-motion-tellestrek-ease: cubic-bezier(.3,.7,.4,1);
+}
+
+/* ---- look: sendetid — opt-in, applied by <html data-skin="protokoll" data-look="sendetid">. .design/looks/spec.md §Sendetid ---- */
+:root[data-skin="protokoll"][data-look="sendetid"] {
+  /* palette */
+  --pk-papir: #F5E6C8;
+  --pk-papir-lys: #FCF3E0;
+  --pk-papir-linje: #E7D3AE;
+  --pk-blekk: #2A1810;
+  --pk-blekk2: #5E4636;
+  --pk-eik: #2A1810;
+  --pk-eik2: #3D2619;
+  --pk-eik-dempet: #D3BC98;
+  --pk-gull: #F2B232;
+  --pk-gull-hover: #F5C152;
+  --pk-gull-trykk: #DB9C1F;
+  --pk-gull-lys: #FBE6B4;
+  --pk-segl: #1E6E6A;
+  --pk-segl-lys: #DCEDEA;
+  --pk-asur: #1E6E6A;
+  --pk-paa-gull: #2A1810;
+  --pk-paa-eik: #F5E6C8;
+  /* own — the look's signature parts */
+  --st-signal: #E2571B;
+  --st-signal-blekk: #2A1810;
+  --st-paere: #F2B232;
+  --st-paere-av: #E3D2B0;
+  --st-teal: #1E6E6A;
+  --st-teal-lys: #F5E6C8;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #1E6E6A;
+  --color-player-2: #A8431A;
+  --color-player-3: #6A3F86;
+  --color-player-4: #2F5D8A;
+  --color-player-5: #7A5A12;
+  --color-player-6: #8C2F39;
+  --color-player-7: #3E6B2F;
+  --color-player-8: #4A3A2F;
+  /* type */
+  --pk-font-display: 'Shrikhand', 'Cooper Black', Georgia, serif;
+  --pk-font-body: 'Rubik', 'Helvetica Neue', Arial, sans-serif;
+  /* motion */
+  --st-motion-flapp-duration: 160ms;
+  --st-motion-flapp-stagger: 40ms;
+  --st-motion-flapp-ease: cubic-bezier(.5,0,.5,1);
+  --st-motion-paere-duration: 420ms;
+}
+
+/* ---- look: nattmote — opt-in, applied by <html data-skin="protokoll" data-look="nattmote">. .design/looks/spec.md §Nattmøte ---- */
+:root[data-skin="protokoll"][data-look="nattmote"] {
+  /* palette */
+  --pk-papir: #0F1620;
+  --pk-papir-lys: #1C2633;
+  --pk-papir-linje: #2C3848;
+  --pk-blekk: #ECE4D2;
+  --pk-blekk2: #AEB6C2;
+  --pk-eik: #090D13;
+  --pk-eik2: #162030;
+  --pk-eik-dempet: #97A2B1;
+  --pk-gull: #F2A93B;
+  --pk-gull-hover: #F6BA5E;
+  --pk-gull-trykk: #DB9428;
+  --pk-gull-lys: #3A2D16;
+  --pk-segl: #F4C977;
+  --pk-segl-lys: #2B2416;
+  --pk-asur: #86A9D6;
+  --pk-paa-gull: #14100A;
+  --pk-paa-eik: #ECE4D2;
+  /* own — the look's signature parts */
+  --nm-manila: #E9DCBC;
+  --nm-manila-blekk: #1E1A12;
+  --nm-stempel: #E0574A;
+  --nm-skygge: #05080C;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #86A9D6;
+  --color-player-2: #8FC29E;
+  --color-player-3: #C9A2DB;
+  --color-player-4: #E3A56E;
+  --color-player-5: #E9DCBC;
+  --color-player-6: #B4BCC8;
+  --color-player-7: #D8C46A;
+  --color-player-8: #73C3C6;
+  /* type */
+  --pk-font-display: 'Nattmote Display', 'Bodoni Moda', Didot, Georgia, serif;
+  --pk-font-body: 'Courier Prime', 'Courier New', Courier, monospace;
+  /* motion */
+  --nm-motion-lyskjegle-duration: 620ms;
+  --nm-motion-lyskjegle-ease: cubic-bezier(.22,.8,.24,1);
+  --nm-motion-stempel-duration: 170ms;
+  --nm-motion-stempel-scale-from: 1.7;
+  --nm-motion-stempel-ease: cubic-bezier(.55,0,.9,.4);
+  --nm-motion-lampe-duration: 7000ms;
+  --nm-motion-lampe-sway: 2deg;
+  --nm-motion-lampe-ease: ease-in-out;
+}
+
+/* ---- look: rosetrykk — opt-in, applied by <html data-skin="protokoll" data-look="rosetrykk">. .design/looks/spec.md §Rosetrykk ---- */
+:root[data-skin="protokoll"][data-look="rosetrykk"] {
+  /* palette */
+  --pk-papir: #F4EEE2;
+  --pk-papir-lys: #FBF7EE;
+  --pk-papir-linje: #E6DDCC;
+  --pk-blekk: #1C2442;
+  --pk-blekk2: #4F5672;
+  --pk-eik: #2D55A5;
+  --pk-eik2: #244A93;
+  --pk-eik-dempet: #D3DCF1;
+  --pk-gull: #FFD23F;
+  --pk-gull-hover: #FFDB66;
+  --pk-gull-trykk: #EDBE22;
+  --pk-gull-lys: #FFF1C2;
+  --pk-segl: #2D55A5;
+  --pk-segl-lys: #E2E9F7;
+  --pk-asur: #0C7364;
+  --pk-paa-gull: #1C2442;
+  --pk-paa-eik: #F4EEE2;
+  /* own — the look's signature parts */
+  --rt-rosa: #FF4FA0;
+  --rt-rosa-blekk: #1C2442;
+  --rt-blaa: #2D55A5;
+  --rt-sol: #FFD23F;
+  --rt-gran: #0C7364;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #2D55A5;
+  --color-player-2: #0C7364;
+  --color-player-3: #B8175A;
+  --color-player-4: #6C3FA0;
+  --color-player-5: #A8450E;
+  --color-player-6: #1C2442;
+  --color-player-7: #6F5B00;
+  --color-player-8: #9E2A2A;
+  /* type */
+  --pk-font-display: 'Rosetrykk Display', 'Bricolage Grotesque', 'Arial Black', sans-serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* motion */
+  --rt-motion-register-duration: 320ms;
+  --rt-motion-register-ease: cubic-bezier(.2,.9,.3,1);
+  --rt-motion-skjelv-duration: 1400ms;
+  --rt-motion-skjelv-offset: 5px;
+  --rt-motion-skjelv-ease: ease-in-out;
+}
+
+/* ---- look: hyttekveld — opt-in, applied by <html data-skin="protokoll" data-look="hyttekveld">. .design/looks/spec.md §Hyttekveld ---- */
+:root[data-skin="protokoll"][data-look="hyttekveld"] {
+  /* palette */
+  --pk-papir: #F4F1EA;
+  --pk-papir-lys: #FBF9F4;
+  --pk-papir-linje: #E4DED2;
+  --pk-blekk: #25211C;
+  --pk-blekk2: #5B554D;
+  --pk-eik: #1F3550;
+  --pk-eik2: #2B4466;
+  --pk-eik-dempet: #B8C5D7;
+  --pk-gull: #F6C26B;
+  --pk-gull-hover: #F8CE85;
+  --pk-gull-trykk: #E6AE52;
+  --pk-gull-lys: #FBEBCB;
+  --pk-segl: #2F5446;
+  --pk-segl-lys: #E3ECE4;
+  --pk-asur: #A3302A;
+  --pk-paa-gull: #25211C;
+  --pk-paa-eik: #F4F1EA;
+  /* own — the look's signature parts */
+  --hk-ull: #B5352F;
+  --hk-ull-blekk: #FBF9F4;
+  --hk-havre: #E9E2D3;
+  --hk-fyrstikk: #C9A06A;
+  --hk-fyrstikk-hode: #A3302A;
+  --hk-sno: #FFFFFF;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #A3302A;
+  --color-player-2: #2F5446;
+  --color-player-3: #1F3550;
+  --color-player-4: #7A4B2A;
+  --color-player-5: #5B3F6E;
+  --color-player-6: #4C5B2E;
+  --color-player-7: #76570F;
+  --color-player-8: #3B4A55;
+  /* type */
+  --pk-font-display: 'Hyttekveld Display', 'Fraunces', Georgia, serif;
+  --pk-font-body: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+  /* motion */
+  --hk-motion-stjerne-duration: 460ms;
+  --hk-motion-stjerne-ease: cubic-bezier(.34,1.4,.64,1);
+  --hk-motion-snoe-duration: 16000ms;
+  --hk-motion-fyrstikk-duration: 240ms;
+  --hk-motion-fyrstikk-ease: cubic-bezier(.3,.7,.4,1);
 }

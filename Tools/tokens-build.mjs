@@ -617,10 +617,25 @@ function buildMarkdown() {
  * family a skin overrides is the player palette (--color-player-N), because the
  * Lab reaches every identity colour through AVA = var(--color-player-N).
  * Semantic tokens are deliberately left alone — the board reads them, and board
- * art belongs to the theme seam, not to a skin. */
+ * art belongs to the theme seam, not to a skin.
+ *
+ * A LOOK is a skin with meta.extends (2026-12-09, .design/looks/spec.md). It keeps
+ * the parent's structure — every rule in the parent's CSS still applies, because
+ * <html data-skin="protokoll" data-look="nattmote"> leaves data-skin alone — and
+ * swaps values only: `:root[data-skin="<parent>"][data-look="<name>"] { … }`
+ * re-declares every parent palette role under the parent prefix, adds the look's
+ * own signature tokens under meta.ownPrefix, and may partially override type
+ * scale, radius and stroke. A look must re-declare EVERY parent palette role, so
+ * a light value can never leak into a dark look by omission. */
 
 const skinEntries = () =>
   Object.entries(tokens.skins ?? {}).filter(([k]) => !isMeta(k));
+const skinParent = (skin) => (skin.meta.extends ? tokens.skins[skin.meta.extends] : null);
+const skinSelector = (name, skin) =>
+  skin.meta.extends ? `:root[data-skin="${skin.meta.extends}"][data-look="${name}"]` : `:root[data-skin="${name}"]`;
+// The AA threshold a contrast pair must clear: text 4.5 unless the pair names a
+// lower floor as its third element (3 = WCAG non-text / large display).
+const skinPairMin = (pair) => pair[2] ?? 4.5;
 
 // Motion keys carry their unit in the name (durationMs, risePx, rotateFromDeg).
 function skinMotionValue(key, v) {
@@ -635,7 +650,7 @@ const skinMotionName = (key) => kebab(key.replace(/(Ms|Px|Deg)$/, ""));
 function skinHex(skin, name) {
   const m = name.match(/^player(\d)$/);
   if (m) return skin.player[Number(m[1]) - 1];
-  const v = skin.palette[name];
+  const v = skin.palette[name] ?? skin.own?.[name];
   if (!v) throw new Error(`skin contrast pair names unknown colour: ${name}`);
   return v;
 }
@@ -644,40 +659,65 @@ function buildSkinCss() {
   const L = [];
   for (const [name, skin] of skinEntries()) {
     const px = skin.meta.prefix;
-    L.push(`/* ---- skin: ${name} — opt-in, applied by <html data-skin="${name}">. ${skin.meta.source} ---- */`);
-    L.push(`:root[data-skin="${name}"] {`);
+    const parent = skinParent(skin);
+    // Motion of a look is its own beats, so it lives under the look's prefix;
+    // the parent's --pk-motion-* stay as they are.
+    const mpx = parent ? skin.meta.ownPrefix : px;
+    if (parent) {
+      if (parent.meta.extends) throw new Error(`skins.${name}: a look may not extend another look`);
+      if (parent.meta.prefix !== px) throw new Error(`skins.${name}: meta.prefix must equal the parent's (${parent.meta.prefix})`);
+      const missing = Object.keys(parent.palette).filter((k) => !isMeta(k) && !(k in skin.palette));
+      if (missing.length) throw new Error(`skins.${name}: a look must re-declare every parent role; missing ${missing.join(", ")}`);
+      const extra = Object.keys(skin.palette).filter((k) => !isMeta(k) && !(k in parent.palette));
+      if (extra.length) throw new Error(`skins.${name}: palette may only hold parent roles; move ${extra.join(", ")} to own`);
+    }
+    const sel = skinSelector(name, skin);
+    const blockStart = L.length;
+    L.push(parent
+      ? `/* ---- look: ${name} — opt-in, applied by <html data-skin="${skin.meta.extends}" data-look="${name}">. ${skin.meta.source} ---- */`
+      : `/* ---- skin: ${name} — opt-in, applied by <html data-skin="${name}">. ${skin.meta.source} ---- */`);
+    L.push(`${sel} {`);
     L.push(`  /* palette */`);
     for (const [k, v] of Object.entries(skin.palette)) {
       if (isMeta(k)) continue;
       L.push(`  --${px}-${kebab(k)}: ${v};`);
+    }
+    if (skin.own) {
+      L.push(`  /* own — the look's signature parts */`);
+      for (const [k, v] of Object.entries(skin.own)) if (!isMeta(k)) L.push(`  --${skin.meta.ownPrefix}-${kebab(k)}: ${v};`);
     }
     L.push(`  /* player tinctures — override the base palette, reached through AVA */`);
     skin.player.forEach((hex, i) => L.push(`  --color-player-${i + 1}: ${hex};`));
     L.push(`  /* type */`);
     L.push(`  --${px}-font-display: ${skin.type.display.cssStack};`);
     L.push(`  --${px}-font-body: ${skin.type.body.cssStack};`);
-    for (const [k, spec] of Object.entries(skin.type.scale)) {
+    for (const [k, spec] of Object.entries(skin.type.scale ?? {})) {
       if (isMeta(k)) continue;
-      L.push(`  --${px}-type-${kebab(k)}-size: ${spec.cssClamp ?? `${spec.size}px`};`);
+      if (spec.size !== undefined || spec.cssClamp !== undefined) L.push(`  --${px}-type-${kebab(k)}-size: ${spec.cssClamp ?? `${spec.size}px`};`);
       if (spec.lineHeight !== undefined) L.push(`  --${px}-type-${kebab(k)}-line-height: ${spec.lineHeight};`);
       if (spec.weight !== undefined) L.push(`  --${px}-type-${kebab(k)}-weight: ${spec.weight};`);
     }
-    L.push(`  /* radius + stroke */`);
-    for (const [k, v] of Object.entries(skin.radius)) if (!isMeta(k)) L.push(`  --${px}-radius-${kebab(k)}: ${v}px;`);
-    for (const [k, v] of Object.entries(skin.stroke)) if (!isMeta(k)) L.push(`  --${px}-stroke-${kebab(k)}: ${v}px;`);
+    if (skin.radius || skin.stroke) L.push(`  /* radius + stroke */`);
+    for (const [k, v] of Object.entries(skin.radius ?? {})) if (!isMeta(k)) L.push(`  --${px}-radius-${kebab(k)}: ${v}px;`);
+    for (const [k, v] of Object.entries(skin.stroke ?? {})) if (!isMeta(k)) L.push(`  --${px}-stroke-${kebab(k)}: ${v}px;`);
     L.push(`  /* motion */`);
     for (const [beat, spec] of Object.entries(skin.motion)) {
       if (isMeta(beat)) continue;
       for (const [k, v] of Object.entries(spec)) {
         if (isMeta(k) || k === "note") continue;
-        L.push(`  --${px}-motion-${kebab(beat)}-${skinMotionName(k)}: ${skinMotionValue(k, v)};`);
+        L.push(`  --${mpx}-motion-${kebab(beat)}-${skinMotionName(k)}: ${skinMotionValue(k, v)};`);
       }
     }
     L.push("}");
+    // Contrast is a gate, not a report: a pair under its floor stops the build.
+    for (const pair of skin.contrast) {
+      const r = contrastRatio(skinHex(skin, pair[0]), skinHex(skin, pair[1]));
+      if (r < skinPairMin(pair)) throw new Error(`skins.${name}: ${pair[0]} on ${pair[1]} is ${r.toFixed(2)}:1, under ${skinPairMin(pair)}`);
+    }
     L.push("");
     // Two keys that kebab to the same property (dipMs + dipPx → --…-dip) would
     // silently let the second win. Refuse to emit rather than ship a lie.
-    const props = L.map((l) => l.match(/^\s+(--[\w-]+):/)?.[1]).filter(Boolean);
+    const props = L.slice(blockStart).map((l) => l.match(/^\s+(--[\w-]+):/)?.[1]).filter(Boolean);
     const dup = props.find((p, i) => props.indexOf(p) !== i);
     if (dup) throw new Error(`skins.${name}: two tokens emit ${dup} — rename one`);
   }
@@ -688,9 +728,16 @@ function buildSkinMarkdown() {
   const L = [];
   for (const [name, skin] of skinEntries()) {
     const px = skin.meta.prefix;
-    L.push(`## Skin: ${skin.meta.label} (\`skins.${name}\`, opt-in)`);
-    L.push("");
-    L.push(`Emitted as \`:root[data-skin="${name}"]\` after the classic block; switched by \`?skin=${name}\` or the Utseende control (screens 18, 19). Tokens carry the \`--${px}-\` prefix. Source: ${skin.meta.source}.`);
+    const parent = skinParent(skin);
+    if (parent) {
+      L.push(`## Look: ${skin.meta.label} / ${skin.meta.labelEn} (\`skins.${name}\`, extends ${skin.meta.extends})`);
+      L.push("");
+      L.push(`Emitted as \`${skinSelector(name, skin)}\`; switched by \`?skin=${name}\` or the Stil control (screens 18, 19). Every ${skin.meta.extends} rule still applies; this block re-declares each \`--${px}-\` role and adds its own parts under \`--${skin.meta.ownPrefix}-\`. Source: ${skin.meta.source}.`);
+    } else {
+      L.push(`## Skin: ${skin.meta.label} (\`skins.${name}\`, opt-in)`);
+      L.push("");
+      L.push(`Emitted as \`:root[data-skin="${name}"]\` after the classic block; switched by \`?skin=${name}\` or the Utseende control (screens 18, 19). Tokens carry the \`--${px}-\` prefix. Source: ${skin.meta.source}.`);
+    }
     L.push("");
     L.push(`> ${skin.meta.idea}`);
     L.push("");
@@ -700,31 +747,42 @@ function buildSkinMarkdown() {
       if (isMeta(k)) continue;
       L.push(`| \`--${px}-${kebab(k)}\` | \`${v}\` | ${skin._paletteRoles?.[k] ?? ""} |`);
     }
+    for (const [k, v] of Object.entries(skin.own ?? {})) {
+      if (isMeta(k)) continue;
+      L.push(`| \`--${skin.meta.ownPrefix}-${kebab(k)}\` | \`${v}\` | ${skin._ownRoles?.[k] ?? ""} |`);
+    }
     L.push("");
     L.push("| Seat | Tincture | Hex | Partition |");
     L.push("|---|---|---|---|");
     skin.player.forEach((hex, i) =>
-      L.push(`| ${i + 1} | ${skin._playerNames?.[i] ?? ""} | \`${hex}\` | ${skin.partition?.[i] ?? ""} |`));
+      L.push(`| ${i + 1} | ${skin._playerNames?.[i] ?? ""} | \`${hex}\` | ${(skin.partition ?? parent?.partition)?.[i] ?? ""} |`));
     L.push("");
     L.push(`Display: **${skin.type.display.family}** — ${skin.type.display.rule} Body: **${skin.type.body.family}** — ${skin.type.body.rule}`);
     L.push("");
-    L.push("| Role | Size | Family |");
-    L.push("|---|---|---|");
-    for (const [k, spec] of Object.entries(skin.type.scale)) {
-      if (isMeta(k)) continue;
-      L.push(`| \`${k}\` | ${spec.cssClamp ? `\`${spec.cssClamp}\`` : `${spec.size} px`} | ${spec.family} |`);
+    if (skin.type.scale) {
+      L.push("| Role | Size | Family |");
+      L.push("|---|---|---|");
+      for (const [k, spec] of Object.entries(skin.type.scale)) {
+        if (isMeta(k)) continue;
+        L.push(`| \`${k}\` | ${spec.cssClamp ? `\`${spec.cssClamp}\`` : `${spec.size} px`} | ${spec.family} |`);
+      }
+      L.push("");
+    }
+    if (skin.radius && skin.stroke) {
+      L.push(`Radius: ${Object.entries(skin.radius).map(([k, v]) => `${k} ${v} px`).join(" · ")}. Stroke: ${Object.entries(skin.stroke).map(([k, v]) => `${k} ${v} px`).join(" · ")}.`);
+    } else {
+      L.push(`Type scale, radius and stroke: inherited from ${skin.meta.extends}.`);
     }
     L.push("");
-    L.push(`Radius: ${Object.entries(skin.radius).map(([k, v]) => `${k} ${v} px`).join(" · ")}. Stroke: ${Object.entries(skin.stroke).map(([k, v]) => `${k} ${v} px`).join(" · ")}.`);
+    L.push("### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)");
     L.push("");
-    L.push("### Contrast (WCAG 2.1, AA text threshold 4.5:1)");
-    L.push("");
-    L.push("| Foreground | Background | Ratio | AA |");
-    L.push("|---|---|---|---|");
-    for (const [fg, bg] of skin.contrast) {
+    L.push("| Foreground | Background | Ratio | Floor | Pass |");
+    L.push("|---|---|---|---|---|");
+    for (const pair of skin.contrast) {
+      const [fg, bg] = pair;
       const a = skinHex(skin, fg), b = skinHex(skin, bg);
       const r = contrastRatio(a, b);
-      L.push(`| \`${fg}\` \`${a}\` | \`${bg}\` \`${b}\` | ${r.toFixed(2)} | ${r < 4.5 ? "⚠" : "✓"} |`);
+      L.push(`| \`${fg}\` \`${a}\` | \`${bg}\` \`${b}\` | ${r.toFixed(2)} | ${skinPairMin(pair)} | ${r < skinPairMin(pair) ? "✗" : "✓"} |`);
     }
     L.push("");
     L.push(`Non-text: gull on papir measures ${contrastRatio(skin.palette.gull, skin.palette.papir).toFixed(2)}:1, so every gold surface on paper carries a 1.5 px blekk outline.`);

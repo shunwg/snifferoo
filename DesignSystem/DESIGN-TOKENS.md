@@ -303,6 +303,8 @@ Emitted as `:root[data-skin="protokoll"]` after the classic block; switched by `
 | `--pk-segl` | `#9C2A22` | The truth |
 | `--pk-segl-lys` | `#F8E9E2` | Truth row |
 | `--pk-asur` | `#23408E` | Game master, GM decoy, focus ring |
+| `--pk-paa-gull` | `#1D1F2B` | Text on gull (equals blekk here; a look with light ink sets it dark) |
+| `--pk-paa-eik` | `#F4EFE3` | Text on eik (equals papir here; a look with a dark page sets it light) |
 
 | Seat | Tincture | Hex | Partition |
 |---|---|---|---|
@@ -333,42 +335,44 @@ Display: **Gloock** — Title, the word, ballot letters, the truth, headings. Ne
 
 Radius: plate 6 px · button 10 px · chip 999 px. Stroke: hair 1 px · gold 1.5 px · icon 1.75 px · focus 3 px · focusOffset 3 px.
 
-### Contrast (WCAG 2.1, AA text threshold 4.5:1)
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
 
-| Foreground | Background | Ratio | AA |
-|---|---|---|---|
-| `blekk` `#1D1F2B` | `papir` `#F4EFE3` | 14.26 | ✓ |
-| `blekk` `#1D1F2B` | `papirLys` `#FBF6EA` | 15.18 | ✓ |
-| `blekk` `#1D1F2B` | `papirLinje` `#E9E1CF` | 12.58 | ✓ |
-| `blekk` `#1D1F2B` | `gullLys` `#F5E9C8` | 13.54 | ✓ |
-| `blekk` `#1D1F2B` | `seglLys` `#F8E9E2` | 13.83 | ✓ |
-| `blekk2` `#55525A` | `papir` `#F4EFE3` | 6.68 | ✓ |
-| `blekk2` `#55525A` | `papirLys` `#FBF6EA` | 7.10 | ✓ |
-| `blekk2` `#55525A` | `papirLinje` `#E9E1CF` | 5.89 | ✓ |
-| `blekk2` `#55525A` | `gullLys` `#F5E9C8` | 6.34 | ✓ |
-| `blekk2` `#55525A` | `seglLys` `#F8E9E2` | 6.47 | ✓ |
-| `blekk` `#1D1F2B` | `gull` `#D9A93C` | 7.55 | ✓ |
-| `blekk` `#1D1F2B` | `gullHover` `#E4B852` | 8.79 | ✓ |
-| `blekk` `#1D1F2B` | `gullTrykk` `#C29530` | 5.95 | ✓ |
-| `segl` `#9C2A22` | `papir` `#F4EFE3` | 6.61 | ✓ |
-| `segl` `#9C2A22` | `papirLys` `#FBF6EA` | 7.04 | ✓ |
-| `segl` `#9C2A22` | `seglLys` `#F8E9E2` | 6.41 | ✓ |
-| `asur` `#23408E` | `papir` `#F4EFE3` | 8.34 | ✓ |
-| `asur` `#23408E` | `papirLys` `#FBF6EA` | 8.87 | ✓ |
-| `asur` `#23408E` | `gullLys` `#F5E9C8` | 7.91 | ✓ |
-| `papir` `#F4EFE3` | `eik` `#2A1C14` | 14.36 | ✓ |
-| `eikDempet` `#C9B9A0` | `eik` `#2A1C14` | 8.58 | ✓ |
-| `gull` `#D9A93C` | `eik` `#2A1C14` | 7.60 | ✓ |
-| `papir` `#F4EFE3` | `eik2` `#3A2A20` | 11.95 | ✓ |
-| `eikDempet` `#C9B9A0` | `eik2` `#3A2A20` | 7.14 | ✓ |
-| `papirLys` `#FBF6EA` | `player1` `#23408E` | 8.87 | ✓ |
-| `papirLys` `#FBF6EA` | `player2` `#2F5F3E` | 6.89 | ✓ |
-| `papirLys` `#FBF6EA` | `player3` `#5E3B6E` | 8.37 | ✓ |
-| `papirLys` `#FBF6EA` | `player4` `#8A4B1E` | 6.27 | ✓ |
-| `papirLys` `#FBF6EA` | `player5` `#1D1F2B` | 15.18 | ✓ |
-| `papirLys` `#FBF6EA` | `player6` `#4A4A52` | 8.14 | ✓ |
-| `papirLys` `#FBF6EA` | `player7` `#7A5A12` | 5.90 | ✓ |
-| `papirLys` `#FBF6EA` | `player8` `#1F5A60` | 7.24 | ✓ |
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#1D1F2B` | `gull` `#D9A93C` | 7.55 | 4.5 | ✓ |
+| `paaEik` `#F4EFE3` | `eik` `#2A1C14` | 14.36 | 4.5 | ✓ |
+| `blekk` `#1D1F2B` | `papir` `#F4EFE3` | 14.26 | 4.5 | ✓ |
+| `blekk` `#1D1F2B` | `papirLys` `#FBF6EA` | 15.18 | 4.5 | ✓ |
+| `blekk` `#1D1F2B` | `papirLinje` `#E9E1CF` | 12.58 | 4.5 | ✓ |
+| `blekk` `#1D1F2B` | `gullLys` `#F5E9C8` | 13.54 | 4.5 | ✓ |
+| `blekk` `#1D1F2B` | `seglLys` `#F8E9E2` | 13.83 | 4.5 | ✓ |
+| `blekk2` `#55525A` | `papir` `#F4EFE3` | 6.68 | 4.5 | ✓ |
+| `blekk2` `#55525A` | `papirLys` `#FBF6EA` | 7.10 | 4.5 | ✓ |
+| `blekk2` `#55525A` | `papirLinje` `#E9E1CF` | 5.89 | 4.5 | ✓ |
+| `blekk2` `#55525A` | `gullLys` `#F5E9C8` | 6.34 | 4.5 | ✓ |
+| `blekk2` `#55525A` | `seglLys` `#F8E9E2` | 6.47 | 4.5 | ✓ |
+| `blekk` `#1D1F2B` | `gull` `#D9A93C` | 7.55 | 4.5 | ✓ |
+| `blekk` `#1D1F2B` | `gullHover` `#E4B852` | 8.79 | 4.5 | ✓ |
+| `blekk` `#1D1F2B` | `gullTrykk` `#C29530` | 5.95 | 4.5 | ✓ |
+| `segl` `#9C2A22` | `papir` `#F4EFE3` | 6.61 | 4.5 | ✓ |
+| `segl` `#9C2A22` | `papirLys` `#FBF6EA` | 7.04 | 4.5 | ✓ |
+| `segl` `#9C2A22` | `seglLys` `#F8E9E2` | 6.41 | 4.5 | ✓ |
+| `asur` `#23408E` | `papir` `#F4EFE3` | 8.34 | 4.5 | ✓ |
+| `asur` `#23408E` | `papirLys` `#FBF6EA` | 8.87 | 4.5 | ✓ |
+| `asur` `#23408E` | `gullLys` `#F5E9C8` | 7.91 | 4.5 | ✓ |
+| `papir` `#F4EFE3` | `eik` `#2A1C14` | 14.36 | 4.5 | ✓ |
+| `eikDempet` `#C9B9A0` | `eik` `#2A1C14` | 8.58 | 4.5 | ✓ |
+| `gull` `#D9A93C` | `eik` `#2A1C14` | 7.60 | 4.5 | ✓ |
+| `papir` `#F4EFE3` | `eik2` `#3A2A20` | 11.95 | 4.5 | ✓ |
+| `eikDempet` `#C9B9A0` | `eik2` `#3A2A20` | 7.14 | 4.5 | ✓ |
+| `papirLys` `#FBF6EA` | `player1` `#23408E` | 8.87 | 4.5 | ✓ |
+| `papirLys` `#FBF6EA` | `player2` `#2F5F3E` | 6.89 | 4.5 | ✓ |
+| `papirLys` `#FBF6EA` | `player3` `#5E3B6E` | 8.37 | 4.5 | ✓ |
+| `papirLys` `#FBF6EA` | `player4` `#8A4B1E` | 6.27 | 4.5 | ✓ |
+| `papirLys` `#FBF6EA` | `player5` `#1D1F2B` | 15.18 | 4.5 | ✓ |
+| `papirLys` `#FBF6EA` | `player6` `#4A4A52` | 8.14 | 4.5 | ✓ |
+| `papirLys` `#FBF6EA` | `player7` `#7A5A12` | 5.90 | 4.5 | ✓ |
+| `papirLys` `#FBF6EA` | `player8` `#1F5A60` | 7.24 | 4.5 | ✓ |
 
 Non-text: gull on papir measures 1.89:1, so every gold surface on paper carries a 1.5 px blekk outline.
 
@@ -389,3 +393,391 @@ Only transform, opacity, clip-path and stroke-dashoffset animate. Reduced Motion
 | `innlevering` | duration 1250ms, lift 700ms, ease cubic-bezier(.16,1,.3,1) | First-person toss: your hand posts the folded slip into the valgurne, the view lifting from the notebook (09 → 10). Sprite steps; the slip lands at 88 % |
 | `tavlezoom` | hold 350ms, duration 1100ms, ease cubic-bezier(.65,0,.35,1) | From your chair into the score card on the wall (14): hold the room, move in, the close-up takes over in the last 40 % |
 | `tellestrek` | duration 200ms, ease cubic-bezier(.3,.7,.4,1) | One tally stroke in ink, the GM's hand moving with the point (14); one per point, paced by the pawn-hop cadence |
+
+## Look: Sendetid / Airtime (`skins.sendetid`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="sendetid"]`; switched by `?skin=sendetid` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--st-`. Source: .design/looks/spec.md §Sendetid.
+
+> A 1970s Saturday-night studio. Every bluff goes out live, and the Chair is the host who knows the answer.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#F5E6C8` | Page ground |
+| `--pk-papir-lys` | `#FCF3E0` | Entries, ballot rows, inputs |
+| `--pk-papir-linje` | `#E7D3AE` | Rules, sunken fills, disabled plates |
+| `--pk-blekk` | `#2A1810` | Text, strikes, outlines |
+| `--pk-blekk2` | `#5E4636` | Secondary text |
+| `--pk-eik` | `#2A1810` | Home ground, secret card, handover |
+| `--pk-eik2` | `#3D2619` | Raised surface on eik |
+| `--pk-eik-dempet` | `#D3BC98` | Secondary text on eik |
+| `--pk-gull` | `#F2B232` | Your turn, lights, the accent on eik |
+| `--pk-gull-hover` | `#F5C152` | Accent hover |
+| `--pk-gull-trykk` | `#DB9C1F` | Accent pressed |
+| `--pk-gull-lys` | `#FBE6B4` | Holder band when it is you, selected ballot |
+| `--pk-segl` | `#1E6E6A` | The truth |
+| `--pk-segl-lys` | `#DCEDEA` | Truth row |
+| `--pk-asur` | `#1E6E6A` | Game master, GM decoy, focus ring |
+| `--pk-paa-gull` | `#2A1810` | Text on gull |
+| `--pk-paa-eik` | `#F5E6C8` | Text on eik |
+| `--st-signal` | `#E2571B` | The main button (signal orange) |
+| `--st-signal-blekk` | `#2A1810` | Text on signal |
+| `--st-paere` | `#F2B232` | A lit bulb |
+| `--st-paere-av` | `#E3D2B0` | An unlit bulb, the bluff panel |
+| `--st-teal` | `#1E6E6A` | The truth panel |
+| `--st-teal-lys` | `#F5E6C8` | Text on the truth panel |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 |  | `#1E6E6A` | helt |
+| 2 |  | `#A8431A` | kløvd |
+| 3 |  | `#6A3F86` | delt |
+| 4 |  | `#2F5D8A` | skrådelt |
+| 5 |  | `#7A5A12` | skråkløvd |
+| 6 |  | `#8C2F39` | kvadrert |
+| 7 |  | `#3E6B2F` | sparre |
+| 8 |  | `#4A3A2F` | ginnet |
+
+Display: **Shrikhand** — Wordmark, the word, titles. 20 px and up only. Body: **Rubik** — Everything read; 400 and 700, the weights Protokoll asks for.
+
+Type scale, radius and stroke: inherited from protokoll.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#2A1810` | `gull` `#F2B232` | 9.05 | 4.5 | ✓ |
+| `paaGull` `#2A1810` | `gullHover` `#F5C152` | 10.22 | 4.5 | ✓ |
+| `paaGull` `#2A1810` | `gullTrykk` `#DB9C1F` | 7.11 | 4.5 | ✓ |
+| `paaEik` `#F5E6C8` | `eik` `#2A1810` | 13.78 | 4.5 | ✓ |
+| `paaEik` `#F5E6C8` | `eik2` `#3D2619` | 11.44 | 4.5 | ✓ |
+| `eikDempet` `#D3BC98` | `eik` `#2A1810` | 9.23 | 4.5 | ✓ |
+| `eikDempet` `#D3BC98` | `eik2` `#3D2619` | 7.66 | 4.5 | ✓ |
+| `gull` `#F2B232` | `eik` `#2A1810` | 9.05 | 4.5 | ✓ |
+| `blekk` `#2A1810` | `papir` `#F5E6C8` | 13.78 | 4.5 | ✓ |
+| `blekk` `#2A1810` | `papirLys` `#FCF3E0` | 15.39 | 4.5 | ✓ |
+| `blekk` `#2A1810` | `papirLinje` `#E7D3AE` | 11.59 | 4.5 | ✓ |
+| `blekk` `#2A1810` | `gullLys` `#FBE6B4` | 13.81 | 4.5 | ✓ |
+| `blekk` `#2A1810` | `seglLys` `#DCEDEA` | 14.03 | 4.5 | ✓ |
+| `blekk2` `#5E4636` | `papir` `#F5E6C8` | 7.08 | 4.5 | ✓ |
+| `blekk2` `#5E4636` | `papirLys` `#FCF3E0` | 7.91 | 4.5 | ✓ |
+| `blekk2` `#5E4636` | `papirLinje` `#E7D3AE` | 5.96 | 4.5 | ✓ |
+| `blekk2` `#5E4636` | `gullLys` `#FBE6B4` | 7.10 | 4.5 | ✓ |
+| `blekk2` `#5E4636` | `seglLys` `#DCEDEA` | 7.21 | 4.5 | ✓ |
+| `segl` `#1E6E6A` | `papir` `#F5E6C8` | 4.88 | 4.5 | ✓ |
+| `segl` `#1E6E6A` | `papirLys` `#FCF3E0` | 5.45 | 4.5 | ✓ |
+| `segl` `#1E6E6A` | `seglLys` `#DCEDEA` | 4.96 | 4.5 | ✓ |
+| `asur` `#1E6E6A` | `papir` `#F5E6C8` | 4.88 | 4.5 | ✓ |
+| `asur` `#1E6E6A` | `papirLys` `#FCF3E0` | 5.45 | 4.5 | ✓ |
+| `asur` `#1E6E6A` | `gullLys` `#FBE6B4` | 4.89 | 4.5 | ✓ |
+| `papirLys` `#FCF3E0` | `player1` `#1E6E6A` | 5.45 | 4.5 | ✓ |
+| `papirLys` `#FCF3E0` | `player2` `#A8431A` | 5.47 | 4.5 | ✓ |
+| `papirLys` `#FCF3E0` | `player3` `#6A3F86` | 7.13 | 4.5 | ✓ |
+| `papirLys` `#FCF3E0` | `player4` `#2F5D8A` | 6.23 | 4.5 | ✓ |
+| `papirLys` `#FCF3E0` | `player5` `#7A5A12` | 5.77 | 4.5 | ✓ |
+| `papirLys` `#FCF3E0` | `player6` `#8C2F39` | 7.38 | 4.5 | ✓ |
+| `papirLys` `#FCF3E0` | `player7` `#3E6B2F` | 5.68 | 4.5 | ✓ |
+| `papirLys` `#FCF3E0` | `player8` `#4A3A2F` | 9.83 | 4.5 | ✓ |
+| `signalBlekk` `#2A1810` | `signal` `#E2571B` | 4.54 | 4.5 | ✓ |
+| `tealLys` `#F5E6C8` | `teal` `#1E6E6A` | 4.88 | 4.5 | ✓ |
+| `blekk` `#2A1810` | `paereAv` `#E3D2B0` | 11.41 | 4.5 | ✓ |
+
+Non-text: gull on papir measures 1.52:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Hard cuts between screens. The bulb chase stays under three flashes a second. Reduced Motion: flaps snap, bulbs light at once.
+
+| Beat | Values | Note |
+|---|---|---|
+| `flapp` | duration 160ms, stagger 40ms, ease cubic-bezier(.5,0,.5,1) | Split-flap tile turning to a new total (14) |
+| `paere` | duration 420ms | One step of the bulb chase round the truth panel; 420 ms keeps it under 3 flashes per second |
+
+## Look: Nattmøte / Night Session (`skins.nattmote`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="nattmote"]`; switched by `?skin=nattmote` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--nm-`. Source: .design/looks/spec.md §Nattmøte.
+
+> A lamplit hearing after midnight. Everyone gives a statement, and only the Chair holds the case file.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#0F1620` | Page ground |
+| `--pk-papir-lys` | `#1C2633` | Entries, ballot rows, inputs |
+| `--pk-papir-linje` | `#2C3848` | Rules, sunken fills, disabled plates |
+| `--pk-blekk` | `#ECE4D2` | Text, strikes, outlines |
+| `--pk-blekk2` | `#AEB6C2` | Secondary text |
+| `--pk-eik` | `#090D13` | Home ground, secret card, handover |
+| `--pk-eik2` | `#162030` | Raised surface on eik |
+| `--pk-eik-dempet` | `#97A2B1` | Secondary text on eik |
+| `--pk-gull` | `#F2A93B` | Your turn, lights, the accent on eik |
+| `--pk-gull-hover` | `#F6BA5E` | Accent hover |
+| `--pk-gull-trykk` | `#DB9428` | Accent pressed |
+| `--pk-gull-lys` | `#3A2D16` | Holder band when it is you, selected ballot |
+| `--pk-segl` | `#F4C977` | The truth |
+| `--pk-segl-lys` | `#2B2416` | Truth row |
+| `--pk-asur` | `#86A9D6` | Game master, GM decoy, focus ring |
+| `--pk-paa-gull` | `#14100A` | Text on gull |
+| `--pk-paa-eik` | `#ECE4D2` | Text on eik |
+| `--nm-manila` | `#E9DCBC` | The case file: the truth card alone turns manila |
+| `--nm-manila-blekk` | `#1E1A12` | Text on manila |
+| `--nm-stempel` | `#E0574A` | The «LØGN» stamp on a bluff |
+| `--nm-skygge` | `#05080C` | Shadow outside the light pool |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 |  | `#86A9D6` | helt |
+| 2 |  | `#8FC29E` | kløvd |
+| 3 |  | `#C9A2DB` | delt |
+| 4 |  | `#E3A56E` | skrådelt |
+| 5 |  | `#E9DCBC` | skråkløvd |
+| 6 |  | `#B4BCC8` | kvadrert |
+| 7 |  | `#D8C46A` | sparre |
+| 8 |  | `#73C3C6` | ginnet |
+
+Display: **Bodoni Moda** — The word and titles, in the italic cut. Never below 20 px. Body: **Courier Prime** — Everything that is said: statements, labels, buttons. 16 px and up.
+
+Type scale, radius and stroke: inherited from protokoll.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#14100A` | `gull` `#F2A93B` | 9.49 | 4.5 | ✓ |
+| `paaGull` `#14100A` | `gullHover` `#F6BA5E` | 10.92 | 4.5 | ✓ |
+| `paaGull` `#14100A` | `gullTrykk` `#DB9428` | 7.47 | 4.5 | ✓ |
+| `paaEik` `#ECE4D2` | `eik` `#090D13` | 15.39 | 4.5 | ✓ |
+| `paaEik` `#ECE4D2` | `eik2` `#162030` | 12.93 | 4.5 | ✓ |
+| `eikDempet` `#97A2B1` | `eik` `#090D13` | 7.53 | 4.5 | ✓ |
+| `eikDempet` `#97A2B1` | `eik2` `#162030` | 6.33 | 4.5 | ✓ |
+| `gull` `#F2A93B` | `eik` `#090D13` | 9.75 | 4.5 | ✓ |
+| `blekk` `#ECE4D2` | `papir` `#0F1620` | 14.36 | 4.5 | ✓ |
+| `blekk` `#ECE4D2` | `papirLys` `#1C2633` | 12.07 | 4.5 | ✓ |
+| `blekk` `#ECE4D2` | `papirLinje` `#2C3848` | 9.39 | 4.5 | ✓ |
+| `blekk` `#ECE4D2` | `gullLys` `#3A2D16` | 10.59 | 4.5 | ✓ |
+| `blekk` `#ECE4D2` | `seglLys` `#2B2416` | 12.14 | 4.5 | ✓ |
+| `blekk2` `#AEB6C2` | `papir` `#0F1620` | 8.88 | 4.5 | ✓ |
+| `blekk2` `#AEB6C2` | `papirLys` `#1C2633` | 7.47 | 4.5 | ✓ |
+| `blekk2` `#AEB6C2` | `papirLinje` `#2C3848` | 5.81 | 4.5 | ✓ |
+| `blekk2` `#AEB6C2` | `gullLys` `#3A2D16` | 6.55 | 4.5 | ✓ |
+| `blekk2` `#AEB6C2` | `seglLys` `#2B2416` | 7.51 | 4.5 | ✓ |
+| `segl` `#F4C977` | `papir` `#0F1620` | 11.65 | 4.5 | ✓ |
+| `segl` `#F4C977` | `papirLys` `#1C2633` | 9.80 | 4.5 | ✓ |
+| `segl` `#F4C977` | `seglLys` `#2B2416` | 9.85 | 4.5 | ✓ |
+| `asur` `#86A9D6` | `papir` `#0F1620` | 7.49 | 4.5 | ✓ |
+| `asur` `#86A9D6` | `papirLys` `#1C2633` | 6.30 | 4.5 | ✓ |
+| `asur` `#86A9D6` | `gullLys` `#3A2D16` | 5.53 | 4.5 | ✓ |
+| `player1` `#86A9D6` | `papir` `#0F1620` | 7.49 | 3 | ✓ |
+| `player2` `#8FC29E` | `papir` `#0F1620` | 8.98 | 3 | ✓ |
+| `player3` `#C9A2DB` | `papir` `#0F1620` | 8.37 | 3 | ✓ |
+| `player4` `#E3A56E` | `papir` `#0F1620` | 8.54 | 3 | ✓ |
+| `player5` `#E9DCBC` | `papir` `#0F1620` | 13.35 | 3 | ✓ |
+| `player6` `#B4BCC8` | `papir` `#0F1620` | 9.49 | 3 | ✓ |
+| `player7` `#D8C46A` | `papir` `#0F1620` | 10.40 | 3 | ✓ |
+| `player8` `#73C3C6` | `papir` `#0F1620` | 8.95 | 3 | ✓ |
+| `manilaBlekk` `#1E1A12` | `manila` `#E9DCBC` | 12.73 | 4.5 | ✓ |
+| `stempel` `#E0574A` | `papirLys` `#1C2633` | 4.10 | 3 | ✓ |
+| `stempel` `#E0574A` | `papir` `#0F1620` | 4.87 | 3 | ✓ |
+
+Non-text: gull on papir measures 9.10:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Slow and weighty. Stamps land hard with no bounce. Reduced Motion: the pool jumps, the stamp just appears, the lamp is still.
+
+| Beat | Values | Note |
+|---|---|---|
+| `lyskjegle` | duration 620ms, ease cubic-bezier(.22,.8,.24,1) | The light pool slides onto the truth (13) |
+| `stempel` | duration 170ms, scale-from 1.7, ease cubic-bezier(.55,0,.9,.4) | «LØGN» thuds onto a bluff, accelerating into the paper |
+| `lampe` | duration 7000ms, sway 2deg, ease ease-in-out | The lamp sways over the table view (10) |
+
+## Look: Rosetrykk / Rose Print (`skins.rosetrykk`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="rosetrykk"]`; switched by `?skin=rosetrykk` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--rt-`. Source: .design/looks/spec.md §Rosetrykk.
+
+> A folk-art riso poster. Every lie is printed slightly out of register, and the truth is the one card that lines up.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#F4EEE2` | Page ground |
+| `--pk-papir-lys` | `#FBF7EE` | Entries, ballot rows, inputs |
+| `--pk-papir-linje` | `#E6DDCC` | Rules, sunken fills, disabled plates |
+| `--pk-blekk` | `#1C2442` | Text, strikes, outlines |
+| `--pk-blekk2` | `#4F5672` | Secondary text |
+| `--pk-eik` | `#2D55A5` | Home ground, secret card, handover |
+| `--pk-eik2` | `#244A93` | Raised surface on eik |
+| `--pk-eik-dempet` | `#D3DCF1` | Secondary text on eik |
+| `--pk-gull` | `#FFD23F` | Your turn, lights, the accent on eik |
+| `--pk-gull-hover` | `#FFDB66` | Accent hover |
+| `--pk-gull-trykk` | `#EDBE22` | Accent pressed |
+| `--pk-gull-lys` | `#FFF1C2` | Holder band when it is you, selected ballot |
+| `--pk-segl` | `#2D55A5` | The truth |
+| `--pk-segl-lys` | `#E2E9F7` | Truth row |
+| `--pk-asur` | `#0C7364` | Game master, GM decoy, focus ring |
+| `--pk-paa-gull` | `#1C2442` | Text on gull |
+| `--pk-paa-eik` | `#F4EEE2` | Text on eik |
+| `--rt-rosa` | `#FF4FA0` | Fluo pink: the main button and the second plate |
+| `--rt-rosa-blekk` | `#1C2442` | Text on rosa |
+| `--rt-blaa` | `#2D55A5` | Federal blue: the first plate, word card, rules |
+| `--rt-sol` | `#FFD23F` | Sun yellow: timer, leader |
+| `--rt-gran` | `#0C7364` | Spruce: the Chair |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 |  | `#2D55A5` | helt |
+| 2 |  | `#0C7364` | kløvd |
+| 3 |  | `#B8175A` | delt |
+| 4 |  | `#6C3FA0` | skrådelt |
+| 5 |  | `#A8450E` | skråkløvd |
+| 6 |  | `#1C2442` | kvadrert |
+| 7 |  | `#6F5B00` | sparre |
+| 8 |  | `#9E2A2A` | ginnet |
+
+Display: **Bricolage Grotesque** — Titles and the word, 800, printed as two offset plates. Body: **Atkinson Hyperlegible** — Everything read.
+
+Type scale, radius and stroke: inherited from protokoll.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#1C2442` | `gull` `#FFD23F` | 10.53 | 4.5 | ✓ |
+| `paaGull` `#1C2442` | `gullHover` `#FFDB66` | 11.28 | 4.5 | ✓ |
+| `paaGull` `#1C2442` | `gullTrykk` `#EDBE22` | 8.69 | 4.5 | ✓ |
+| `paaEik` `#F4EEE2` | `eik` `#2D55A5` | 6.15 | 4.5 | ✓ |
+| `paaEik` `#F4EEE2` | `eik2` `#244A93` | 7.34 | 4.5 | ✓ |
+| `eikDempet` `#D3DCF1` | `eik` `#2D55A5` | 5.17 | 4.5 | ✓ |
+| `eikDempet` `#D3DCF1` | `eik2` `#244A93` | 6.17 | 4.5 | ✓ |
+| `gull` `#FFD23F` | `eik` `#2D55A5` | 4.92 | 4.5 | ✓ |
+| `blekk` `#1C2442` | `papir` `#F4EEE2` | 13.17 | 4.5 | ✓ |
+| `blekk` `#1C2442` | `papirLys` `#FBF7EE` | 14.23 | 4.5 | ✓ |
+| `blekk` `#1C2442` | `papirLinje` `#E6DDCC` | 11.29 | 4.5 | ✓ |
+| `blekk` `#1C2442` | `gullLys` `#FFF1C2` | 13.48 | 4.5 | ✓ |
+| `blekk` `#1C2442` | `seglLys` `#E2E9F7` | 12.48 | 4.5 | ✓ |
+| `blekk2` `#4F5672` | `papir` `#F4EEE2` | 6.25 | 4.5 | ✓ |
+| `blekk2` `#4F5672` | `papirLys` `#FBF7EE` | 6.76 | 4.5 | ✓ |
+| `blekk2` `#4F5672` | `papirLinje` `#E6DDCC` | 5.36 | 4.5 | ✓ |
+| `blekk2` `#4F5672` | `gullLys` `#FFF1C2` | 6.40 | 4.5 | ✓ |
+| `blekk2` `#4F5672` | `seglLys` `#E2E9F7` | 5.93 | 4.5 | ✓ |
+| `segl` `#2D55A5` | `papir` `#F4EEE2` | 6.15 | 4.5 | ✓ |
+| `segl` `#2D55A5` | `papirLys` `#FBF7EE` | 6.65 | 4.5 | ✓ |
+| `segl` `#2D55A5` | `seglLys` `#E2E9F7` | 5.83 | 4.5 | ✓ |
+| `asur` `#0C7364` | `papir` `#F4EEE2` | 4.98 | 4.5 | ✓ |
+| `asur` `#0C7364` | `papirLys` `#FBF7EE` | 5.38 | 4.5 | ✓ |
+| `asur` `#0C7364` | `gullLys` `#FFF1C2` | 5.10 | 4.5 | ✓ |
+| `papirLys` `#FBF7EE` | `player1` `#2D55A5` | 6.65 | 4.5 | ✓ |
+| `papirLys` `#FBF7EE` | `player2` `#0C7364` | 5.38 | 4.5 | ✓ |
+| `papirLys` `#FBF7EE` | `player3` `#B8175A` | 5.94 | 4.5 | ✓ |
+| `papirLys` `#FBF7EE` | `player4` `#6C3FA0` | 6.88 | 4.5 | ✓ |
+| `papirLys` `#FBF7EE` | `player5` `#A8450E` | 5.58 | 4.5 | ✓ |
+| `papirLys` `#FBF7EE` | `player6` `#1C2442` | 14.23 | 4.5 | ✓ |
+| `papirLys` `#FBF7EE` | `player7` `#6F5B00` | 6.19 | 4.5 | ✓ |
+| `papirLys` `#FBF7EE` | `player8` `#9E2A2A` | 6.97 | 4.5 | ✓ |
+| `rosaBlekk` `#1C2442` | `rosa` `#FF4FA0` | 4.98 | 4.5 | ✓ |
+
+Non-text: gull on papir measures 1.25:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Print-run rhythm. The offset carries the meaning on its own, so no colour is needed to tell a lie from the truth. Reduced Motion: no shimmer, a static offset; the truth is in register.
+
+| Beat | Values | Note |
+|---|---|---|
+| `register` | duration 320ms, ease cubic-bezier(.2,.9,.3,1) | Both plates snap into register on the truth (13) |
+| `skjelv` | duration 1400ms, offset 5px, ease ease-in-out | Bluff plates drift 4–6 px apart while voting (11) |
+
+## Look: Hyttekveld / Cabin Night (`skins.hyttekveld`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="hyttekveld"]`; switched by `?skin=hyttekveld` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--hk-`. Source: .design/looks/spec.md §Hyttekveld.
+
+> A snowed-in cabin evening at the low table, playing for matchsticks by candlelight.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#F4F1EA` | Page ground |
+| `--pk-papir-lys` | `#FBF9F4` | Entries, ballot rows, inputs |
+| `--pk-papir-linje` | `#E4DED2` | Rules, sunken fills, disabled plates |
+| `--pk-blekk` | `#25211C` | Text, strikes, outlines |
+| `--pk-blekk2` | `#5B554D` | Secondary text |
+| `--pk-eik` | `#1F3550` | Home ground, secret card, handover |
+| `--pk-eik2` | `#2B4466` | Raised surface on eik |
+| `--pk-eik-dempet` | `#B8C5D7` | Secondary text on eik |
+| `--pk-gull` | `#F6C26B` | Your turn, lights, the accent on eik |
+| `--pk-gull-hover` | `#F8CE85` | Accent hover |
+| `--pk-gull-trykk` | `#E6AE52` | Accent pressed |
+| `--pk-gull-lys` | `#FBEBCB` | Holder band when it is you, selected ballot |
+| `--pk-segl` | `#2F5446` | The truth |
+| `--pk-segl-lys` | `#E3ECE4` | Truth row |
+| `--pk-asur` | `#A3302A` | Game master, GM decoy, focus ring |
+| `--pk-paa-gull` | `#25211C` | Text on gull |
+| `--pk-paa-eik` | `#F4F1EA` | Text on eik |
+| `--hk-ull` | `#B5352F` | Wool red: the main button, the knit band |
+| `--hk-ull-blekk` | `#FBF9F4` | Text on ull |
+| `--hk-havre` | `#E9E2D3` | Oat: a bluff once it is found out |
+| `--hk-fyrstikk` | `#C9A06A` | Matchstick wood |
+| `--hk-fyrstikk-hode` | `#A3302A` | Matchstick head |
+| `--hk-sno` | `#FFFFFF` | Snowflakes on Home |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 |  | `#A3302A` | helt |
+| 2 |  | `#2F5446` | kløvd |
+| 3 |  | `#1F3550` | delt |
+| 4 |  | `#7A4B2A` | skrådelt |
+| 5 |  | `#5B3F6E` | skråkløvd |
+| 6 |  | `#4C5B2E` | kvadrert |
+| 7 |  | `#76570F` | sparre |
+| 8 |  | `#3B4A55` | ginnet |
+
+Display: **Fraunces** — The word, titles and scores, with the soft axis on. Body: **Figtree** — Everything read; 400 and 700, the weights Protokoll asks for.
+
+Type scale, radius and stroke: inherited from protokoll.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#25211C` | `gull` `#F6C26B` | 9.79 | 4.5 | ✓ |
+| `paaGull` `#25211C` | `gullHover` `#F8CE85` | 10.78 | 4.5 | ✓ |
+| `paaGull` `#25211C` | `gullTrykk` `#E6AE52` | 8.03 | 4.5 | ✓ |
+| `paaEik` `#F4F1EA` | `eik` `#1F3550` | 11.06 | 4.5 | ✓ |
+| `paaEik` `#F4F1EA` | `eik2` `#2B4466` | 8.78 | 4.5 | ✓ |
+| `eikDempet` `#B8C5D7` | `eik` `#1F3550` | 7.13 | 4.5 | ✓ |
+| `eikDempet` `#B8C5D7` | `eik2` `#2B4466` | 5.66 | 4.5 | ✓ |
+| `gull` `#F6C26B` | `eik` `#1F3550` | 7.63 | 4.5 | ✓ |
+| `blekk` `#25211C` | `papir` `#F4F1EA` | 14.18 | 4.5 | ✓ |
+| `blekk` `#25211C` | `papirLys` `#FBF9F4` | 15.20 | 4.5 | ✓ |
+| `blekk` `#25211C` | `papirLinje` `#E4DED2` | 11.94 | 4.5 | ✓ |
+| `blekk` `#25211C` | `gullLys` `#FBEBCB` | 13.59 | 4.5 | ✓ |
+| `blekk` `#25211C` | `seglLys` `#E3ECE4` | 13.24 | 4.5 | ✓ |
+| `blekk2` `#5B554D` | `papir` `#F4F1EA` | 6.53 | 4.5 | ✓ |
+| `blekk2` `#5B554D` | `papirLys` `#FBF9F4` | 7.00 | 4.5 | ✓ |
+| `blekk2` `#5B554D` | `papirLinje` `#E4DED2` | 5.50 | 4.5 | ✓ |
+| `blekk2` `#5B554D` | `gullLys` `#FBEBCB` | 6.26 | 4.5 | ✓ |
+| `blekk2` `#5B554D` | `seglLys` `#E3ECE4` | 6.10 | 4.5 | ✓ |
+| `segl` `#2F5446` | `papir` `#F4F1EA` | 7.51 | 4.5 | ✓ |
+| `segl` `#2F5446` | `papirLys` `#FBF9F4` | 8.06 | 4.5 | ✓ |
+| `segl` `#2F5446` | `seglLys` `#E3ECE4` | 7.02 | 4.5 | ✓ |
+| `asur` `#A3302A` | `papir` `#F4F1EA` | 6.18 | 4.5 | ✓ |
+| `asur` `#A3302A` | `papirLys` `#FBF9F4` | 6.62 | 4.5 | ✓ |
+| `asur` `#A3302A` | `gullLys` `#FBEBCB` | 5.92 | 4.5 | ✓ |
+| `papirLys` `#FBF9F4` | `player1` `#A3302A` | 6.62 | 4.5 | ✓ |
+| `papirLys` `#FBF9F4` | `player2` `#2F5446` | 8.06 | 4.5 | ✓ |
+| `papirLys` `#FBF9F4` | `player3` `#1F3550` | 11.86 | 4.5 | ✓ |
+| `papirLys` `#FBF9F4` | `player4` `#7A4B2A` | 6.96 | 4.5 | ✓ |
+| `papirLys` `#FBF9F4` | `player5` `#5B3F6E` | 8.38 | 4.5 | ✓ |
+| `papirLys` `#FBF9F4` | `player6` `#4C5B2E` | 7.02 | 4.5 | ✓ |
+| `papirLys` `#FBF9F4` | `player7` `#76570F` | 6.36 | 4.5 | ✓ |
+| `papirLys` `#FBF9F4` | `player8` `#3B4A55` | 8.69 | 4.5 | ✓ |
+| `ullBlekk` `#FBF9F4` | `ull` `#B5352F` | 5.68 | 4.5 | ✓ |
+| `blekk` `#25211C` | `havre` `#E9E2D3` | 12.40 | 4.5 | ✓ |
+
+Non-text: gull on papir measures 1.45:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Soft springs, slow snow. Reduced Motion: still snow, matchsticks appear at once, the star simply shows.
+
+| Beat | Values | Note |
+|---|---|---|
+| `stjerne` | duration 460ms, ease cubic-bezier(.34,1.4,.64,1) | The knitted star settles on the truth (13) |
+| `snoe` | duration 16000ms | One snowfall cycle on Home |
+| `fyrstikk` | duration 240ms, ease cubic-bezier(.3,.7,.4,1) | A matchstick laid down per point (14) |

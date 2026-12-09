@@ -120,8 +120,8 @@
 [data-skin="protokoll"] .btn {
   display: flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 56px; padding: 14px 18px;
-  background: var(--pk-gull); color: var(--pk-blekk);
-  border: var(--pk-stroke-gold) solid var(--pk-blekk); border-radius: var(--pk-radius-button);
+  background: var(--pk-gull); color: var(--pk-paa-gull);
+  border: var(--pk-stroke-gold) solid var(--pk-paa-gull); border-radius: var(--pk-radius-button);
   box-shadow: none; opacity: 1;
   font-family: var(--pk-font-body); font-size: var(--pk-type-button-size); font-weight: var(--pk-type-button-weight); letter-spacing: 0;
   transition: transform var(--pk-motion-trykket-duration) ease-out, background-color var(--pk-motion-trykket-color-duration) ease-out;
@@ -136,7 +136,7 @@
 [data-skin="protokoll"] .btn:active:not(:disabled) {
   transform: translateY(var(--pk-motion-trykket-translate)); background: var(--pk-gull-trykk); opacity: 1;
 }
-[data-skin="protokoll"] .btn.gm { background: var(--pk-gull); color: var(--pk-blekk); }
+[data-skin="protokoll"] .btn.gm { background: var(--pk-gull); color: var(--pk-paa-gull); }
 [data-skin="protokoll"] .btn:disabled,
 [data-skin="protokoll"] .btn.secondary:disabled,
 [data-skin="protokoll"] .btn.gm:disabled {
@@ -170,7 +170,7 @@
 [data-skin="protokoll"] .modebtn small { color: var(--pk-blekk2); font-size: 15px; }
 [data-skin="protokoll"] .phoneico { border-color: var(--pk-blekk2); }
 [data-skin="protokoll"] .phoneico::after { background: var(--pk-blekk2); }
-[data-skin="protokoll"] .phoneico.p2 { background: var(--pk-gull); border-color: var(--pk-blekk); }
+[data-skin="protokoll"] .phoneico.p2 { background: var(--pk-gull); border-color: var(--pk-paa-gull); }
 
 /* ================================================================
    Inputs
@@ -197,7 +197,7 @@
 [data-skin="protokoll"] .card .eyebrow { color: var(--pk-blekk2); }
 /* The secret (08): an oak plate inside the paper — "Lukket møte" in miniature. */
 [data-skin="protokoll"] .card.secret {
-  background: var(--pk-eik); color: var(--pk-papir);
+  background: var(--pk-eik); color: var(--pk-paa-eik);
   border: var(--pk-stroke-gold) dashed var(--pk-eik-dempet);
 }
 [data-skin="protokoll"] .card.secret b,
@@ -479,13 +479,13 @@
 [data-skin="protokoll"] .pt.truth { color: var(--pk-segl); border-color: var(--pk-segl); background: var(--pk-segl-lys); }
 [data-skin="protokoll"] .pt.bluff { color: var(--pk-blekk); }
 [data-skin="protokoll"] .pt.gm { color: var(--pk-asur); border: var(--pk-stroke-gold) dashed var(--pk-asur); background: var(--pk-papir-lys); }
-[data-skin="protokoll"] .pt.gold { background: var(--pk-gull); color: var(--pk-blekk); }
+[data-skin="protokoll"] .pt.gold { background: var(--pk-gull); color: var(--pk-paa-gull); }
 
 /* Scorelines (14, 16, 19) */
 [data-skin="protokoll"] .scoreline { border-bottom: var(--pk-stroke-hair) solid var(--pk-papir-linje); font-weight: 700; }
 [data-skin="protokoll"] .scoreline > span:first-child { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 [data-skin="protokoll"] .scoreline b {
-  background: var(--pk-gull); color: var(--pk-blekk); border: var(--pk-stroke-gold) solid var(--pk-blekk); border-radius: var(--pk-radius-chip);
+  background: var(--pk-gull); color: var(--pk-paa-gull); border: var(--pk-stroke-gold) solid var(--pk-paa-gull); border-radius: var(--pk-radius-chip);
 }
 [data-skin="protokoll"] .standings .scoreline.win { background: var(--pk-gull-lys); border-radius: var(--pk-radius-plate); padding-inline: 8px; }
 /* Pawns take the tincture through --color-player-N; the initial stays paper. */
@@ -496,12 +496,12 @@
    ================================================================ */
 [data-skin="protokoll"] body[data-pk-screen="HOME"] {
   background: repeating-linear-gradient(90deg, transparent 0 37px, var(--pk-eik2) 37px 38px), var(--pk-eik);
-  color: var(--pk-papir);
+  color: var(--pk-paa-eik);
 }
 [data-skin="protokoll"] body[data-pk-screen="HOME"] #app { background: none; }
-[data-skin="protokoll"] body[data-pk-screen="HOME"] .brand { color: var(--pk-papir); }
+[data-skin="protokoll"] body[data-pk-screen="HOME"] .brand { color: var(--pk-paa-eik); }
 [data-skin="protokoll"] body[data-pk-screen="HOME"] .brand .small { color: var(--pk-eik-dempet); }
-[data-skin="protokoll"] body[data-pk-screen="HOME"] .iconbtn { background: var(--pk-eik); color: var(--pk-papir); border-color: var(--pk-eik-dempet); }
+[data-skin="protokoll"] body[data-pk-screen="HOME"] .iconbtn { background: var(--pk-eik); color: var(--pk-paa-eik); border-color: var(--pk-eik-dempet); }
 [data-skin="protokoll"] body[data-pk-screen="HOME"] .iconbtn:hover { background: var(--pk-eik2); }
 [data-skin="protokoll"] .home-lang { max-width: 240px; }
 [data-skin="protokoll"] .home-lang button { background: transparent; color: var(--pk-eik-dempet); border-color: var(--pk-eik-dempet); }
@@ -515,17 +515,17 @@
           mask: var(--pk-mask-urne) center / contain no-repeat;
 }
 [data-skin="protokoll"] .pk-hero { gap: 2px; }
-[data-skin="protokoll"] .pk-hero .hero-title { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--pk-papir); }
+[data-skin="protokoll"] .pk-hero .hero-title { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--pk-paa-eik); }
 [data-skin="protokoll"] .pk-hero .pk-hero-mark { flex: none; }
 [data-skin="protokoll"] .pk-hero .hero-title > span { white-space: nowrap; font-size: min(1em, 14vw); }
 [data-skin="protokoll"] .pk-tagline { margin: 4px 0 6px; font-family: var(--pk-font-display); font-size: 24px; line-height: 1.2; color: var(--pk-gull); }
 [data-skin="protokoll"] .pk-hero .sub { color: var(--pk-eik-dempet); font-size: 17px; max-width: 30ch; }
-[data-skin="protokoll"] body[data-pk-screen="HOME"] .btn.secondary { color: var(--pk-papir); border-color: var(--pk-eik-dempet); }
+[data-skin="protokoll"] body[data-pk-screen="HOME"] .btn.secondary { color: var(--pk-paa-eik); border-color: var(--pk-eik-dempet); }
 [data-skin="protokoll"] body[data-pk-screen="HOME"] .btn.secondary:hover { background: var(--pk-eik2); }
 [data-skin="protokoll"] body[data-pk-screen="HOME"] .linkbtn {
-  color: var(--pk-papir); text-decoration-color: var(--pk-gull); text-decoration-thickness: var(--pk-stroke-gold); margin-top: 0;
+  color: var(--pk-paa-eik); text-decoration-color: var(--pk-gull); text-decoration-thickness: var(--pk-stroke-gold); margin-top: 0;
 }
-[data-skin="protokoll"] body[data-pk-screen="HOME"] .ratingpill { background: var(--pk-eik2); color: var(--pk-papir); border-color: var(--pk-eik-dempet); }
+[data-skin="protokoll"] body[data-pk-screen="HOME"] .ratingpill { background: var(--pk-eik2); color: var(--pk-paa-eik); border-color: var(--pk-eik-dempet); }
 /* Home and About keep the shield on its own ground: no classic plate behind it. */
 [data-skin="protokoll"] .home-badge { width: auto; height: auto; background: none; border-radius: 0; }
 [data-skin="protokoll"] .home-badge .logo { width: auto; }
@@ -537,17 +537,17 @@
 
 [data-skin="protokoll"] .handover {
   background: repeating-linear-gradient(90deg, transparent 0 37px, var(--pk-eik2) 37px 38px), var(--pk-eik);
-  color: var(--pk-papir);
+  color: var(--pk-paa-eik);
 }
 [data-skin="protokoll"] .handover h1 { color: var(--pk-gull) !important; display: flex; justify-content: center; }
-[data-skin="protokoll"] .handover h2 { color: var(--pk-papir); }
+[data-skin="protokoll"] .handover h2 { color: var(--pk-paa-eik); }
 [data-skin="protokoll"] .handover .sub { color: var(--pk-eik-dempet); }
-[data-skin="protokoll"] .handover .btn.secondary { color: var(--pk-papir); border-color: var(--pk-eik-dempet); }
+[data-skin="protokoll"] .handover .btn.secondary { color: var(--pk-paa-eik); border-color: var(--pk-eik-dempet); }
 [data-skin="protokoll"] .holdbtn {
   background: conic-gradient(var(--pk-gull) calc(var(--p, 0) * 1%), var(--pk-eik2) 0);
-  color: var(--pk-blekk); font-family: var(--pk-font-body);
+  color: var(--pk-paa-gull); font-family: var(--pk-font-body);
 }
-[data-skin="protokoll"] .holdbtn .inner { background: var(--pk-gull); border: var(--pk-stroke-gold) solid var(--pk-blekk); }
+[data-skin="protokoll"] .holdbtn .inner { background: var(--pk-gull); border: var(--pk-stroke-gold) solid var(--pk-paa-gull); }
 
 /* ================================================================
    Sideskift — the main column crossfades in and rises 8 px
@@ -597,7 +597,7 @@
 [data-skin="protokoll"] .pk-intro-skip {
   position: absolute; top: calc(env(safe-area-inset-top, 0px) + 16px); right: max(16px, env(safe-area-inset-right, 0px));
   min-height: 44px; padding: 0 18px; border-radius: var(--pk-radius-chip);
-  background: var(--pk-eik); color: var(--pk-papir); border: var(--pk-stroke-gold, 1.5px) solid var(--pk-eik-dempet);
+  background: var(--pk-eik); color: var(--pk-paa-eik); border: var(--pk-stroke-gold, 1.5px) solid var(--pk-eik-dempet);
   font: 700 15px var(--pk-font-body); cursor: pointer;
 }
 [data-skin="protokoll"] .pk-intro-skip:focus-visible { outline: 3px solid var(--pk-gull); outline-offset: 3px; }
@@ -605,8 +605,8 @@
 [data-skin="protokoll"] .pk-intro-play {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 24px;
-  border-radius: var(--pk-radius-chip); background: var(--pk-gull); color: var(--pk-blekk);
-  border: var(--pk-stroke-gold, 1.5px) solid var(--pk-blekk); font: 700 17px var(--pk-font-body); cursor: pointer; white-space: nowrap;
+  border-radius: var(--pk-radius-chip); background: var(--pk-gull); color: var(--pk-paa-gull);
+  border: var(--pk-stroke-gold, 1.5px) solid var(--pk-paa-gull); font: 700 17px var(--pk-font-body); cursor: pointer; white-space: nowrap;
 }
 [data-skin="protokoll"] .pk-intro-play[hidden] { display: none; }
 [data-skin="protokoll"] .pk-intro-play:focus-visible { outline: 3px solid var(--pk-papir); outline-offset: 3px; }
@@ -637,7 +637,7 @@
 [data-skin="protokoll"] .ts .ts-pool { fill: var(--pk-eik2); }
 [data-skin="protokoll"] .ts .ts-under { fill: var(--pk-papir-linje); }
 [data-skin="protokoll"] .ts .ts-gavel { stroke: var(--pk-gull); stroke-width: 2; fill: none; stroke-linecap: round; }
-[data-skin="protokoll"] .ts .ts-name { fill: var(--pk-papir); font: 700 11px var(--pk-font-body); }
+[data-skin="protokoll"] .ts .ts-name { fill: var(--pk-paa-eik); font: 700 11px var(--pk-font-body); }
 [data-skin="protokoll"] .ts-st-gm .ts-line:first-child { stroke: var(--pk-asur); stroke-width: 2.4; }
 
 [data-skin="protokoll"] .ts-tablewrap { position: relative; margin: 16px auto 0; width: 100%; max-width: 440px; }  /* right under the clock: no stranded gap */
@@ -717,7 +717,7 @@
 [data-skin="protokoll"] .t3-l { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 [data-skin="protokoll"] .t3-p { position: absolute; transform: translateX(-50%); width: auto; display: block; }
 [data-skin="protokoll"] .t3-over { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-[data-skin="protokoll"] .t3-name { fill: var(--pk-papir); font: 700 24px var(--pk-font-body); paint-order: stroke; stroke: var(--pk-eik); stroke-width: 6px; stroke-linejoin: round; }
+[data-skin="protokoll"] .t3-name { fill: var(--pk-paa-eik); font: 700 24px var(--pk-font-body); paint-order: stroke; stroke: var(--pk-eik); stroke-width: 6px; stroke-linejoin: round; }
 [data-skin="protokoll"] .t3-slip { fill: var(--pk-papir-lys); stroke: var(--pk-blekk); stroke-width: 2; stroke-linejoin: round; }
 [data-skin="protokoll"] .t3-gavel { fill: none; stroke: var(--pk-gull); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 [data-skin="protokoll"] .t3-bubble { fill: var(--pk-papir-lys); stroke: var(--pk-blekk); stroke-width: 2.4; }
