@@ -755,7 +755,7 @@ SCREENS.RULES = () => {
    ${[1, 2, 3, 4, 5, 6].map((n) => `
      <div class="step">
        <span class="step-n">${n}</span>
-       <span class="step-b"><b>${t("rulesStep" + n + "t")}</b><small>${t("rulesStep" + n + "b")}</small></span>
+       <span class="step-b"><b>${t("rulesStep" + n + "t" + (n === 6 && tavleExpected() ? "Tavle" : ""))}</b><small>${t("rulesStep" + n + "b" + (n === 6 && tavleExpected() ? "Tavle" : ""))}</small></span>
      </div>`).join("")}
    <div class="badge-demo" aria-hidden="true">
      ${[1, 2, 3].map((n) => badge({ color: "var(--color-player-2)", notch: n, name: "M" })).join("")}
