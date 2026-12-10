@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 10);
+  assert.equal(LK_STYLES.length, 11);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -48,6 +48,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinSvarthvitt, "Black & White");
   assert.equal(STR.nb.skinKryssord, "Kryssord");
   assert.equal(STR.en.skinKryssord, "Crossword");
+  assert.equal(STR.nb.skinSnakkeboble, "Snakkeboble");
+  assert.equal(STR.en.skinSnakkeboble, "Speech Bubble");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -378,4 +380,48 @@ test("Kryssord: the word in answer squares, every definition in the same clue ce
   const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(rm, /\.ts-sketchwrap\) \.word::after \{ display: none; \}/, "Reduced Motion: the letters are simply there");
   assert.match(rm, /\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the ring is simply there");
+});
+
+test("Snakkeboble: every definition speaks in the same balloon; only the truth turns into the narrator's caption", () => {
+  const sk = TOKENS.skins.snakkeboble;
+  assert.equal(sk.meta.ownPrefix, "sb");
+  assert.match(sk.type.display.cssStack, /^'Snakkeboble Lettering', 'Shantell Sans'/);
+  assert.match(sk.type.body.cssStack, /^'Atkinson Hyperlegible'/, "the interface stays in the bundled Atkinson");
+  assert.match(TOKENS_CSS, /--pk-radius-boble: 26px/);
+  const css = readFileSync(lookCss("snakkeboble"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }));
+  const bare = (s) => s.replace(/\[data-[^\]]+\]\s*/g, "");
+  // 11: a ballot rule leans on the row, the voter's own pick and their own slip, never on the answer or its order
+  for (const r of rules) for (const s of r.sels.filter((x) => x.includes("pk-ballot"))) {
+    assert.doesNotMatch(s, /nth-|first-|last-|only-/, `a ballot varies by position: ${s}`);
+    const rest = bare(s).replace(/:is\(\.pk-ballot(:not\(\.own\))?, \.pk-ent\)|:is\(\.pk-ballot-txt, \.pk-ent-txt\)|\.pk-ballot|:not\(\.own\)|\.own|\.sel|\.stagger|:hover|::before|::after|\.pk-box|\s/g, "");
+    assert.equal(rest, "", `ballot selector leans on more than the row: ${s}`);
+    assert.doesNotMatch(r.body, /tekstboks|segl/, `a ballot rule carries the truth's caption: ${s}`);
+  }
+  // every definition on 11 and 13 is the same balloon, with the same tail
+  const balloon = rules.find((r) => r.sels.some((s) => bare(s) === ":is(.pk-ballot, .pk-ent)"));
+  assert.match(balloon.body, /border-radius: var\(--pk-radius-boble\)/);
+  assert.ok(rules.some((r) => r.sels.some((s) => bare(s) === ":is(.pk-ballot:not(.own), .pk-ent)::before") && /clip-path/.test(r.body)), "the tail");
+  // caption yellow is the narrator's voice: titles, the turn band, the handover line and the truth, nothing else
+  for (const r of rules.filter((x) => /--sb-tekstboks\)/.test(x.body))) for (const s of r.sels) {
+    assert.match(bare(s), /^(h2:not\(\.handover h2\)|\.pk-band(\.me)?|\.handover h2|\.pk-ent\.truth)$/, `caption yellow outside the narrator: ${s}`);
+  }
+  // 13: at rest the truth has no tail; the lies keep theirs; the game master's fake is a dashed whisper
+  for (const r of rules.filter((x) => /scaleY\(0\)/.test(x.body))) for (const s of r.sels) assert.match(bare(s), /^\.pk-ent\.truth::(before|after)$/);
+  const truth = rules.find((r) => r.sels.some((s) => bare(s) === ".pk-ent.truth"));
+  assert.match(truth.body, /--sb-fyll: var\(--sb-tekstboks\)/);
+  assert.match(truth.body, /border-radius: 0/);
+  assert.match(css, /\.pk-ent\.decoy \{ border: var\(--pk-stroke-hair\) dashed var\(--sb-strek\); \}/);
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+  // the morph (balloon to caption, tail drawn up) runs only on the arriving truth, after Protokoll's rise
+  for (const r of rules.filter((x) => /sb-tekstboks |sb-hale/.test(x.body))) for (const s of r.sels) {
+    assert.match(bare(s), /^\.pk-ent\.truth\.enter(::before|::after)?$/, `the morph outside the truth: ${s}`);
+  }
+  assert.match(css, /sb-tekstboks var\(--sb-motion-tekstboks-duration\) var\(--sb-motion-tekstboks-ease\) var\(--pk-motion-strykningen-duration\) backwards/);
+  // the pop that brings the balloons onto the ballot is the same for every ballot
+  const pop = rules.find((r) => /sb-pop/.test(r.body));
+  assert.deepEqual(pop.sels.map(bare), [".pk-ballot.stagger"]);
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /\.pk-ballot\.stagger \{ animation: none; opacity: 1; \}/, "Reduced Motion: the balloons are simply there");
+  assert.match(rm, /\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the caption is simply there");
 });

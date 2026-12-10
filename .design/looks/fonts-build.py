@@ -54,6 +54,8 @@ LOOKS = {
    ("IBM Plex Sans Condensed", "normal", "400", "IBMPlexSansCondensed-normal-400.woff2", {}),
    ("IBM Plex Sans Condensed", "normal", "700", "IBMPlexSansCondensed-normal-700.woff2", {}),
    ("IBM Plex Mono", "normal", "100 900", "IBMPlexMono-normal-600.woff2", {})]),
+ "snakkeboble": ("Shantell Sans pinned at weight 600, informality 40, bounce 0 and spacing 0, served as 'Snakkeboble Lettering' for any weight so every title, letter, balloon and caption gets the one lettering cut; the interface stays in Atkinson Hyperlegible from protokoll-fonts.css", [
+   ("Snakkeboble Lettering", "normal", "100 900", "ShantellSans-normal-var.woff2", {"wght":600,"INFM":40,"BNCE":0,"SPAC":0})]),
 }
 for look, (desc, faces) in LOOKS.items():
     if ONLY and look not in ONLY: continue

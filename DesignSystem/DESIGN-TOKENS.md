@@ -1174,3 +1174,104 @@ Two beats, both in the solver's hand. The word fills in one square at a time whe
 |---|---|---|
 | `fyll` | duration 70ms, ease linear | Per letter: the word fills its squares one at a time, steps(var(--len)) over --len × 70 ms (09) |
 | `ring` | duration 560ms, ease cubic-bezier(0.3, 0.1, 0.2, 1) | The ballpoint draws its loop around the truth, quick to start and slowing to close, after the truth has risen (13) |
+
+## Look: Snakkeboble / Speech Bubble (`skins.snakkeboble`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="snakkeboble"]`; switched by `?skin=snakkeboble` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--sb-`. Source: .design/looks/spec.md §Snakkeboble.
+
+> A comic page in clear line. Players speak in speech balloons, which can lie; the game speaks only in yellow caption boxes, the narrator's voice, which states facts. On the reveal the truth's balloon loses its tail, squares its corners and turns caption yellow: it was the narrator's line all along.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#FFFCF2` | Page ground: the album's paper |
+| `--pk-papir-lys` | `#FFFFFF` | Balloons, entries, inputs |
+| `--pk-papir-linje` | `#E4DECF` | Gutters, sunken fills, disabled plates |
+| `--pk-blekk` | `#151515` | The one ink: text and every outline, one line weight |
+| `--pk-blekk2` | `#4A463F` | Secondary text |
+| `--pk-eik` | `#151515` | The black panel: home ground, secret card, handover |
+| `--pk-eik2` | `#2C2C2C` | Raised surface on the black panel |
+| `--pk-eik-dempet` | `#BFB8A8` | Secondary text on the black panel |
+| `--pk-gull` | `#FFD93D` | Caption yellow at full strength: the accent on the black panel and the shields' partitions (on paper the main button is the flat red, redrawn in look-snakkeboble.css) |
+| `--pk-gull-hover` | `#FFE266` | Accent hover |
+| `--pk-gull-trykk` | `#F2C813` | Accent pressed |
+| `--pk-gull-lys` | `#FFF0A8` | Holder band when it is you, the board's leader |
+| `--pk-segl` | `#1D4F9C` | The truth's words: «Sant» and its tally, in the clear-line blue |
+| `--pk-segl-lys` | `#E7EEF9` | Faint blue wash, unused by the reveal (the truth turns caption yellow) |
+| `--pk-asur` | `#151515` | Game master, GM decoy, focus ring: the same ink, the narrator's own hand |
+| `--pk-paa-gull` | `#151515` | Text on gull |
+| `--pk-paa-eik` | `#FFFFFF` | Text on eik |
+| `--sb-boble` | `#FFFFFF` | A speech balloon: every definition on 11 and 13, the answer field on 09 |
+| `--sb-strek` | `#151515` | The clear line: balloon outlines, tails, panel borders |
+| `--sb-tekstboks` | `#FFD93D` | The caption box, the narrator's voice: screen titles and, on the reveal, the truth |
+| `--sb-rod` | `#D22A22` | The main button on paper: flat red, the one loud colour |
+| `--sb-rod-blekk` | `#FFFFFF` | Text on rod |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | Blå | `#1D4F9C` | helt |
+| 2 | Rød | `#C8261E` | kløvd |
+| 3 | Grønn | `#1D7A3B` | delt |
+| 4 | Fiolett | `#6B3FA0` | skrådelt |
+| 5 | Oransje | `#AD4A00` | skråkløvd |
+| 6 | Svart | `#222222` | kvadrert |
+| 7 | Petrol | `#00707C` | sparre |
+| 8 | Magenta | `#B0175E` | ginnet |
+
+Display: **Shantell Sans** — The lettering: one static cut (weight 600, a little informal) for titles, the word, letters and every balloon and caption. Nothing else is lettered. Body: **Atkinson Hyperlegible** — The interface; 400 and 700.
+
+Radius: plate 0 px · button 0 px · chip 999 px · boble 26 px. Stroke: hair 2 px · gold 2 px.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#151515` | `gull` `#FFD93D` | 13.26 | 4.5 | ✓ |
+| `paaGull` `#151515` | `gullHover` `#FFE266` | 14.19 | 4.5 | ✓ |
+| `paaGull` `#151515` | `gullTrykk` `#F2C813` | 11.35 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik` `#151515` | 18.26 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik2` `#2C2C2C` | 13.97 | 4.5 | ✓ |
+| `eikDempet` `#BFB8A8` | `eik` `#151515` | 9.25 | 4.5 | ✓ |
+| `eikDempet` `#BFB8A8` | `eik2` `#2C2C2C` | 7.07 | 4.5 | ✓ |
+| `gull` `#FFD93D` | `eik` `#151515` | 13.26 | 4.5 | ✓ |
+| `blekk` `#151515` | `papir` `#FFFCF2` | 17.79 | 4.5 | ✓ |
+| `blekk` `#151515` | `papirLys` `#FFFFFF` | 18.26 | 4.5 | ✓ |
+| `blekk` `#151515` | `papirLinje` `#E4DECF` | 13.61 | 4.5 | ✓ |
+| `blekk` `#151515` | `gullLys` `#FFF0A8` | 15.90 | 4.5 | ✓ |
+| `blekk` `#151515` | `seglLys` `#E7EEF9` | 15.65 | 4.5 | ✓ |
+| `blekk2` `#4A463F` | `papir` `#FFFCF2` | 9.14 | 4.5 | ✓ |
+| `blekk2` `#4A463F` | `papirLys` `#FFFFFF` | 9.38 | 4.5 | ✓ |
+| `blekk2` `#4A463F` | `gullLys` `#FFF0A8` | 8.16 | 4.5 | ✓ |
+| `blekk2` `#4A463F` | `tekstboks` `#FFD93D` | 6.81 | 4.5 | ✓ |
+| `segl` `#1D4F9C` | `papir` `#FFFCF2` | 7.72 | 4.5 | ✓ |
+| `segl` `#1D4F9C` | `papirLys` `#FFFFFF` | 7.92 | 4.5 | ✓ |
+| `segl` `#1D4F9C` | `seglLys` `#E7EEF9` | 6.79 | 4.5 | ✓ |
+| `segl` `#1D4F9C` | `gullLys` `#FFF0A8` | 6.90 | 4.5 | ✓ |
+| `segl` `#1D4F9C` | `tekstboks` `#FFD93D` | 5.75 | 4.5 | ✓ |
+| `asur` `#151515` | `papir` `#FFFCF2` | 17.79 | 4.5 | ✓ |
+| `asur` `#151515` | `papirLys` `#FFFFFF` | 18.26 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player1` `#1D4F9C` | 7.92 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player2` `#C8261E` | 5.60 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player3` `#1D7A3B` | 5.39 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player4` `#6B3FA0` | 7.38 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player5` `#AD4A00` | 5.59 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player6` `#222222` | 15.91 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player7` `#00707C` | 5.82 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player8` `#B0175E` | 6.71 | 4.5 | ✓ |
+| `strek` `#151515` | `papir` `#FFFCF2` | 17.79 | 3 | ✓ |
+| `strek` `#151515` | `boble` `#FFFFFF` | 18.26 | 4.5 | ✓ |
+| `strek` `#151515` | `tekstboks` `#FFD93D` | 13.26 | 4.5 | ✓ |
+| `blekk` `#151515` | `boble` `#FFFFFF` | 18.26 | 4.5 | ✓ |
+| `blekk` `#151515` | `tekstboks` `#FFD93D` | 13.26 | 4.5 | ✓ |
+| `rod` `#D22A22` | `papir` `#FFFCF2` | 5.00 | 3 | ✓ |
+| `rodBlekk` `#FFFFFF` | `rod` `#D22A22` | 5.13 | 4.5 | ✓ |
+
+Non-text: gull on papir measures 1.34:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Two beats, both a comic's. The balloons pop onto the ballot (11), and on the reveal the truth's balloon squares into a caption box (13). Reduced Motion: the balloons and the caption are simply there.
+
+| Beat | Values | Note |
+|---|---|---|
+| `pop` | duration 300ms, ease cubic-bezier(0.34, 1.56, 0.64, 1) | A balloon pops in with a small overshoot, staggered like the base rise (11) |
+| `tekstboks` | duration 280ms, ease cubic-bezier(0.34, 1.4, 0.64, 1) | The truth's tail retracts, its corners square and the fill turns caption yellow, after it has risen (13) |

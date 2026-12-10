@@ -160,6 +160,7 @@ export const STR = {
     skinUtslag: "Utslag",
     skinSvarthvitt: "Svart på hvitt",
     skinKryssord: "Kryssord",
+    skinSnakkeboble: "Snakkeboble",
     verdictStruck: "Løgn", verdictCarried: "Sant", stampLie: "LØGN",
     fooled: (n) => `villedet ${n}`, foundIt: "så den",
     privateMeeting: "Lukket møte",
@@ -216,7 +217,7 @@ export const STR = {
     introWatch: "Se filmen", introPlay: "Spill av filmen",
     introLabel: "Intro: fire spillere, én sannhet",
     ownProposal: "Ditt svar",
-    aboutCreditsSkin: "Skrift, animasjon og lyd: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces, Figtree, Archivo, Instrument Serif, Instrument Sans, Hanken Grotesk, IBM Plex Sans Condensed og IBM Plex Mono (OFL), lottie-web (MIT), Kenney (CC0).",
+    aboutCreditsSkin: "Skrift, animasjon og lyd: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces, Figtree, Archivo, Instrument Serif, Instrument Sans, Hanken Grotesk, IBM Plex Sans Condensed, IBM Plex Mono og Shantell Sans (OFL), lottie-web (MIT), Kenney (CC0).",
   },
   en: {
     // A translation of "Lurendreier" (renamed 2026-12-07 from Ordføreren, whose
@@ -371,6 +372,7 @@ export const STR = {
     skinUtslag: "Needle",
     skinSvarthvitt: "Black & White",
     skinKryssord: "Crossword",
+    skinSnakkeboble: "Speech Bubble",
     verdictStruck: "Lie", verdictCarried: "True", stampLie: "LIE",
     fooled: (n) => `misled ${n}`, foundIt: "saw it",
     privateMeeting: "Closed session",
@@ -427,7 +429,7 @@ export const STR = {
     introWatch: "Watch the film", introPlay: "Play the film",
     introLabel: "Intro: four players, one truth",
     ownProposal: "Your answer",
-    aboutCreditsSkin: "Fonts, animation and audio: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces, Figtree, Archivo, Instrument Serif, Instrument Sans, Hanken Grotesk, IBM Plex Sans Condensed and IBM Plex Mono (OFL), lottie-web (MIT), Kenney (CC0).",
+    aboutCreditsSkin: "Fonts, animation and audio: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces, Figtree, Archivo, Instrument Serif, Instrument Sans, Hanken Grotesk, IBM Plex Sans Condensed, IBM Plex Mono and Shantell Sans (OFL), lottie-web (MIT), Kenney (CC0).",
   },
 };
 

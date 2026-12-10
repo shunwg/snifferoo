@@ -1,0 +1,158 @@
+/* look-snakkeboble.css — Snakkeboble / Speech Bubble, a look on Protokoll's structure (.design/looks/spec.md §Snakkeboble).
+ *
+ * A comic page in clear line: one ink, one line weight, flat colour, no hatching. In a comic a speech balloon is
+ * what a character says, and a character can lie; the yellow caption box is the narrator, and the narrator states
+ * facts. So the players speak in balloons (every definition, the answer you are writing) and the game speaks in
+ * caption boxes (screen titles, the band that tells you whose turn it is, the handover). On the reveal the truth's
+ * balloon loses its tail, squares its corners and turns caption yellow: it was the narrator's line all along.
+ * The lies stay balloons; the game master's fake is the dashed balloon a comic uses for a whisper.
+ * The room is the same render in clear line, flat fills inside ink outlines (looks/snakkeboble.js).
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="snakkeboble"]; Protokoll's own rules still apply
+ *   underneath, with this look's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --sb-*.
+ * - Caption yellow (--sb-tekstboks) is the narrator's voice only: titles, the band, the handover, the truth.
+ * - The ballot (11) shows every definition in the same balloon; only the reveal (13) knows which is true.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+[data-skin="protokoll"][data-look="snakkeboble"] {
+  /* one balloon's fill, read by the balloon and by the inner half of its tail, so the two always match */
+  --sb-fyll: var(--sb-boble);
+}
+
+/* ---- the main button: flat red on paper; on the black panel it is caption yellow ----------- */
+[data-skin="protokoll"][data-look="snakkeboble"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="snakkeboble"] .btn.gm:not(:disabled) {
+  background: var(--sb-rod); color: var(--sb-rod-blekk); border: var(--pk-stroke-gold) solid var(--sb-strek);
+}
+[data-skin="protokoll"][data-look="snakkeboble"] :is(body[data-pk-screen="HOME"], .handover, .card.secret) .btn:not(.secondary):not(.modebtn):not(:disabled) {
+  background: var(--pk-gull); color: var(--pk-paa-gull); border-color: var(--pk-gull);
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .btn.secondary { border-color: var(--sb-strek); }
+
+/* ---- panels: every plate is a comic panel, square, in the one ink line --------------------- */
+[data-skin="protokoll"][data-look="snakkeboble"] .card { border-color: var(--sb-strek); }
+[data-skin="protokoll"][data-look="snakkeboble"] :is(input[type=text], textarea) { border-color: var(--sb-strek); }
+
+/* ---- the narrator's voice: titles and the turn band are caption boxes ---------------------- */
+[data-skin="protokoll"][data-look="snakkeboble"] h2:not(.handover h2) {
+  width: fit-content; max-width: 100%; padding: 3px 10px 5px;
+  background: var(--sb-tekstboks); color: var(--pk-blekk); border: var(--pk-stroke-hair) solid var(--sb-strek);
+}
+[data-skin="protokoll"][data-look="snakkeboble"] h2:not(.handover h2) .small { color: var(--pk-blekk2); }
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-band,
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-band.me {
+  background: var(--sb-tekstboks); border: var(--pk-stroke-hair) solid var(--sb-strek); border-radius: 0;
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-band-txt small { color: var(--pk-blekk2); }
+/* the handover: a black panel, its line set in the caption box */
+[data-skin="protokoll"][data-look="snakkeboble"] .handover h2 {
+  width: fit-content; max-width: 100%; margin-inline: auto; padding: 3px 12px 5px;
+  background: var(--sb-tekstboks); color: var(--pk-blekk); border: var(--pk-stroke-hair) solid var(--sb-tekstboks);
+}
+
+/* ---- the lettering: the word in capitals, the way a comic letters a title ------------------ */
+[data-skin="protokoll"][data-look="snakkeboble"] :is(.word, .wordchip .w) { text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* ---- 09: the answer you are writing is a balloon ------------------------------------------- */
+[data-skin="protokoll"][data-look="snakkeboble"] #btxt {
+  position: relative; background: var(--sb-boble); border: var(--pk-stroke-hair) solid var(--sb-strek);
+  border-radius: var(--pk-radius-boble); padding: 14px 18px;
+  font-family: var(--pk-font-display); font-size: 18px; line-height: 1.35; color: var(--pk-blekk);
+}
+
+/* ---- the balloon: every definition on 11 and 13 -------------------------------------------- */
+[data-skin="protokoll"][data-look="snakkeboble"] :is(.pk-ballot, .pk-ent) {
+  position: relative; margin-bottom: 14px;
+  background: var(--sb-fyll); border: var(--pk-stroke-hair) solid var(--sb-strek); border-radius: var(--pk-radius-boble);
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot { padding-inline: 12px 16px; }
+[data-skin="protokoll"][data-look="snakkeboble"] :is(.pk-ballot-txt, .pk-ent-txt) {
+  font-family: var(--pk-font-display); font-size: 17px; line-height: 1.3; color: var(--pk-blekk);
+}
+/* the tail: an ink wedge under the balloon's lower left, and a smaller wedge of the balloon's own fill
+   over it that opens the outline where the tail leaves */
+[data-skin="protokoll"][data-look="snakkeboble"] :is(.pk-ballot:not(.own), .pk-ent)::before,
+[data-skin="protokoll"][data-look="snakkeboble"] :is(.pk-ballot:not(.own), .pk-ent)::after {
+  content: ""; position: absolute; pointer-events: none; transform-origin: 50% 0;
+  clip-path: polygon(0 0, 100% 0, 8% 100%);
+}
+[data-skin="protokoll"][data-look="snakkeboble"] :is(.pk-ballot:not(.own), .pk-ent)::before {
+  left: 30px; bottom: -14px; width: 20px; height: 14px; background: var(--sb-strek);
+}
+[data-skin="protokoll"][data-look="snakkeboble"] :is(.pk-ballot:not(.own), .pk-ent)::after {
+  left: 33px; bottom: -9px; width: 13px; height: 9px; background: var(--sb-fyll);
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot:hover:not(.own) { border-color: var(--sb-strek); }
+/* the voter's own pick: the balloon fills with the faint caption wash, the cross drawn in the box */
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.sel:not(.own) { --sb-fyll: var(--pk-gull-lys); border: var(--pk-stroke-hair) solid var(--sb-strek); }
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-box { background: var(--sb-boble); border-color: var(--sb-strek); }
+/* your own definition: a thought balloon, round, trailing two small circles; you cannot vote for it */
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.own {
+  background: var(--sb-boble); border: var(--pk-stroke-hair) solid var(--sb-strek); border-radius: var(--pk-radius-chip);
+  margin-bottom: 22px;
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.own::before,
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.own::after {
+  content: ""; position: absolute; pointer-events: none; border-radius: 50%;
+  background: var(--sb-boble); border: var(--pk-stroke-hair) solid var(--sb-strek);
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.own::before { left: 40px; bottom: -13px; width: 12px; height: 12px; }
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.own::after { left: 30px; bottom: -22px; width: 7px; height: 7px; }
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.own .pk-box { border-style: dashed; background: transparent; }
+/* the balloons pop onto the ballot, from where the tail leaves; the inline stagger delay still applies */
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.stagger {
+  transform-origin: 40px 100%;
+  animation: sb-pop var(--sb-motion-pop-duration) var(--sb-motion-pop-ease) forwards;
+}
+@keyframes sb-pop { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
+
+/* ---- 13: the lies stay balloons; the truth turns out to be the narrator's caption ---------- */
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent { padding-right: 16px; }
+/* the game master's fake: the dashed balloon of a whisper */
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.decoy { border: var(--pk-stroke-hair) dashed var(--sb-strek); }
+/* the truth at rest: a square caption box in narrator yellow, no tail, no seal */
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth {
+  --sb-fyll: var(--sb-tekstboks);
+  border: var(--pk-stroke-hair) solid var(--sb-strek); border-radius: 0; padding-right: 16px;
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth .pk-ent-txt { font-family: var(--pk-font-display); }
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth::before,
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth::after { transform: scaleY(0); }
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth .pk-bar i { background: var(--pk-segl); }
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth .pk-bar { background: var(--sb-boble); }
+/* the moment: it rises as a balloon like the rest, then the tail draws up, the corners square, the fill turns */
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth.enter {
+  animation:
+    pk-rise var(--pk-motion-strykningen-duration) var(--pk-motion-strykningen-ease) backwards,
+    sb-tekstboks var(--sb-motion-tekstboks-duration) var(--sb-motion-tekstboks-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+/* the tail draws up into the box in the same beat: its ink wedge, and its inner wedge still in balloon white */
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth.enter::before {
+  animation: sb-hale var(--sb-motion-tekstboks-duration) var(--sb-motion-tekstboks-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth.enter::after {
+  animation: sb-hale-fyll var(--sb-motion-tekstboks-duration) var(--sb-motion-tekstboks-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes sb-tekstboks { from { border-radius: var(--pk-radius-boble); background-color: var(--sb-boble); } }
+@keyframes sb-hale { from { transform: none; } }
+@keyframes sb-hale-fyll { from { transform: none; background-color: var(--sb-boble); } }
+
+/* ---- 14: the board in panels, white gutters between the rows -------------------------------- */
+[data-skin="protokoll"][data-look="snakkeboble"] .standings .scoreline {
+  background: var(--sb-boble); border: var(--pk-stroke-hair) solid var(--sb-strek); padding-inline: 10px; margin-bottom: 6px;
+}
+[data-skin="protokoll"][data-look="snakkeboble"] .standings .scoreline.win { background: var(--pk-gull-lys); border-radius: 0; }
+[data-skin="protokoll"][data-look="snakkeboble"] .scoreline b { font-family: var(--pk-font-display); }
+[data-skin="protokoll"][data-look="snakkeboble"] :is(.t3-table, .t3-board) { border: var(--pk-stroke-hair) solid var(--sb-strek); border-radius: 0; }
+[data-skin="protokoll"][data-look="snakkeboble"] .t3-ctotal { font-family: var(--pk-font-display); }
+
+/* ---- Reduced Motion: the balloons and the caption are simply there -------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="snakkeboble"] .pk-ballot.stagger { animation: none; opacity: 1; }
+  [data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth.enter,
+  [data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth.enter::before,
+  [data-skin="protokoll"][data-look="snakkeboble"] .pk-ent.truth.enter::after { animation: none; }
+}

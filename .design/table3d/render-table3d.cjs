@@ -4,7 +4,7 @@
 //                                                    [--test <dir>]   (renders a few probes into <dir> and stops)
 //                                                    [--look <name>]  (re-lights the room for a look; see below)
 //
-// --look nattmote|hyttekveld|sendetid|rosetrykk|hoylytt|utslag|svarthvitt|kryssord (2026-12-09 and -10, .design/looks/spec.md): the same room, camera and
+// --look nattmote|hyttekveld|sendetid|rosetrykk|hoylytt|utslag|svarthvitt|kryssord|snakkeboble (2026-12-09 and -10, .design/looks/spec.md): the same room, camera and
 // seats, re-lit and re-tinted by looks/<name>.js, which runs after assets.js and kit.js with the look's palette
 // from DesignSystem/tokens.json as LOOK. Only the three room pictures are written (back, front, tavle-near), to
 // ../../Lab/media/table3d-<name>; the cast, the kit and table3d.json stay shared with Protokoll.

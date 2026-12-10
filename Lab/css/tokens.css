@@ -716,6 +716,58 @@
   --kr-motion-ring-ease: cubic-bezier(0.3, 0.1, 0.2, 1);
 }
 
+/* ---- look: snakkeboble — opt-in, applied by <html data-skin="protokoll" data-look="snakkeboble">. .design/looks/spec.md §Snakkeboble ---- */
+:root[data-skin="protokoll"][data-look="snakkeboble"] {
+  /* palette */
+  --pk-papir: #FFFCF2;
+  --pk-papir-lys: #FFFFFF;
+  --pk-papir-linje: #E4DECF;
+  --pk-blekk: #151515;
+  --pk-blekk2: #4A463F;
+  --pk-eik: #151515;
+  --pk-eik2: #2C2C2C;
+  --pk-eik-dempet: #BFB8A8;
+  --pk-gull: #FFD93D;
+  --pk-gull-hover: #FFE266;
+  --pk-gull-trykk: #F2C813;
+  --pk-gull-lys: #FFF0A8;
+  --pk-segl: #1D4F9C;
+  --pk-segl-lys: #E7EEF9;
+  --pk-asur: #151515;
+  --pk-paa-gull: #151515;
+  --pk-paa-eik: #FFFFFF;
+  /* own — the look's signature parts */
+  --sb-boble: #FFFFFF;
+  --sb-strek: #151515;
+  --sb-tekstboks: #FFD93D;
+  --sb-rod: #D22A22;
+  --sb-rod-blekk: #FFFFFF;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #1D4F9C;
+  --color-player-2: #C8261E;
+  --color-player-3: #1D7A3B;
+  --color-player-4: #6B3FA0;
+  --color-player-5: #AD4A00;
+  --color-player-6: #222222;
+  --color-player-7: #00707C;
+  --color-player-8: #B0175E;
+  /* type */
+  --pk-font-display: 'Snakkeboble Lettering', 'Shantell Sans', 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 0px;
+  --pk-radius-button: 0px;
+  --pk-radius-chip: 999px;
+  --pk-radius-boble: 26px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --sb-motion-pop-duration: 300ms;
+  --sb-motion-pop-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sb-motion-tekstboks-duration: 280ms;
+  --sb-motion-tekstboks-ease: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -758,4 +810,8 @@
   --swatch-kryssord-2: #111111;
   --swatch-kryssord-3: #1F3FB4;
   --swatch-kryssord-font: 'Kryssord Display', 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+  --swatch-snakkeboble-1: #FFD93D;
+  --swatch-snakkeboble-2: #151515;
+  --swatch-snakkeboble-3: #D22A22;
+  --swatch-snakkeboble-font: 'Snakkeboble Lettering', 'Shantell Sans', 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
 }
