@@ -1,8 +1,8 @@
-# looks — eight opt-in styles on Protokoll's structure
+# looks — ten opt-in styles on Protokoll's structure
 
 Built 2026-12-09 from the four proposals on the themes page (Sendetid, Nattmøte, Rosetrykk, Hyttekveld), and
-2026-12-10 four more (Høylytt, Utslag, then Svart på hvitt and Kryssord) that go the other way: instead of dressing
-the game in a world, each strips it to one idea that carries the meaning. Each is a **look**: Protokoll's markup, motion grammar and 3D scenes, with its own palette, faces, room
+2026-12-10 six more (Høylytt, Utslag, then Svart på hvitt and Kryssord, then Snakkeboble and Napp) that go the other
+way: instead of dressing the game in a world, each strips it to one idea that carries the meaning. Each is a **look**: Protokoll's markup, motion grammar and 3D scenes, with its own palette, faces, room
 lighting and one CSS file of signature parts. Rules, engine, net and the board themes
 (Salongen/Fjellet/Verdensrommet) are untouched.
 
@@ -10,10 +10,10 @@ lighting and one CSS file of signature parts. Rules, engine, net and the board t
 
 | Layer | Where | What it does |
 |---|---|---|
-| Switch | `Lab/js/looks.js` (pure, `lk*`) | `LK_STYLES` = classic, protokoll and the six looks. A look writes `<html data-skin="protokoll" data-look="<name>">`, so every Protokoll branch in `ui.js` (`skinOn()`) still renders. `?skin=<name>` and `PROFILE.skin` take the look's name |
-| Picker | 18 and 19, `skinPickHtml()` in `ui.js` | A two-column grid of ten buttons (2 × 5), each with the style's name in its own display face and three token swatches; `aria-pressed`, focus-visible |
-| Tokens | `DesignSystem/tokens.json skins.<name>`, `meta.extends: "protokoll"` | The look re-declares every Protokoll palette role (`--pk-*`) and adds its own (`--st-*`, `--nm-*`, `--rt-*`, `--hk-*`, `--hl-*`, `--ut-*`, `--sh-*`, `--kr-*`). A look may also name a third face for a part only it draws (`type.<role>` with a `cssStack`); it is emitted under the look's own prefix (`--kr-font-celle`), never as a `--pk-font-*`. `Tools/tokens-build.mjs` emits `:root[data-skin="protokoll"][data-look="<name>"]` and fails the build on any contrast pair under 4.5:1 |
-| Faces | `Lab/vendor/look-<name>-fonts.css` | OFL fonts as pinned static instances, subset to Latin + Latin-1 and the copy's punctuation, base64-inlined (`.design/looks/fonts-build.py`). ASSETS.md rows |
+| Switch | `Lab/js/looks.js` (pure, `lk*`) | `LK_STYLES` = classic, protokoll and the ten looks. A look writes `<html data-skin="protokoll" data-look="<name>">`, so every Protokoll branch in `ui.js` (`skinOn()`) still renders. `?skin=<name>` and `PROFILE.skin` take the look's name |
+| Picker | 18 and 19, `skinPickHtml()` in `ui.js` | A two-column grid of twelve buttons (2 × 6), each with the style's name in its own display face and three token swatches; `aria-pressed`, focus-visible |
+| Tokens | `DesignSystem/tokens.json skins.<name>`, `meta.extends: "protokoll"` | The look re-declares every Protokoll palette role (`--pk-*`) and adds its own (`--st-*`, `--nm-*`, `--rt-*`, `--hk-*`, `--hl-*`, `--ut-*`, `--sh-*`, `--kr-*`, `--sb-*`, `--na-*`). A look may also name a third face for a part only it draws (`type.<role>` with a `cssStack`); it is emitted under the look's own prefix (`--kr-font-celle`), never as a `--pk-font-*`. `Tools/tokens-build.mjs` emits `:root[data-skin="protokoll"][data-look="<name>"]` and fails the build on any contrast pair under 4.5:1 |
+| Faces | `Lab/vendor/look-<name>-fonts.css` | OFL fonts as pinned static instances, subset to Latin + Latin-1 and the copy's punctuation, base64-inlined (`.design/looks/fonts-build.py`). ASSETS.md rows. A look may add no face and ride on what Protokoll already bundles (Napp: Atkinson only); then it has no font file, and the test checks nothing links one |
 | Signature | `Lab/css/look-<name>.css` | Tokens only (no literal colour, faces only through `var()`), every selector scoped to the look, a Reduced Motion end state for every beat. Pinned by `Lab/js/looks.test.mjs` |
 | Room | `Lab/media/table3d-<name>/{back,front,tavle-near}.webp` | `node render-table3d.cjs --look <name>` re-lights and re-tints the same room, camera and seats (`.design/table3d/looks/common.js` + `<name>.js`). The cast, the avatar kit and `table3d.json` stay shared. `lkRoom()` picks the folder |
 
@@ -171,6 +171,48 @@ clue cells, and on the reveal the solver's ballpoint rings the right one.
 | Room on 10/11/14 | Newsprint materials, high-key light, and a generated 15 × 15 crossword grid (answer squares, black squares, clue cells with arrows, from the look's own tokens) on the table top where the oak's grain was (`looks/kryssord.js`). The cast keeps its colour |
 | Motion | Two beats in the solver's hand: the letters filling in (09) and the ring drawing on (13). Reduced Motion: both are simply there |
 
+## Snakkeboble
+
+**Idea.** In a comic a speech balloon is what a character *says*, and a character can lie. The yellow caption box
+is the narrator, and the narrator states facts. So the players speak in balloons and the game speaks only in
+caption boxes. On the reveal the truth's balloon loses its tail, squares its corners and turns caption yellow: it
+was the narrator's line all along. Drawn in European clear line (*ligne claire*): one ink, one line weight, flat
+colour, no hatching.
+
+| Part | Choice |
+|---|---|
+| Palette | Album paper `papir` #FFFCF2, white balloons (`boble`), one 2 px ink line (`strek` #151515) on every outline. Caption yellow (`tekstboks` #FFD93D) only for the narrator: titles, the turn band, the handover line, the truth (pinned by a test). Flat red main button (`rod` #D22A22, white type) on paper; on the black panel (Home, handover, secret card) the main button is caption yellow. Eight flat clear-line inks for the players, each ≥ 4.5:1 on a balloon |
+| Faces | Shantell Sans (OFL, made for comic lettering) pinned to one static instance (weight 600, informality 40), served as 'Snakkeboble Lettering' for every weight: titles, the word in capitals, letters, every balloon and caption. The interface stays in the bundled Atkinson Hyperlegible |
+| Screen titles, the band, the handover | Square yellow caption boxes with an ink border. The handover is the black panel with its line set in a caption |
+| 09 | The answer field is a balloon you are lettering in |
+| 11 vote | Every definition is the same speech balloon with the same tail at the lower left (two clipped wedges: ink, then the balloon's own fill opening the outline). Your own answer is a thought balloon: round, trailing two small circles. The balloons pop in with a small overshoot on the base stagger. A test pins that no ballot rule varies by position or carries the caption |
+| 13 truth | The truth rises as a balloon like the rest; then, 360 ms in, its tail draws up, its corners square and its fill turns caption yellow (280 ms, overshoot). The lies stay balloons; the game master's fake is a dashed whisper balloon. The seal is dropped. Shape carries the meaning without colour |
+| 14 board | Rows as panels with ink borders and white gutters, totals in the lettering |
+| Room on 10/11/14 | Redrawn in clear line: every surface an unlit flat fill in a comic colour, ink outlines on every edge, and the darken-dilate hairline borrowed from `looks/utslag.js` (Utslag's own file and media untouched). Faces keep their colour |
+| Motion | Two beats, both a comic's: the pop (11) and the morph (13). Reduced Motion: the balloons and the caption are simply there |
+
+## Napp
+
+**Idea.** Norwegian «bite på» and English "take the bait" or "hooked" both mean falling for a lie; «komme til
+overflaten» means coming to light. A waterline runs under the top bar on every screen: above it is air, below it is
+water. Every claim lives under water, in the same tint, until it is proven. On the reveal each lie shows a
+red-and-white float on its top edge. If anyone voted for it, the float is pulled under, a ripple spreads, and a
+hook hangs by the players who bit; a lie nobody took keeps a calm float. The truth rises above the waterline,
+white and dry.
+
+| Part | Choice |
+|---|---|
+| Palette | Pale sea `papir` #E8F2F4; claims in a deeper water tint (`vann` #D2E5EA); deep-sea navy ink and main button (`blekk` #0D2B3E, white type, 14.7:1); white (`luft`) only for what has surfaced. The one accent is the float's red and white (`flottor` #D2302A), seen only on the reveal. In the deep (Home, handover, secret card) the accent `gull` is the surfaced white, so every Protokoll part there works unchanged. Eight maritime inks for the players |
+| Faces | No new face: Atkinson Hyperlegible, already bundled, for everything, at 700 wherever Protokoll sets its display serif. The look adds no font file (pinned by a test) and 12 KB to the bundle |
+| The waterline | A 6 px wave (an SVG mask in `--na-overflate`) under the top bar on every screen; it drifts one wave length in 14 s on Home, WAIT and VOTEWAIT only (pinned). The word (07–10, room code on 20–22) sits on a straight waterline |
+| 11 vote | Every claim is submerged in the same tint, with no float. A test pins that no ballot rule carries a float, hook, ripple or surface |
+| 13 lies | A float, red over white, half above the row's top edge. `:has(.pk-vtoks)` (the voter tokens exist only when someone voted) pulls it 7 px under with a spring bob after the verdict lands, spreads one ripple ring round it, and hangs a hook glyph before the voters. Floats only on lies, the bite only through `:has(.pk-vtoks)`, the hook only by a lie's voters: all pinned |
+| 13 truth | It rises still tinted like the rest; then it lifts out of the water: the tint drains to white, the ink edge comes up, and one ripple ring spreads off it and fades. A wavy waterline sits under it. The seal is dropped. A truth nobody found still surfaces |
+| 14 board | The base board, totals in tabular figures, rows ruled by the waterline colour |
+| Room on 10/11/14 | A boathouse in daylight: cool even light, sea-grey walls and panels, tarred frames, and a generated sea chart on the table top (contour bands from the look's own water tokens, soundings denser in the deep, one red-and-white float drawn upright in a frame turned to match the table's texture) (`looks/napp.js`). The cast keeps its colour |
+| Motion | Three beats, all water: the bite, the surfacing, the drift. Reduced Motion: the dipped float, the ripple and the surfaced truth are simply there, and the line is still |
+| Dropped in the build | The word's reflection (`-webkit-box-reflect`) from the plan. In practice the line box's padding and descender space put the mirrored letters a gap below the waterline, so what showed was a smudge of baselines, not a reflection; making it read would have cost a line of height on 09 and 10. The waterline under the word carries the idea on its own |
+
 ---
 
 ## Verification (2026-12-09)
@@ -211,3 +253,17 @@ clue cells, and on the reveal the solver's ballpoint rings the right one.
 | The eight earlier styles after both looks and the `--len` hook | Unchanged except the font credits and the ten-style picker on 18 (intended); three capture-timing differences on 12 that match on a longer wait |
 | The offline bundle from disk (`file://`, network blocked), both looks | Starts; all faces load from the bundle (Kryssord's three); no console errors |
 | unslop detector on both look files | Svart på hvitt: none. Kryssord: E-5 (radius off the scale) on the ring's two pseudo-elements, kept: the radii draw a pen loop, not a plate |
+
+## Verification (2026-12-10, Snakkeboble and Napp)
+
+| Check | Result |
+|---|---|
+| Fixtures 01–26 × 2 looks × nb/en at 360 px, Reduced Motion | 104 screens: no sideways scroll, no "undefined"/NaN, no console errors |
+| A one-phone game per look to the winner screen (`hotfast`, both in nb), with the handover captured | 2 of 2 complete, zero errors |
+| 13 with the truth revealed, 09, 10 after the cast has composed, the handover, the picker on 19 | Looked at in both looks; the picker's 2 × 6 grid fits 360 px and 150 % text (one wrapped label, «Speech Bubble») |
+| Motion, seeked frame by frame (Web Animations paused and set) | Snakkeboble: a white balloon with its tail to 360 ms, square and caption yellow by 480 ms. Napp: the float dips with a bob from 360 ms and the ripple spreads; the truth drains from water tint to white from 360 ms and its ring fades by about 1.5 s. Reduced Motion: end states only |
+| Gates | As above (185 tests); `looks.test.mjs` pins Snakkeboble's ballot sameness, the caption-yellow allowlist and the morph on the truth only; Napp's floats on lies only, the bite only through `:has(.pk-vtoks)`, the hook only by a lie's voters, the surfacing on the truth only, the drift screens, no font file; both Reduced Motion blocks. Mutation-checked: a caption on a ballot, a hook on every entry and a dip without a vote each fail |
+| No collateral change: the other ten styles × 26 fixtures (nb, 360 px, Reduced Motion) against 4297adb | 260 pairs. Only 18 and 19 changed, by height (+76 px: the picker's sixth row, and Shantell Sans in the credits). Thirteen frames on 10 and 12 differed where faces had not yet loaded in the first pass, and Utslag's paper grid; re-shot after the network settled, all thirteen are pixel-identical. No existing file under `Lab/media/`, `Lab/css/`, `Lab/vendor/` or `.design/table3d/looks/` changed, so Utslag's room is byte-identical, and `tokens.css` only gained lines |
+| The offline bundle from `file://`, fixture 11 in both looks | The right look; Snakkeboble Lettering and Atkinson load from the file (Napp: Atkinson only); zero errors |
+| The unslop detector on both stylesheets | No deterministic slop found |
+| Bundle | 2 014 KB of 2 048 (artifact build 2 003 KB) |
