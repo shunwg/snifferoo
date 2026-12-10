@@ -11,7 +11,7 @@
  *
  * RULES OF THIS FILE
  * - Every selector starts with [data-skin="protokoll"][data-look="svarthvitt"]; Protokoll's own rules still apply
- *   underneath, with this look's --pk-* values (tokens.css), which are all #000 or #FFF.
+ *   underneath, with this look's --pk-* values (tokens.css), which are all pure black or pure white.
  * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --sh-*.
  *   A dither is built from --sh-svart and --sh-hvitt and nothing else.
  * - The ballot (11) carries one frame for every slip; only the reveal (13) knows which entry is true.

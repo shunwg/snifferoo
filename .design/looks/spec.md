@@ -1,8 +1,8 @@
-# looks — six opt-in styles on Protokoll's structure
+# looks — eight opt-in styles on Protokoll's structure
 
 Built 2026-12-09 from the four proposals on the themes page (Sendetid, Nattmøte, Rosetrykk, Hyttekveld), and
-2026-12-10 two more (Høylytt, Utslag) that go the other way: instead of dressing the game in a world, each strips
-it to one idea that carries the meaning. Each is a **look**: Protokoll's markup, motion grammar and 3D scenes, with its own palette, faces, room
+2026-12-10 four more (Høylytt, Utslag, then Svart på hvitt and Kryssord) that go the other way: instead of dressing
+the game in a world, each strips it to one idea that carries the meaning. Each is a **look**: Protokoll's markup, motion grammar and 3D scenes, with its own palette, faces, room
 lighting and one CSS file of signature parts. Rules, engine, net and the board themes
 (Salongen/Fjellet/Verdensrommet) are untouched.
 
@@ -11,8 +11,8 @@ lighting and one CSS file of signature parts. Rules, engine, net and the board t
 | Layer | Where | What it does |
 |---|---|---|
 | Switch | `Lab/js/looks.js` (pure, `lk*`) | `LK_STYLES` = classic, protokoll and the six looks. A look writes `<html data-skin="protokoll" data-look="<name>">`, so every Protokoll branch in `ui.js` (`skinOn()`) still renders. `?skin=<name>` and `PROFILE.skin` take the look's name |
-| Picker | 18 and 19, `skinPickHtml()` in `ui.js` | A two-column grid of eight buttons, each with the style's name in its own display face and three token swatches; `aria-pressed`, focus-visible |
-| Tokens | `DesignSystem/tokens.json skins.<name>`, `meta.extends: "protokoll"` | The look re-declares every Protokoll palette role (`--pk-*`) and adds its own (`--st-*`, `--nm-*`, `--rt-*`, `--hk-*`, `--hl-*`, `--ut-*`). `Tools/tokens-build.mjs` emits `:root[data-skin="protokoll"][data-look="<name>"]` and fails the build on any contrast pair under 4.5:1 |
+| Picker | 18 and 19, `skinPickHtml()` in `ui.js` | A two-column grid of ten buttons (2 × 5), each with the style's name in its own display face and three token swatches; `aria-pressed`, focus-visible |
+| Tokens | `DesignSystem/tokens.json skins.<name>`, `meta.extends: "protokoll"` | The look re-declares every Protokoll palette role (`--pk-*`) and adds its own (`--st-*`, `--nm-*`, `--rt-*`, `--hk-*`, `--hl-*`, `--ut-*`, `--sh-*`, `--kr-*`). A look may also name a third face for a part only it draws (`type.<role>` with a `cssStack`); it is emitted under the look's own prefix (`--kr-font-celle`), never as a `--pk-font-*`. `Tools/tokens-build.mjs` emits `:root[data-skin="protokoll"][data-look="<name>"]` and fails the build on any contrast pair under 4.5:1 |
 | Faces | `Lab/vendor/look-<name>-fonts.css` | OFL fonts as pinned static instances, subset to Latin + Latin-1 and the copy's punctuation, base64-inlined (`.design/looks/fonts-build.py`). ASSETS.md rows |
 | Signature | `Lab/css/look-<name>.css` | Tokens only (no literal colour, faces only through `var()`), every selector scoped to the look, a Reduced Motion end state for every beat. Pinned by `Lab/js/looks.test.mjs` |
 | Room | `Lab/media/table3d-<name>/{back,front,tavle-near}.webp` | `node render-table3d.cjs --look <name>` re-lights and re-tints the same room, camera and seats (`.design/table3d/looks/common.js` + `<name>.js`). The cast, the avatar kit and `table3d.json` stay shared. `lkRoom()` picks the folder |
@@ -24,6 +24,10 @@ diff of all 26 fixtures); the dark looks need light body text but dark type on t
 **Honest scope cut.** The existing cast is re-lit and treated per look; it is not re-modelled as 70s
 contestants (Sendetid), felted stop-motion figures (Hyttekveld) or a flat top-down print (Rosetrykk).
 Each of those is a new art set.
+
+**One presentation hook in `ui.js`:** every rendering of the word (07, 09, 10, the chip on 11–13) and of the room
+code (20, 22) carries `style="--len:N"`, its length in code points (æ, ø and å count as one). Only Kryssord reads
+it; a before/after diff of the other eight styles on 26 fixtures showed no change.
 
 **Two hidden SVG defs on the score card** (`T3_DEFS` in `Lab/js/table3d.js`) serve the looks and are unused by
 Protokoll: `#t3-tip`, a marker for the start of each tally stroke (Hyttekveld's match head), and `#t3-flap`,
@@ -132,6 +136,41 @@ the only colour and shading left on screen are the faces, which is what you actu
 | Room on 10/11/14 | Re-rendered as a line drawing (`looks/utslag.js`): every mesh flat paper, `THREE.EdgesGeometry` lines in graphite, lights off. The full-colour cast sits in it untouched |
 | Motion | The chart paper feeds slowly leftward on Home and the waiting screens (01, 10, 12): the instrument is recording (`mating`, one major cell per 5 s, linear). Reduced Motion: the paper is still and the traces are simply there |
 
+## Svart på hvitt
+
+**Idea.** A strict 1-bit interface: black and white and nothing between. In Norwegian "svart på hvitt" means proven,
+in writing. Whatever is not proven is a grey zone, and in 1-bit a grey can only be a dither. The round tells it:
+while the table votes, every definition sits in the grey; on the reveal the truth snaps to black on white.
+
+| Part | Choice |
+|---|---|
+| Palette | Every role, signature token and tincture is `#000000` or `#FFFFFF` (pinned by a test). Main button black with white type on paper, white on black on Home, the handover and the secret card; a press inverts it |
+| Grey | Only as dither patterns built from `--sh-svart` and `--sh-hvitt`: a 50 % checker of 2 px squares, and a lighter one-in-four for the Chair's decoy. Text always sits on solid white or solid black, so every text pair is 21:1 |
+| Faces | Hanken Grotesk pinned at 800 for the word and titles ('Svarthvitt Display'), 400/700 for the interface. One family |
+| 11 vote | Every ballot row has the same 6 px dither frame: the whole table is in the grey zone, so nothing leaks (a test pins that ballot selectors lean only on the row, the voter's own cross and their own slip) |
+| 13 truth | The arriving truth starts in the same grey frame as the lies and drops it in one step (`steps(1)`), with one 80 ms inverted flash, then holds a solid 6 px black frame. Lies keep the grey; the decoy keeps the lighter grey. The seal is dropped. Pattern against solid reads without colour |
+| Players | All eight tinctures are black and the partitions (gull) white: the heraldic partitions and the initial carry identity, which is what they were designed for |
+| Room on 10/11/14 | The same render in greyscale, high-key, then reduced to 1-bit in the encode hook (`looks/svarthvitt.js`): 4 px cells, levels, a 4 × 4 Bayer threshold. The cast keeps its colour |
+| Motion | One: the snap. One flash, never repeated (WCAG 2.3.1). Reduced Motion: no flash, the frame is simply black |
+
+## Kryssord
+
+**Idea.** Crosswords are Norway's paper word game, and Lurendreier is one turned inside out: the answer is printed
+in the squares and every player writes the clue. The word sits one letter per answer square, the definitions are
+clue cells, and on the reveal the solver's ballpoint rings the right one.
+
+| Part | Choice |
+|---|---|
+| Palette | Newsprint `papir` #F7F5EE, white answer squares (`rute`), print black grid (`gitter`), pale-yellow clue cells (`ledetekst` #FFF4B8), the ballpoint `penn` #1F3FB4 as the one accent (main button on paper, white type, 8.6:1). The black squares (`eik`) carry Home, the handover and the secret card, where nothing is written; the main button there is the clue colour. Eight print inks for the players, each ≥ 4.5:1 on a square |
+| Faces | IBM Plex Sans Condensed 600 for titles ('Kryssord Display'), 400/700 for clues and interface. IBM Plex Mono 600 (`--kr-font-celle`) only for letters and figures in squares: monospace because each letter must fill exactly one cell (pinned by a test) |
+| The word (07, 09, 10; chip on 11–13; room code on 20, 22) | Caps in a row of squares. The square is the card's width shared by the letters (`(100cqi - 2px) / --len`), capped at 2.875 rem (1.875 rem on the chip): the longest deck words (14 letters, «nestsøskenbarn», «defenestration») fit 360 px whole. Letters are spaced to one per square (`letter-spacing: square − 0.6 em`, Plex Mono's advance) |
+| 09 | The squares sit under the Chair's notebook at the card's full width. The letters fill in one square per step: an empty row slides off in `steps(--len)`, 70 ms a letter, after a 70 ms beat |
+| 11 vote | Every definition is the same pale-yellow clue cell with the small arrow that points a clue at its answer; the box is a white square and the voter's cross is in ballpoint. Your own definition is a black square. A test pins that ballot rules lean only on the row, the cross and the own slip, and carry no mask or truth colour |
+| 13 truth | A loose hand-drawn ballpoint loop draws around the truth (a rounded border, revealed by a conic mask swept on a registered `--kr-sweep`, 560 ms after the truth has risen), then a short second pass where the pen closes it. Lies stay plain clue cells with their struck letter. The seal is dropped. The ring's shape carries it without colour |
+| 14 board | Rows ruled in print black, totals in squares |
+| Room on 10/11/14 | Newsprint materials, high-key light, and a generated 15 × 15 crossword grid (answer squares, black squares, clue cells with arrows, from the look's own tokens) on the table top where the oak's grain was (`looks/kryssord.js`). The cast keeps its colour |
+| Motion | Two beats in the solver's hand: the letters filling in (09) and the ring drawing on (13). Reduced Motion: both are simply there |
+
 ---
 
 ## Verification (2026-12-09)
@@ -158,3 +197,17 @@ the only colour and shading left on screen are the faces, which is what you actu
 | The six earlier styles after both looks | Unchanged except the eight-style picker on 18 and 19 (intended); remaining differences are capture noise (no pixel moves by more than 16 of 255 on any channel) |
 | The offline bundle from disk (`file://`, network blocked), both looks | Starts; the display faces load from the bundle; no console errors, no sideways scroll |
 | unslop detector on both look files | No deterministic slop found (37 rules) |
+
+## Verification (2026-12-10, Svart på hvitt and Kryssord)
+
+| Check | Result |
+|---|---|
+| Fixtures 01–26 × 2 looks × nb/en at 360 px, Reduced Motion | 104 screens: no sideways scroll, no "undefined"/NaN, no console errors |
+| A one-phone game per look to the winner screen (`hotfast`, Svart på hvitt in nb, Kryssord in en) | 2 of 2 complete, zero errors |
+| 13 with the truth revealed, 09 with the notebook, 10 after the cast has composed, the picker on 18 | Looked at in both looks; the picker's 2 × 5 grid fits 360 px with no clipped label |
+| The longest deck word in Kryssord's squares (14 letters) on 09, 10 and 11 at 360 px | Fits whole, no sideways scroll; letters 13 px at the smallest |
+| Motion, sampled over time | Svart på hvitt: frame grey 0–369 ms, one inverted 80 ms beat, then solid; Kryssord: the 09 row steps one square per 70 ms, the 13 ring sweeps 0→100 % over 560 ms after 360 ms. Reduced Motion: no flash, no fill, ring whole |
+| Gates | As above (183 tests); `looks.test.mjs` pins Svart på hvitt's two values, its dither sources and the snap; Kryssord's square maths, monospace only in squares, the fill on 09 only, the ring on the truth only, and both Reduced Motion blocks; the `--len` hook on every word site |
+| The eight earlier styles after both looks and the `--len` hook | Unchanged except the font credits and the ten-style picker on 18 (intended); three capture-timing differences on 12 that match on a longer wait |
+| The offline bundle from disk (`file://`, network blocked), both looks | Starts; all faces load from the bundle (Kryssord's three); no console errors |
+| unslop detector on both look files | Svart på hvitt: none. Kryssord: E-5 (radius off the scale) on the ring's two pseudo-elements, kept: the radii draw a pen loop, not a plate |

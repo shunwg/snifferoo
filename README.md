@@ -27,7 +27,7 @@ node Tools/serve-lab.mjs                 # http://localhost:8787/Lab/ — live r
 - **Rebuild the bundle** after any change under `Lab/`, `Resources/` or `DesignSystem/`:
   `node Tools/build-standalone.mjs`
 - **Re-snap screen PNGs** in the same commit that changes a screen: `node Tools/snap-screens.mjs`
-- **Re-render a look's room** (Protokoll's 3D room re-lit for Sendetid, Nattmøte, Rosetrykk, Hyttekveld or Høylytt, or redrawn as lines for Utslag) after
+- **Re-render a look's room** (Protokoll's 3D room re-lit for Sendetid, Nattmøte, Rosetrykk, Hyttekveld, Høylytt or Kryssord, redrawn as lines for Utslag, or dithered to 1-bit for Svart på hvitt) after
   changing its palette or `.design/table3d/looks/<name>.js`: `cd .design/table3d && NODE_PATH=$(npm root -g) node
   render-table3d.cjs --look <name>` (needs Playwright with Chromium; see the script header and
   `.design/looks/spec.md`)
