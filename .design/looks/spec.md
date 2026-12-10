@@ -1,7 +1,8 @@
-# looks — four opt-in styles on Protokoll's structure
+# looks — six opt-in styles on Protokoll's structure
 
-Built 2026-12-09 from the four proposals on the themes page (Sendetid, Nattmøte, Rosetrykk, Hyttekveld).
-Each is a **look**: Protokoll's markup, motion grammar and 3D scenes, with its own palette, faces, room
+Built 2026-12-09 from the four proposals on the themes page (Sendetid, Nattmøte, Rosetrykk, Hyttekveld), and
+2026-12-10 two more (Høylytt, Utslag) that go the other way: instead of dressing the game in a world, each strips
+it to one idea that carries the meaning. Each is a **look**: Protokoll's markup, motion grammar and 3D scenes, with its own palette, faces, room
 lighting and one CSS file of signature parts. Rules, engine, net and the board themes
 (Salongen/Fjellet/Verdensrommet) are untouched.
 
@@ -9,9 +10,9 @@ lighting and one CSS file of signature parts. Rules, engine, net and the board t
 
 | Layer | Where | What it does |
 |---|---|---|
-| Switch | `Lab/js/looks.js` (pure, `lk*`) | `LK_STYLES` = classic, protokoll and the four looks. A look writes `<html data-skin="protokoll" data-look="<name>">`, so every Protokoll branch in `ui.js` (`skinOn()`) still renders. `?skin=<name>` and `PROFILE.skin` take the look's name |
-| Picker | 18 and 19, `skinPickHtml()` in `ui.js` | A two-column grid of six buttons, each with the style's name in its own display face and three token swatches; `aria-pressed`, focus-visible |
-| Tokens | `DesignSystem/tokens.json skins.<name>`, `meta.extends: "protokoll"` | The look re-declares every Protokoll palette role (`--pk-*`) and adds its own (`--st-*`, `--nm-*`, `--rt-*`, `--hk-*`). `Tools/tokens-build.mjs` emits `:root[data-skin="protokoll"][data-look="<name>"]` and fails the build on any contrast pair under 4.5:1 |
+| Switch | `Lab/js/looks.js` (pure, `lk*`) | `LK_STYLES` = classic, protokoll and the six looks. A look writes `<html data-skin="protokoll" data-look="<name>">`, so every Protokoll branch in `ui.js` (`skinOn()`) still renders. `?skin=<name>` and `PROFILE.skin` take the look's name |
+| Picker | 18 and 19, `skinPickHtml()` in `ui.js` | A two-column grid of eight buttons, each with the style's name in its own display face and three token swatches; `aria-pressed`, focus-visible |
+| Tokens | `DesignSystem/tokens.json skins.<name>`, `meta.extends: "protokoll"` | The look re-declares every Protokoll palette role (`--pk-*`) and adds its own (`--st-*`, `--nm-*`, `--rt-*`, `--hk-*`, `--hl-*`, `--ut-*`). `Tools/tokens-build.mjs` emits `:root[data-skin="protokoll"][data-look="<name>"]` and fails the build on any contrast pair under 4.5:1 |
 | Faces | `Lab/vendor/look-<name>-fonts.css` | OFL fonts as pinned static instances, subset to Latin + Latin-1 and the copy's punctuation, base64-inlined (`.design/looks/fonts-build.py`). ASSETS.md rows |
 | Signature | `Lab/css/look-<name>.css` | Tokens only (no literal colour, faces only through `var()`), every selector scoped to the look, a Reduced Motion end state for every beat. Pinned by `Lab/js/looks.test.mjs` |
 | Room | `Lab/media/table3d-<name>/{back,front,tavle-near}.webp` | `node render-table3d.cjs --look <name>` re-lights and re-tints the same room, camera and seats (`.design/table3d/looks/common.js` + `<name>.js`). The cast, the avatar kit and `table3d.json` stay shared. `lkRoom()` picks the folder |
@@ -98,6 +99,39 @@ of register, and the truth is the one card that lines up.
 | Room | Honey pine walls, a pale birch table with a wool-red ring, the pendant dimmed and a candle beside the urn, blue hour in the two pictures |
 | Reduced Motion | The snow holds still; the star and the oat are simply there; matchsticks appear at once |
 
+## Høylytt
+
+**Idea.** The phone you can read from across the room. A party game is played loud, at arm's length and passed
+round, so **each phase of the game is one flat colour** and the word is set huge. You can tell where the game is
+before you can read a word. No texture, no ornament, one type family.
+
+| Part | Choice |
+|---|---|
+| Fields (`body[data-pk-screen]`) | Setup, the lobbies, profile, rules, sign-in and 26 (02–06, 17–26): white, black ink (calm; colour means the game is on). The Chair's intro, the desk, writing and the wait (07–10): `gul` #FFD400. Voting (11–12): `blaa` #2B50FF with white ink. The reveal (13): `natt` black. Home, the board, the rematch and the winner (01, 14–16): `signal` #FF4D1F. The handover: black |
+| Contrast | Every field has a contrast pair with its ink in `tokens.json` (fatal at build). Plates (cards, options, inputs, chips) stay white with dark ink on every field, so a coloured field never puts coloured text on colour; focus rings follow the field ink |
+| Faces | Archivo pinned at width 62 and weight 900 for the word and titles, Archivo 400/700 for everything read. One family |
+| The word | Sized to its card (`17cqi`, 36–96 px), so the longest words in both decks (14 letters) still fit 360 px whole |
+| 13 truth | The reveal plays in the dark. Lies are struck through with a signal-coloured bar. When the truth lands the whole screen floods to signal (`:has(.pk-ent.truth)`): the lights come on, and the true definition is set large on a white plate. A luminance flip, so it reads without colour vision. The seal is dropped |
+| Room on 10/11/14 | Walls, table and board printed as a duotone in the phase colour (grayscale, then multiply by the field). The busts sit above the tint, so the skin tone chosen on 26 stays true |
+| Motion | One: the field cross-fades when the phase changes (`felt`, 200 ms). Reduced Motion: the colour simply changes |
+
+## Utslag
+
+**Idea.** The game as a lie detector. A polygraph's needle lies flat on the truth and **spikes on a lie**. The whole
+interface is one hairline on chart paper, one graphite ink and one red needle. The room becomes a line drawing, so
+the only colour and shading left on screen are the faces, which is what you actually read in a bluffing game.
+
+| Part | Choice |
+|---|---|
+| Ground | Chart paper `papir` #F7F5EF with a faint grid (`rute` major every 40 px, `ruteFin` minor every 8 px, CSS gradients); graphite `grafitt` #1A1A1A ink; needle red `nal` #D7261E the one accent (main button, white type, 4.59:1) |
+| Faces | Instrument Serif for the word and titles (20 px and up), Instrument Sans 400/700 for the interface, tabular figures for every score and count |
+| 11 vote | No traces at all: every ballot card is identical, so nothing leaks. A test pins that no Utslag selector touches the ballot |
+| 13 truth | A flat graphite trace runs across the top of the card: no reading. The seal is dropped |
+| 13 lie | A red trace writes on across the top of the card as it is revealed (`spor`, 900 ms), spiking. Shape (flat or spiking) carries it, so colour is never needed |
+| 14 board | Tallies as red hairlines, totals as a tabular readout |
+| Room on 10/11/14 | Re-rendered as a line drawing (`looks/utslag.js`): every mesh flat paper, `THREE.EdgesGeometry` lines in graphite, lights off. The full-colour cast sits in it untouched |
+| Motion | The chart paper feeds slowly leftward on Home and the waiting screens (01, 10, 12): the instrument is recording (`mating`, one major cell per 5 s, linear). Reduced Motion: the paper is still and the traces are simply there |
+
 ---
 
 ## Verification (2026-12-09)
@@ -112,3 +146,15 @@ of register, and the truth is the one card that lines up.
 | The offline bundle from disk (`file://`, network blocked), each look, 01/10/13/14 | Starts; the look's display face loads from the bundle; 10 falls back to the drawn table in the look's tokens; no console errors, no sideways scroll |
 | Hallmark sloplint on the four look files | No FAIL, REFLEX or WARN of their own once the Protokoll sheets they inherit are included (focus rings live there); off-scale paddings fixed. Not a Hallmark build, so no stamp |
 | unslop detector on the four look files | No deterministic slop found (37 rules) |
+
+## Verification (2026-12-10, Høylytt and Utslag)
+
+| Check | Result |
+|---|---|
+| Fixtures 01–26 × 2 looks × nb/en at 360 px, Reduced Motion | 104 screens: no sideways scroll, no "undefined"/NaN, no console errors |
+| A one-phone game per look to the winner screen (`hotfast`, Høylytt in nb, Utslag in en) | 2 of 2 complete, zero errors |
+| 13 with the truth revealed, the handover, 09 and 10 after the cast has composed | Looked at in both looks |
+| Gates | As above; `looks.test.mjs` pins Høylytt's fields, contrast pairs and single transition, and Utslag's traces (lies only, never the ballot), its feed screens and both Reduced Motion blocks |
+| The six earlier styles after both looks | Unchanged except the eight-style picker on 18 and 19 (intended); remaining differences are capture noise (no pixel moves by more than 16 of 255 on any channel) |
+| The offline bundle from disk (`file://`, network blocked), both looks | Starts; the display faces load from the bundle; no console errors, no sideways scroll |
+| unslop detector on both look files | No deterministic slop found (37 rules) |

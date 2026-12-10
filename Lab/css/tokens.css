@@ -570,8 +570,6 @@
   /* motion */
   --hl-motion-felt-duration: 200ms;
   --hl-motion-felt-ease: ease-out;
-  --hl-motion-lys-duration: 260ms;
-  --hl-motion-lys-ease: cubic-bezier(.2,.8,.2,1);
 }
 
 /* ---- look: utslag — opt-in, applied by <html data-skin="protokoll" data-look="utslag">. .design/looks/spec.md §Utslag ---- */

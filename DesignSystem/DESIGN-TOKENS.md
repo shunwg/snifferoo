@@ -889,8 +889,7 @@ One motion: the field changes colour with the phase. Reduced Motion: the colour 
 
 | Beat | Values | Note |
 |---|---|---|
-| `felt` | duration 200ms, ease ease-out | The field cross-fades when the phase changes |
-| `lys` | duration 260ms, ease cubic-bezier(.2,.8,.2,1) | The lights come on when the truth lands (13) |
+| `felt` | duration 200ms, ease ease-out | The field cross-fades when the phase changes, including the flood to signal when the truth lands (13) |
 
 ## Look: Utslag / Needle (`skins.utslag`, extends protokoll)
 

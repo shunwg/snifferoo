@@ -214,7 +214,7 @@ export const STR = {
     introWatch: "Se filmen", introPlay: "Spill av filmen",
     introLabel: "Intro: fire spillere, én sannhet",
     ownProposal: "Ditt svar",
-    aboutCreditsSkin: "Skrift, animasjon og lyd: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces og Figtree (OFL), lottie-web (MIT), Kenney (CC0).",
+    aboutCreditsSkin: "Skrift, animasjon og lyd: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces, Figtree, Archivo, Instrument Serif og Instrument Sans (OFL), lottie-web (MIT), Kenney (CC0).",
   },
   en: {
     // A translation of "Lurendreier" (renamed 2026-12-07 from Ordføreren, whose
@@ -423,7 +423,7 @@ export const STR = {
     introWatch: "Watch the film", introPlay: "Play the film",
     introLabel: "Intro: four players, one truth",
     ownProposal: "Your answer",
-    aboutCreditsSkin: "Fonts, animation and audio: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces and Figtree (OFL), lottie-web (MIT), Kenney (CC0).",
+    aboutCreditsSkin: "Fonts, animation and audio: Fredoka, Gloock, Atkinson Hyperlegible, Shrikhand, Rubik, Bodoni Moda, Courier Prime, Bricolage Grotesque, Fraunces, Figtree, Archivo, Instrument Serif and Instrument Sans (OFL), lottie-web (MIT), Kenney (CC0).",
   },
 };
 
