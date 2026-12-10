@@ -29,9 +29,9 @@ const topLevel = (list) => {
   return [...out, cur.trim()];
 };
 
-test("six styles: Klassisk, Protokoll and the four looks, each named in bokmål and English", () => {
+test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 6);
+  assert.equal(LK_STYLES.length, 7);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -40,6 +40,8 @@ test("six styles: Klassisk, Protokoll and the four looks, each named in bokmål 
   }
   assert.equal(STR.nb.skinNattmote, "Nattmøte");
   assert.equal(STR.en.skinHyttekveld, "Cabin Night");
+  assert.equal(STR.nb.skinHoylytt, "Høylytt");
+  assert.equal(STR.en.skinHoylytt, "Out Loud");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -217,4 +219,34 @@ test("Rosetrykk's plates: the ballot drifts every card alike; only the reveal pu
   // the reveal: lies keep the offset, the truth's pink plate sits square under the blue
   assert.match(css, /\.pk-ent\.truth::before \{ transform: none; \}/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.pk-ballot::before/, "Reduced Motion stills the drift");
+});
+
+test("Høylytt's fields: each phase is one flat colour with a passing ink, and the truth floods the reveal", () => {
+  const css = readFileSync(lookCss("hoylytt"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const camel = (k) => k.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  const pairs = new Set(TOKENS.skins.hoylytt.contrast.map(([fg, bg]) => `${fg}/${bg}`));
+  // every rule that sets a field: which screens, which colour, and the colour's ink has a contrast pair
+  // (tokens-build fails the build below 4.5:1, so a listed pair is a passing pair)
+  const fieldOf = {};
+  for (const m of css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)) {
+    const f = m[2].match(/--hl-felt:\s*var\(--hl-([\w-]+)\);\s*--hl-felt-blekk:\s*var\(--hl-([\w-]+)\);/);
+    if (!f) continue;
+    assert.ok(pairs.has(`${camel(f[2])}/${camel(f[1])}`), `field ${f[1]} with ink ${f[2]} has no contrast pair`);
+    for (const sel of topLevel(m[1])) {
+      const key = sel.includes(":has(.pk-ent.truth)") ? "REVEAL+truth" : null;
+      for (const scr of key ? [key] : [...sel.matchAll(/data-pk-screen="(\w+)"/g)].map((x) => x[1])) fieldOf[scr] = f[1];
+      if (sel.includes(".handover")) fieldOf.handover = f[1];
+    }
+  }
+  const want = { GM_DASH: "gul", BLUFF: "gul", WAIT: "gul", VOTE: "blaa", VOTEWAIT: "blaa", REVEAL: "natt",
+    "REVEAL+truth": "signal", BOARD: "signal", HOME: "signal", WINNER: "signal", handover: "natt" };
+  for (const [scr, col] of Object.entries(want)) assert.equal(fieldOf[scr], col, `${scr} should be the ${col} field`);
+  // on every field the surfaces take the dark ink back, so text on a white card is never white
+  assert.match(css, /\.card, \.opt, \.pk-ent[^{]*\{[^}]*--pk-blekk: var\(--hl-ink\);[^}]*--pk-blekk2: var\(--hl-ink2\);/);
+  // one motion: the field's background crossfades; nothing else moves, and Reduced Motion stops it
+  assert.doesNotMatch(css, /@keyframes|animation\s*:/, "Høylytt adds no animation of its own");
+  for (const m of css.matchAll(/transition\s*:\s*([^;]+);/g)) assert.match(m[1], /^(background-color var\(--hl-motion-felt-duration\) var\(--hl-motion-felt-ease\)|none)$/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*body \{ transition: none; \}/, "Reduced Motion: the field simply changes");
+  // the truth carries no seal in this look: the flood is the verdict
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
 });

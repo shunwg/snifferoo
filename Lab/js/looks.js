@@ -1,7 +1,7 @@
-// looks.js — the six styles a player can pick under «Stil» (screens 18, 19).
+// looks.js — the styles a player can pick under «Stil» (screens 18, 19).
 //
 // Klassisk is the absence of any attribute. Protokoll is <html data-skin="protokoll">.
-// The four looks (2026-12-09, .design/looks/spec.md) are Protokoll's structure with
+// The looks (2026-12-09 and -10, .design/looks/spec.md) are Protokoll's structure with
 // other values: <html data-skin="protokoll" data-look="nattmote">. data-skin stays
 // "protokoll", so every Protokoll branch in ui.js keeps rendering, and the look only
 // swaps tokens (DesignSystem/tokens.json → skins.<look>, extends "protokoll") plus one
@@ -10,7 +10,7 @@
 // Pure: no DOM, no storage, so the mapping is testable without a browser.
 // Top-level names carry the lk* prefix (the standalone bundle shares one scope).
 
-export const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk"];
+export const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt"];
 export const LK_STYLES = ["classic", "protokoll", ...LK_LOOKS];
 
 /** Any input → a style that exists. Unknown or missing means Klassisk. */
@@ -38,7 +38,7 @@ export const lkLabelKey = (name) => {
 /** Looks whose room has been re-lit and rendered (.design/table3d/render-table3d.cjs
  *  --look <name>). A look not listed here sits in Protokoll's room; a test checks
  *  that every listed folder holds its three pictures. */
-export const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk"];
+export const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt"];
 
 /** Folder of the pre-rendered room (back, front, tavle-near). Each look has its own
  *  light; the kit, the cast and table3d.json stay shared in `base`. */

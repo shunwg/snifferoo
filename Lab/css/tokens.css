@@ -525,6 +525,55 @@
   --hk-motion-flamme-ease: ease-in-out;
 }
 
+/* ---- look: hoylytt — opt-in, applied by <html data-skin="protokoll" data-look="hoylytt">. .design/looks/spec.md §Høylytt ---- */
+:root[data-skin="protokoll"][data-look="hoylytt"] {
+  /* palette */
+  --pk-papir: #FFFFFF;
+  --pk-papir-lys: #F2F2EF;
+  --pk-papir-linje: #E2E2DE;
+  --pk-blekk: #0A0A0A;
+  --pk-blekk2: #4A4A48;
+  --pk-eik: #0A0A0A;
+  --pk-eik2: #1F1F1F;
+  --pk-eik-dempet: #B5B5B0;
+  --pk-gull: #FFD400;
+  --pk-gull-hover: #FFDD33;
+  --pk-gull-trykk: #F0C400;
+  --pk-gull-lys: #FFF2A8;
+  --pk-segl: #0A0A0A;
+  --pk-segl-lys: #FFE3D9;
+  --pk-asur: #2B50FF;
+  --pk-paa-gull: #0A0A0A;
+  --pk-paa-eik: #FFFFFF;
+  /* own — the look's signature parts */
+  --hl-gul: #FFD400;
+  --hl-gul-blekk: #0A0A0A;
+  --hl-blaa: #2B50FF;
+  --hl-blaa-blekk: #FFFFFF;
+  --hl-signal: #FF4D1F;
+  --hl-signal-blekk: #0A0A0A;
+  --hl-natt: #0A0A0A;
+  --hl-natt-blekk: #FFFFFF;
+  --hl-kort: #FFFFFF;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #2B50FF;
+  --color-player-2: #D41E1E;
+  --color-player-3: #0B7A3E;
+  --color-player-4: #7A2BD9;
+  --color-player-5: #B84A00;
+  --color-player-6: #111111;
+  --color-player-7: #007480;
+  --color-player-8: #C2187A;
+  /* type */
+  --pk-font-display: 'Hoylytt Display', 'Archivo', 'Arial Narrow', sans-serif;
+  --pk-font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  /* motion */
+  --hl-motion-felt-duration: 200ms;
+  --hl-motion-felt-ease: ease-out;
+  --hl-motion-lys-duration: 260ms;
+  --hl-motion-lys-ease: cubic-bezier(.2,.8,.2,1);
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -551,4 +600,8 @@
   --swatch-hyttekveld-2: #1F3550;
   --swatch-hyttekveld-3: #B5352F;
   --swatch-hyttekveld-font: 'Hyttekveld Display', 'Fraunces', Georgia, serif;
+  --swatch-hoylytt-1: #FFD400;
+  --swatch-hoylytt-2: #2B50FF;
+  --swatch-hoylytt-3: #FF4D1F;
+  --swatch-hoylytt-font: 'Hoylytt Display', 'Archivo', 'Arial Narrow', sans-serif;
 }

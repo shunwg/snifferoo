@@ -1,0 +1,182 @@
+/* look-hoylytt.css — Høylytt / Out Loud, a look on Protokoll's structure (.design/looks/spec.md §Høylytt).
+ *
+ * The phone you can read from across the room. A party game is played in a loud room, at arm's length,
+ * passed hand to hand, so the screen itself is the signal: each phase of the game is one flat colour,
+ * and you can tell where the game is from across the table before you can read a word.
+ *   white   setup, rules, profile, lobbies (calm: colour means the game is on)
+ *   yellow  writing: the new chair, the chair's desk, the lie, the wait (07–10)
+ *   blue    voting (11–12), white ink
+ *   black   the reveal (13); when the truth lands the whole screen floods to signal
+ *   signal  home, the board, the tie-break and the winner (01, 14–16)
+ *   black   the handover between players
+ * The word is set huge in one extra-condensed black cut; everything else is the same family at
+ * 400/700. No paper, no seals, no ornament. One motion: the field crossfades between phases.
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="hoylytt"]; Protokoll's own rules
+ *   still apply underneath, with Høylytt's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --hl-*.
+ * - The field is --hl-felt / --hl-felt-blekk, set per screen on <body>. On the dark fields the ink
+ *   (--pk-blekk) turns to the field's ink, and every surface (card, ballot, entry, chip, room …)
+ *   takes the dark ink back, so text on a white card is always black.
+ * - The one transition has its Reduced Motion end state at the foot of the file.
+ */
+[data-skin="protokoll"][data-look="hoylytt"] {
+  /* the look's own ink, kept before any field re-declares --pk-blekk (computed here, inherited) */
+  --hl-ink: var(--pk-blekk);
+  --hl-ink2: var(--pk-blekk2);
+  --hl-line: var(--pk-papir-linje);
+  --hl-asur: var(--pk-asur);
+  --hl-felt: var(--pk-papir);
+  --hl-felt-blekk: var(--pk-blekk);
+  --hl-ring: var(--pk-asur);
+  /* the main button: black with white type, white on the black fields */
+  --hl-knapp: var(--hl-natt);
+  --hl-knapp-blekk: var(--hl-natt-blekk);
+}
+
+/* ---- the fields ---------------------------------------------------------------------------- */
+[data-skin="protokoll"][data-look="hoylytt"] body {
+  background: var(--hl-felt);
+  color: var(--hl-felt-blekk);
+  transition: background-color var(--hl-motion-felt-duration) var(--hl-motion-felt-ease);
+}
+[data-skin="protokoll"][data-look="hoylytt"] #app { background: none; }
+
+/* writing: yellow */
+[data-skin="protokoll"][data-look="hoylytt"] body:is([data-pk-screen="GM_INTRO"], [data-pk-screen="GM_DASH"], [data-pk-screen="BLUFF"], [data-pk-screen="WAIT"]) {
+  --hl-felt: var(--hl-gul); --hl-felt-blekk: var(--hl-gul-blekk);
+}
+/* voting: blue */
+[data-skin="protokoll"][data-look="hoylytt"] body:is([data-pk-screen="VOTE"], [data-pk-screen="VOTEWAIT"]) {
+  --hl-felt: var(--hl-blaa); --hl-felt-blekk: var(--hl-blaa-blekk);
+}
+/* the reveal plays in the dark */
+[data-skin="protokoll"][data-look="hoylytt"] body[data-pk-screen="REVEAL"] {
+  --hl-felt: var(--hl-natt); --hl-felt-blekk: var(--hl-natt-blekk);
+  --hl-knapp: var(--hl-kort); --hl-knapp-blekk: var(--hl-natt);
+}
+/* home, the board, the tie-break, the winner: signal */
+[data-skin="protokoll"][data-look="hoylytt"] body:is([data-pk-screen="HOME"], [data-pk-screen="BOARD"], [data-pk-screen="OMKAMP"], [data-pk-screen="WINNER"]),
+/* ... and the lights come on when the truth lands */
+[data-skin="protokoll"][data-look="hoylytt"] body[data-pk-screen="REVEAL"]:has(.pk-ent.truth) {
+  --hl-felt: var(--hl-signal); --hl-felt-blekk: var(--hl-signal-blekk);
+  --hl-knapp: var(--hl-natt); --hl-knapp-blekk: var(--hl-natt-blekk);
+}
+
+/* Every coloured field: cards are pure white, the ink on the ground is the field's ink, and the
+   focus ring is the field's ink (asur would vanish on blue and fail on signal). */
+[data-skin="protokoll"][data-look="hoylytt"] body:not(:is([data-pk-screen="RULES"], [data-pk-screen="ABOUT"], [data-pk-screen="LANG"], [data-pk-screen="MODE"], [data-pk-screen="PLAYERS"], [data-pk-screen="PARTYSETUP"], [data-pk-screen="SETUP"], [data-pk-screen="PROFILE"], [data-pk-screen="HOST_LOBBY"], [data-pk-screen="JOIN"], [data-pk-screen="LOBBY_WAIT"], [data-pk-screen="CONNLOST"], [data-pk-screen="FRIENDS"], [data-pk-screen="SIGNIN"], [data-pk-screen="AVATAR"])) {
+  --pk-papir-lys: var(--hl-kort);
+  --pk-blekk: var(--hl-felt-blekk);
+  --pk-blekk2: var(--hl-felt-blekk);
+  --pk-papir-linje: color-mix(in srgb, var(--hl-felt-blekk) 28%, var(--hl-felt));
+  --pk-asur: var(--hl-felt-blekk);   /* the chair's marks on the ground: asur is lost on blue and signal */
+  --hl-ring: var(--hl-felt-blekk);
+}
+
+/* ... and every surface takes the dark ink back */
+[data-skin="protokoll"][data-look="hoylytt"] :is(.card, .opt, .pk-ent, .pk-band, .pchip, .banner:not(.ok), .latenote, .ratingpill,
+  .iconbtn, .seg, .stylebtn, .btn.modebtn, input, textarea, .t3, .pk-badge-n, .pk-badge-gm, .step-n, .pt, .scoreline b) {
+  --pk-blekk: var(--hl-ink);
+  --pk-blekk2: var(--hl-ink2);
+  --pk-papir-linje: var(--hl-line);
+  --pk-asur: var(--hl-asur);
+  --hl-ring: var(--hl-asur);
+}
+
+/* the ring itself */
+[data-skin="protokoll"][data-look="hoylytt"] body :focus-visible,
+[data-skin="protokoll"][data-look="hoylytt"] body :is(input, textarea):focus { outline-color: var(--hl-ring); }
+
+/* ---- one family, no ornament --------------------------------------------------------------- */
+/* Plates lose their hairline: a white card on a colour field is edge enough. */
+[data-skin="protokoll"][data-look="hoylytt"] :is(.card, .opt, .pk-ent:not(.decoy), .pchip, .btn.modebtn) { border-color: transparent; }
+[data-skin="protokoll"][data-look="hoylytt"] .card.secret { border: 0; }
+/* the chain link, Protokoll's "your move" glyph, goes: the black button says it */
+[data-skin="protokoll"][data-look="hoylytt"] .btn:not(.secondary):not(.modebtn):not(:disabled)::before { display: none; }
+
+/* ---- the main button: black with white type; white on the dark fields ---------------------- */
+[data-skin="protokoll"][data-look="hoylytt"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="hoylytt"] .btn.gm:not(:disabled) {
+  background: var(--hl-knapp); color: var(--hl-knapp-blekk); border-color: var(--hl-knapp);
+}
+[data-skin="protokoll"][data-look="hoylytt"] .btn:not(.secondary):not(.modebtn):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hl-knapp) 86%, var(--hl-knapp-blekk));
+}
+[data-skin="protokoll"][data-look="hoylytt"] .btn:not(.secondary):not(.modebtn):active:not(:disabled) {
+  background: color-mix(in srgb, var(--hl-knapp) 78%, var(--hl-knapp-blekk));
+}
+/* secondary and disabled stay on the field, in its ink */
+[data-skin="protokoll"][data-look="hoylytt"] body .btn.secondary:hover:not(:disabled) { background: color-mix(in srgb, currentColor 12%, transparent); }
+[data-skin="protokoll"][data-look="hoylytt"] body .btn.secondary:active:not(:disabled) { background: color-mix(in srgb, currentColor 20%, transparent); }
+[data-skin="protokoll"][data-look="hoylytt"] body :is(.btn:disabled, .btn.secondary:disabled, .btn.gm:disabled) {
+  background: transparent; color: var(--pk-blekk); border-color: var(--pk-blekk);
+}
+
+/* ---- the word: huge, condensed, black ------------------------------------------------------ */
+/* Sized so the longest card (14 letters) fits a 360 px phone; the room code on 20/22 keeps its own. */
+[data-skin="protokoll"][data-look="hoylytt"] body:not([data-pk-screen$="LOBBY"]):not([data-pk-screen="LOBBY_WAIT"]) .card:has(> .word) { container-type: inline-size; }
+[data-skin="protokoll"][data-look="hoylytt"] body:not([data-pk-screen$="LOBBY"]):not([data-pk-screen="LOBBY_WAIT"]) .word {
+  font-size: clamp(36px, 17cqi, 96px) !important; line-height: .95; overflow-wrap: break-word;
+}
+/* 09: the word sits under the writer, never squeezed beside it */
+[data-skin="protokoll"][data-look="hoylytt"] .ts-sketchwrap + .word { clear: both; }
+[data-skin="protokoll"][data-look="hoylytt"] .wordchip { border-bottom: 0; }
+[data-skin="protokoll"][data-look="hoylytt"] .wordchip .w { font-size: 40px; line-height: 1; }
+[data-skin="protokoll"][data-look="hoylytt"] :is(h1, h2, .hero-title) { line-height: 1; }
+
+/* ---- the holder band: a white strip across the field, framed in the player's colour -------- */
+[data-skin="protokoll"][data-look="hoylytt"] .pk-band { background: var(--hl-kort); }
+[data-skin="protokoll"][data-look="hoylytt"] .pk-band.me { background: var(--pk-gull-lys); }
+
+/* ---- 01 Home: signal, black ink ------------------------------------------------------------ */
+[data-skin="protokoll"][data-look="hoylytt"] body[data-pk-screen="HOME"] {
+  --pk-eik: var(--hl-felt);
+  --pk-eik2: color-mix(in srgb, var(--hl-felt-blekk) 12%, var(--hl-felt));
+  --pk-paa-eik: var(--hl-felt-blekk);
+  --pk-eik-dempet: var(--hl-felt-blekk);
+}
+[data-skin="protokoll"][data-look="hoylytt"] body[data-pk-screen="HOME"] .iconbtn { background: transparent; }
+[data-skin="protokoll"][data-look="hoylytt"] .pk-tagline { color: var(--pk-paa-eik); }
+[data-skin="protokoll"][data-look="hoylytt"] body[data-pk-screen="HOME"] .linkbtn { text-decoration-color: currentColor; }
+
+/* ---- 13: lies struck through with a thick bar; the truth large, unsealed ------------------- */
+[data-skin="protokoll"][data-look="hoylytt"] .pk-ent:is(.bluff, .decoy) .pk-ent-txt {
+  color: var(--pk-blekk);
+  text-decoration-line: line-through; text-decoration-thickness: .17em; text-decoration-color: var(--hl-signal);
+  text-decoration-skip-ink: none;
+}
+[data-skin="protokoll"][data-look="hoylytt"] .pk-ent.truth {
+  border: 0; background: var(--hl-kort); padding: 16px 16px 16px 12px;
+}
+[data-skin="protokoll"][data-look="hoylytt"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="hoylytt"] .pk-ent.truth .pk-ent-txt { font-size: clamp(28px, 8.5vw, 40px); line-height: 1.02; }
+
+/* ---- 10, 11, 14: the room behind is printed in the field's colour -------------------------- */
+/* Back wall in grey multiplied by the field; the people and the table stay unprinted, so the
+   faces keep the skin tone chosen on 26 and the table reads as a white card. */
+[data-skin="protokoll"][data-look="hoylytt"] :is(.t3-stage, .t3-world) { isolation: isolate; }
+[data-skin="protokoll"][data-look="hoylytt"] :is(.t3-l, .t3-post) { filter: grayscale(1) brightness(1.08); }
+[data-skin="protokoll"][data-look="hoylytt"] .t3-near { filter: grayscale(1) contrast(1.2) brightness(1.12); }
+[data-skin="protokoll"][data-look="hoylytt"] :is(.t3-stage, .t3-world)::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--hl-felt); mix-blend-mode: multiply;
+}
+[data-skin="protokoll"][data-look="hoylytt"] .t3-p { z-index: 2; }
+[data-skin="protokoll"][data-look="hoylytt"] :is(.t3-l:not(:first-of-type), .t3-near, .t3-post) { z-index: 3; }
+[data-skin="protokoll"][data-look="hoylytt"] .t3-over { z-index: 4; }
+[data-skin="protokoll"][data-look="hoylytt"] :is(.t3-table, .t3-board) { background: var(--hl-felt); }
+
+/* ---- the handover: black, white button ----------------------------------------------------- */
+[data-skin="protokoll"][data-look="hoylytt"] .handover {
+  --hl-felt: var(--hl-natt); --hl-felt-blekk: var(--hl-natt-blekk);
+  --hl-knapp: var(--hl-kort); --hl-knapp-blekk: var(--hl-natt);
+  --hl-ring: var(--hl-natt-blekk);
+  background: var(--hl-felt);
+}
+
+/* ---- Reduced Motion: the field simply changes ---------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="hoylytt"] body { transition: none; }
+}

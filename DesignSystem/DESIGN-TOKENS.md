@@ -786,3 +786,108 @@ Soft springs, slow snow. Reduced Motion: still snow, matchsticks appear at once,
 | `snoe` | duration 16000ms | One snowfall cycle on Home |
 | `fyrstikk` | duration 240ms, ease cubic-bezier(.3,.7,.4,1) | A matchstick laid down per point (14) |
 | `flamme` | duration 2800ms, ease ease-in-out | The candle's glow breathes around the truth (13) |
+
+## Look: Høylytt / Out Loud (`skins.hoylytt`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="hoylytt"]`; switched by `?skin=hoylytt` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--hl-`. Source: .design/looks/spec.md §Høylytt.
+
+> The phone you can read from across the room: each phase of the game is one flat colour, and the word is set huge.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#FFFFFF` | Page ground |
+| `--pk-papir-lys` | `#F2F2EF` | Entries, ballot rows, inputs |
+| `--pk-papir-linje` | `#E2E2DE` | Rules, sunken fills, disabled plates |
+| `--pk-blekk` | `#0A0A0A` | Text, strikes, outlines |
+| `--pk-blekk2` | `#4A4A48` | Secondary text |
+| `--pk-eik` | `#0A0A0A` | Home ground, secret card, handover |
+| `--pk-eik2` | `#1F1F1F` | Raised surface on eik |
+| `--pk-eik-dempet` | `#B5B5B0` | Secondary text on eik |
+| `--pk-gull` | `#FFD400` | Your turn, lights, the accent on eik |
+| `--pk-gull-hover` | `#FFDD33` | Accent hover |
+| `--pk-gull-trykk` | `#F0C400` | Accent pressed |
+| `--pk-gull-lys` | `#FFF2A8` | Holder band when it is you, selected ballot |
+| `--pk-segl` | `#0A0A0A` | The truth |
+| `--pk-segl-lys` | `#FFE3D9` | Truth row |
+| `--pk-asur` | `#2B50FF` | Game master, GM decoy, focus ring |
+| `--pk-paa-gull` | `#0A0A0A` | Text on gull |
+| `--pk-paa-eik` | `#FFFFFF` | Text on eik |
+| `--hl-gul` | `#FFD400` | Writing (08–10): the whole field |
+| `--hl-gul-blekk` | `#0A0A0A` | Text on gul |
+| `--hl-blaa` | `#2B50FF` | Voting (11–12): the whole field |
+| `--hl-blaa-blekk` | `#FFFFFF` | Text on blaa |
+| `--hl-signal` | `#FF4D1F` | Home, the board (14), and the flood when the truth lands (13) |
+| `--hl-signal-blekk` | `#0A0A0A` | Text on signal |
+| `--hl-natt` | `#0A0A0A` | The reveal (13) before the truth lands |
+| `--hl-natt-blekk` | `#FFFFFF` | Text on natt |
+| `--hl-kort` | `#FFFFFF` | Cards and entries on a coloured field |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 |  | `#2B50FF` | helt |
+| 2 |  | `#D41E1E` | kløvd |
+| 3 |  | `#0B7A3E` | delt |
+| 4 |  | `#7A2BD9` | skrådelt |
+| 5 |  | `#B84A00` | skråkløvd |
+| 6 |  | `#111111` | kvadrert |
+| 7 |  | `#007480` | sparre |
+| 8 |  | `#C2187A` | ginnet |
+
+Display: **Archivo** — The word and titles, in the extra-condensed black cut, so a long word still fits a phone at full size. Body: **Archivo** — Everything read; 400 and 700. One family for the whole look.
+
+Type scale, radius and stroke: inherited from protokoll.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#0A0A0A` | `gull` `#FFD400` | 13.83 | 4.5 | ✓ |
+| `paaGull` `#0A0A0A` | `gullHover` `#FFDD33` | 14.75 | 4.5 | ✓ |
+| `paaGull` `#0A0A0A` | `gullTrykk` `#F0C400` | 11.88 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik` `#0A0A0A` | 19.80 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik2` `#1F1F1F` | 16.48 | 4.5 | ✓ |
+| `eikDempet` `#B5B5B0` | `eik` `#0A0A0A` | 9.62 | 4.5 | ✓ |
+| `eikDempet` `#B5B5B0` | `eik2` `#1F1F1F` | 8.01 | 4.5 | ✓ |
+| `gull` `#FFD400` | `eik` `#0A0A0A` | 13.83 | 4.5 | ✓ |
+| `blekk` `#0A0A0A` | `papir` `#FFFFFF` | 19.80 | 4.5 | ✓ |
+| `blekk` `#0A0A0A` | `papirLys` `#F2F2EF` | 17.65 | 4.5 | ✓ |
+| `blekk` `#0A0A0A` | `papirLinje` `#E2E2DE` | 15.24 | 4.5 | ✓ |
+| `blekk` `#0A0A0A` | `gullLys` `#FFF2A8` | 17.46 | 4.5 | ✓ |
+| `blekk` `#0A0A0A` | `seglLys` `#FFE3D9` | 16.25 | 4.5 | ✓ |
+| `blekk2` `#4A4A48` | `papir` `#FFFFFF` | 8.88 | 4.5 | ✓ |
+| `blekk2` `#4A4A48` | `papirLys` `#F2F2EF` | 7.92 | 4.5 | ✓ |
+| `blekk2` `#4A4A48` | `papirLinje` `#E2E2DE` | 6.84 | 4.5 | ✓ |
+| `blekk2` `#4A4A48` | `gullLys` `#FFF2A8` | 7.83 | 4.5 | ✓ |
+| `blekk2` `#4A4A48` | `seglLys` `#FFE3D9` | 7.29 | 4.5 | ✓ |
+| `segl` `#0A0A0A` | `papir` `#FFFFFF` | 19.80 | 4.5 | ✓ |
+| `segl` `#0A0A0A` | `papirLys` `#F2F2EF` | 17.65 | 4.5 | ✓ |
+| `segl` `#0A0A0A` | `seglLys` `#FFE3D9` | 16.25 | 4.5 | ✓ |
+| `asur` `#2B50FF` | `papir` `#FFFFFF` | 5.68 | 4.5 | ✓ |
+| `asur` `#2B50FF` | `papirLys` `#F2F2EF` | 5.07 | 4.5 | ✓ |
+| `asur` `#2B50FF` | `gullLys` `#FFF2A8` | 5.01 | 4.5 | ✓ |
+| `papirLys` `#F2F2EF` | `player1` `#2B50FF` | 5.07 | 4.5 | ✓ |
+| `papirLys` `#F2F2EF` | `player2` `#D41E1E` | 4.68 | 4.5 | ✓ |
+| `papirLys` `#F2F2EF` | `player3` `#0B7A3E` | 4.84 | 4.5 | ✓ |
+| `papirLys` `#F2F2EF` | `player4` `#7A2BD9` | 5.90 | 4.5 | ✓ |
+| `papirLys` `#F2F2EF` | `player5` `#B84A00` | 4.66 | 4.5 | ✓ |
+| `papirLys` `#F2F2EF` | `player6` `#111111` | 16.84 | 4.5 | ✓ |
+| `papirLys` `#F2F2EF` | `player7` `#007480` | 4.91 | 4.5 | ✓ |
+| `papirLys` `#F2F2EF` | `player8` `#C2187A` | 5.05 | 4.5 | ✓ |
+| `gulBlekk` `#0A0A0A` | `gul` `#FFD400` | 13.83 | 4.5 | ✓ |
+| `blaaBlekk` `#FFFFFF` | `blaa` `#2B50FF` | 5.68 | 4.5 | ✓ |
+| `signalBlekk` `#0A0A0A` | `signal` `#FF4D1F` | 5.97 | 4.5 | ✓ |
+| `nattBlekk` `#FFFFFF` | `natt` `#0A0A0A` | 19.80 | 4.5 | ✓ |
+| `blekk` `#0A0A0A` | `kort` `#FFFFFF` | 19.80 | 4.5 | ✓ |
+| `blekk2` `#4A4A48` | `kort` `#FFFFFF` | 8.88 | 4.5 | ✓ |
+| `asur` `#2B50FF` | `kort` `#FFFFFF` | 5.68 | 4.5 | ✓ |
+
+Non-text: gull on papir measures 1.43:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+One motion: the field changes colour with the phase. Reduced Motion: the colour simply changes.
+
+| Beat | Values | Note |
+|---|---|---|
+| `felt` | duration 200ms, ease ease-out | The field cross-fades when the phase changes |
+| `lys` | duration 260ms, ease cubic-bezier(.2,.8,.2,1) | The lights come on when the truth lands (13) |

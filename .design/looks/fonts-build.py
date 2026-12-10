@@ -1,4 +1,4 @@
-# Build static, Latin-subset woff2 faces for the four looks and write Lab/vendor/look-<name>-fonts.css.
+# Build static, Latin-subset woff2 faces for the looks and write Lab/vendor/look-<name>-fonts.css.
 # Dev-only (needs fontTools + brotli); the Lab ships the generated CSS. Sources: Google Fonts css2 woff2 downloads.
 import sys, base64, io, os
 from fontTools.ttLib import TTFont
@@ -36,6 +36,10 @@ LOOKS = {
    ("Hyttekveld Display", "normal", "100 900", "Fraunces-normal-400_700.woff2", {"wght":600,"opsz":36}),
    ("Figtree", "normal", "400", "Figtree-normal-400_700.woff2", {"wght":400}),
    ("Figtree", "normal", "700", "Figtree-normal-400_700.woff2", {"wght":700})]),
+ "hoylytt": ("Archivo pinned at width 62 and weight 900, served as 'Hoylytt Display' for any weight so Protokoll's weight-400 display rules get the extra-condensed black cut; Archivo at width 100, 400/700 (interface)", [
+   ("Hoylytt Display", "normal", "100 900", "Archivo-normal-var.woff2", {"wdth":62,"wght":900}),
+   ("Archivo", "normal", "400", "Archivo-normal-var.woff2", {"wdth":100,"wght":400}),
+   ("Archivo", "normal", "700", "Archivo-normal-var.woff2", {"wdth":100,"wght":700})]),
 }
 for look, (desc, faces) in LOOKS.items():
     rules = []; total = 0

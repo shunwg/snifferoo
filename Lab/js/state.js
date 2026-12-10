@@ -156,6 +156,7 @@ export const STR = {
     // fooled someone is not "exposed": it is a lie, and it misled n. The truth was seen.
     skinLabel: "Stil", skinClassic: "Klassisk", skinProtokoll: "Protokoll",
     skinNattmote: "Nattmøte", skinHyttekveld: "Hyttekveld", skinSendetid: "Sendetid", skinRosetrykk: "Rosetrykk",
+    skinHoylytt: "Høylytt",
     verdictStruck: "Løgn", verdictCarried: "Sant", stampLie: "LØGN",
     fooled: (n) => `villedet ${n}`, foundIt: "så den",
     privateMeeting: "Lukket møte",
@@ -363,6 +364,7 @@ export const STR = {
     setupForRoom: "You're the host. This applies to the whole room.",
     skinLabel: "Style", skinClassic: "Classic", skinProtokoll: "Minutes",
     skinNattmote: "Night Session", skinHyttekveld: "Cabin Night", skinSendetid: "Airtime", skinRosetrykk: "Rose Print",
+    skinHoylytt: "Out Loud",
     verdictStruck: "Lie", verdictCarried: "True", stampLie: "LIE",
     fooled: (n) => `misled ${n}`, foundIt: "saw it",
     privateMeeting: "Closed session",
