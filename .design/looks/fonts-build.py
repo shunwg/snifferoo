@@ -40,6 +40,10 @@ LOOKS = {
    ("Hoylytt Display", "normal", "100 900", "Archivo-normal-var.woff2", {"wdth":62,"wght":900}),
    ("Archivo", "normal", "400", "Archivo-normal-var.woff2", {"wdth":100,"wght":400}),
    ("Archivo", "normal", "700", "Archivo-normal-var.woff2", {"wdth":100,"wght":700})]),
+ "utslag": ("Instrument Serif, served as 'Utslag Display' for any weight so Protokoll's weight-400 display rules keep the one cut it has; Instrument Sans at width 100, 400/700 (interface, tabular figures kept)", [
+   ("Utslag Display", "normal", "100 900", "InstrumentSerif-normal-400.woff2", {}),
+   ("Instrument Sans", "normal", "400", "InstrumentSans-normal-var.woff2", {"wdth":100,"wght":400}),
+   ("Instrument Sans", "normal", "700", "InstrumentSans-normal-var.woff2", {"wdth":100,"wght":700})]),
 }
 for look, (desc, faces) in LOOKS.items():
     rules = []; total = 0

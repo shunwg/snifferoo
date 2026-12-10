@@ -574,6 +574,52 @@
   --hl-motion-lys-ease: cubic-bezier(.2,.8,.2,1);
 }
 
+/* ---- look: utslag — opt-in, applied by <html data-skin="protokoll" data-look="utslag">. .design/looks/spec.md §Utslag ---- */
+:root[data-skin="protokoll"][data-look="utslag"] {
+  /* palette */
+  --pk-papir: #F7F5EF;
+  --pk-papir-lys: #FDFCF8;
+  --pk-papir-linje: #E5E0D4;
+  --pk-blekk: #1A1A1A;
+  --pk-blekk2: #5A5650;
+  --pk-eik: #1A1A1A;
+  --pk-eik2: #2B2A28;
+  --pk-eik-dempet: #B9B4A8;
+  --pk-gull: #D7261E;
+  --pk-gull-hover: #C0201A;
+  --pk-gull-trykk: #A81B15;
+  --pk-gull-lys: #F6E1DE;
+  --pk-segl: #1A1A1A;
+  --pk-segl-lys: #EEEBE3;
+  --pk-asur: #2B4C8C;
+  --pk-paa-gull: #FFFFFF;
+  --pk-paa-eik: #F7F5EF;
+  /* own — the look's signature parts */
+  --ut-nal: #D7261E;
+  --ut-nal-blekk: #FFFFFF;
+  --ut-grafitt: #1A1A1A;
+  --ut-rute: #EDCBBB;
+  --ut-rute-fin: #F3DFD5;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #2D4E9C;
+  --color-player-2: #9A3A12;
+  --color-player-3: #2E6B3A;
+  --color-player-4: #6A3F8F;
+  --color-player-5: #8A5A00;
+  --color-player-6: #1A1A1A;
+  --color-player-7: #1F6A73;
+  --color-player-8: #9C2F63;
+  /* type */
+  --pk-font-display: 'Utslag Display', 'Instrument Serif', Georgia, serif;
+  --pk-font-body: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  /* motion */
+  --ut-motion-mating-duration: 5000ms;
+  --ut-motion-mating-cell: 40px;
+  --ut-motion-mating-ease: linear;
+  --ut-motion-spor-duration: 900ms;
+  --ut-motion-spor-ease: cubic-bezier(.3,.7,.2,1);
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -604,4 +650,8 @@
   --swatch-hoylytt-2: #2B50FF;
   --swatch-hoylytt-3: #FF4D1F;
   --swatch-hoylytt-font: 'Hoylytt Display', 'Archivo', 'Arial Narrow', sans-serif;
+  --swatch-utslag-1: #F7F5EF;
+  --swatch-utslag-2: #1A1A1A;
+  --swatch-utslag-3: #D7261E;
+  --swatch-utslag-font: 'Utslag Display', 'Instrument Serif', Georgia, serif;
 }

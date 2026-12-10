@@ -891,3 +891,101 @@ One motion: the field changes colour with the phase. Reduced Motion: the colour 
 |---|---|---|
 | `felt` | duration 200ms, ease ease-out | The field cross-fades when the phase changes |
 | `lys` | duration 260ms, ease cubic-bezier(.2,.8,.2,1) | The lights come on when the truth lands (13) |
+
+## Look: Utslag / Needle (`skins.utslag`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="utslag"]`; switched by `?skin=utslag` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--ut-`. Source: .design/looks/spec.md §Utslag.
+
+> The game as a lie detector: one hairline on chart paper, one graphite ink and one red needle. The needle lies flat on the truth and spikes on a lie.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#F7F5EF` | Page ground |
+| `--pk-papir-lys` | `#FDFCF8` | Entries, ballot rows, inputs |
+| `--pk-papir-linje` | `#E5E0D4` | Rules, sunken fills, disabled plates |
+| `--pk-blekk` | `#1A1A1A` | Text, strikes, outlines |
+| `--pk-blekk2` | `#5A5650` | Secondary text |
+| `--pk-eik` | `#1A1A1A` | Home ground, secret card, handover |
+| `--pk-eik2` | `#2B2A28` | Raised surface on eik |
+| `--pk-eik-dempet` | `#B9B4A8` | Secondary text on eik |
+| `--pk-gull` | `#D7261E` | Your turn, lights, the accent on eik |
+| `--pk-gull-hover` | `#C0201A` | Accent hover |
+| `--pk-gull-trykk` | `#A81B15` | Accent pressed |
+| `--pk-gull-lys` | `#F6E1DE` | Holder band when it is you, selected ballot |
+| `--pk-segl` | `#1A1A1A` | The truth |
+| `--pk-segl-lys` | `#EEEBE3` | Truth row |
+| `--pk-asur` | `#2B4C8C` | Game master, GM decoy, focus ring |
+| `--pk-paa-gull` | `#FFFFFF` | Text on gull |
+| `--pk-paa-eik` | `#F7F5EF` | Text on eik |
+| `--ut-nal` | `#D7261E` | The needle: a lie's trace (13), the tallies (14), the main button |
+| `--ut-nal-blekk` | `#FFFFFF` | Text on nal |
+| `--ut-grafitt` | `#1A1A1A` | The pen at rest: the truth's flat trace (13), the room's line drawing |
+| `--ut-rute` | `#EDCBBB` | Chart paper, the major grid line (decorative: no text relies on it) |
+| `--ut-rute-fin` | `#F3DFD5` | Chart paper, the minor grid line (decorative) |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 |  | `#2D4E9C` | helt |
+| 2 |  | `#9A3A12` | kløvd |
+| 3 |  | `#2E6B3A` | delt |
+| 4 |  | `#6A3F8F` | skrådelt |
+| 5 |  | `#8A5A00` | skråkløvd |
+| 6 |  | `#1A1A1A` | kvadrert |
+| 7 |  | `#1F6A73` | sparre |
+| 8 |  | `#9C2F63` | ginnet |
+
+Display: **Instrument Serif** — The word and titles: a quiet serif, like the label on an instrument. 20 px and up. Body: **Instrument Sans** — Everything read; 400 and 700, tabular figures for every score.
+
+Type scale, radius and stroke: inherited from protokoll.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#FFFFFF` | `gull` `#D7261E` | 5.02 | 4.5 | ✓ |
+| `paaGull` `#FFFFFF` | `gullHover` `#C0201A` | 6.06 | 4.5 | ✓ |
+| `paaGull` `#FFFFFF` | `gullTrykk` `#A81B15` | 7.41 | 4.5 | ✓ |
+| `paaEik` `#F7F5EF` | `eik` `#1A1A1A` | 15.96 | 4.5 | ✓ |
+| `paaEik` `#F7F5EF` | `eik2` `#2B2A28` | 13.15 | 4.5 | ✓ |
+| `eikDempet` `#B9B4A8` | `eik` `#1A1A1A` | 8.42 | 4.5 | ✓ |
+| `eikDempet` `#B9B4A8` | `eik2` `#2B2A28` | 6.94 | 4.5 | ✓ |
+| `gull` `#D7261E` | `eik` `#1A1A1A` | 3.47 | 3 | ✓ |
+| `blekk` `#1A1A1A` | `papir` `#F7F5EF` | 15.96 | 4.5 | ✓ |
+| `blekk` `#1A1A1A` | `papirLys` `#FDFCF8` | 16.95 | 4.5 | ✓ |
+| `blekk` `#1A1A1A` | `papirLinje` `#E5E0D4` | 13.21 | 4.5 | ✓ |
+| `blekk` `#1A1A1A` | `gullLys` `#F6E1DE` | 13.88 | 4.5 | ✓ |
+| `blekk` `#1A1A1A` | `seglLys` `#EEEBE3` | 14.61 | 4.5 | ✓ |
+| `blekk2` `#5A5650` | `papir` `#F7F5EF` | 6.68 | 4.5 | ✓ |
+| `blekk2` `#5A5650` | `papirLys` `#FDFCF8` | 7.10 | 4.5 | ✓ |
+| `blekk2` `#5A5650` | `papirLinje` `#E5E0D4` | 5.53 | 4.5 | ✓ |
+| `blekk2` `#5A5650` | `gullLys` `#F6E1DE` | 5.81 | 4.5 | ✓ |
+| `blekk2` `#5A5650` | `seglLys` `#EEEBE3` | 6.12 | 4.5 | ✓ |
+| `segl` `#1A1A1A` | `papir` `#F7F5EF` | 15.96 | 4.5 | ✓ |
+| `segl` `#1A1A1A` | `papirLys` `#FDFCF8` | 16.95 | 4.5 | ✓ |
+| `segl` `#1A1A1A` | `seglLys` `#EEEBE3` | 14.61 | 4.5 | ✓ |
+| `asur` `#2B4C8C` | `papir` `#F7F5EF` | 7.66 | 4.5 | ✓ |
+| `asur` `#2B4C8C` | `papirLys` `#FDFCF8` | 8.13 | 4.5 | ✓ |
+| `asur` `#2B4C8C` | `gullLys` `#F6E1DE` | 6.66 | 4.5 | ✓ |
+| `papirLys` `#FDFCF8` | `player1` `#2D4E9C` | 7.63 | 4.5 | ✓ |
+| `papirLys` `#FDFCF8` | `player2` `#9A3A12` | 6.85 | 4.5 | ✓ |
+| `papirLys` `#FDFCF8` | `player3` `#2E6B3A` | 6.24 | 4.5 | ✓ |
+| `papirLys` `#FDFCF8` | `player4` `#6A3F8F` | 7.52 | 4.5 | ✓ |
+| `papirLys` `#FDFCF8` | `player5` `#8A5A00` | 5.77 | 4.5 | ✓ |
+| `papirLys` `#FDFCF8` | `player6` `#1A1A1A` | 16.95 | 4.5 | ✓ |
+| `papirLys` `#FDFCF8` | `player7` `#1F6A73` | 6.07 | 4.5 | ✓ |
+| `papirLys` `#FDFCF8` | `player8` `#9C2F63` | 6.82 | 4.5 | ✓ |
+| `gull` `#D7261E` | `papir` `#F7F5EF` | 4.60 | 4.5 | ✓ |
+| `nalBlekk` `#FFFFFF` | `nal` `#D7261E` | 5.02 | 4.5 | ✓ |
+| `grafitt` `#1A1A1A` | `papir` `#F7F5EF` | 15.96 | 4.5 | ✓ |
+| `grafitt` `#1A1A1A` | `papirLys` `#FDFCF8` | 16.95 | 4.5 | ✓ |
+
+Non-text: gull on papir measures 4.60:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+The instrument is recording: the chart paper feeds slowly leftward on Home and the waiting screens, and a lie's trace writes on as it is revealed. Shape carries the meaning (flat or spiking), so colour is never needed. Reduced Motion: still paper, traces simply there.
+
+| Beat | Values | Note |
+|---|---|---|
+| `mating` | duration 5000ms, cell 40px, ease linear | The chart paper feeds one major cell leftward (01, 10, 12), looping |
+| `spor` | duration 900ms, ease cubic-bezier(.3,.7,.2,1) | A lie's needle trace writes on across the card top (13) |

@@ -36,9 +36,9 @@ const scriptSafe = (obj) => JSON.stringify(obj).replace(/<\//g, "<\\/");
 
 // skin-protokoll.css last, as in index.html: every rule in it is scoped under
 // [data-skin="protokoll"], so it is inert unless the opt-in skin is on.
-const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css", "skin-protokoll.css", "look-nattmote.css", "look-hyttekveld.css", "look-sendetid.css", "look-rosetrykk.css", "look-hoylytt.css"];
+const CSS_FILES = ["tokens.css", "base.css", "components.css", "screens.css", "themes.css", "skin-protokoll.css", "look-nattmote.css", "look-hyttekveld.css", "look-sendetid.css", "look-rosetrykk.css", "look-hoylytt.css", "look-utslag.css"];
 // The looks' faces, in the order index.html links them. A missing file fails the build.
-const LOOK_FONTS = ["look-sendetid-fonts.css", "look-nattmote-fonts.css", "look-rosetrykk-fonts.css", "look-hyttekveld-fonts.css", "look-hoylytt-fonts.css"];
+const LOOK_FONTS = ["look-sendetid-fonts.css", "look-nattmote-fonts.css", "look-rosetrykk-fonts.css", "look-hyttekveld-fonts.css", "look-hoylytt-fonts.css", "look-utslag-fonts.css"];
 // Dependency order: leaves first, entry (ui.js, which runs render() at its foot) last.
 const JS_MODULES = ["state.js", "engine.js", "clock.js", "rating.js", "auth.js", "bots.js", "fakepool.js", "haptics.js", "audio.js", "themes.js", "looks.js", "net.js", "lottie.js", "fixtures.js", "marks.js", "table-scene.js", "avatar.js", "table3d.js", "hairline-registry.js", "figure-valgurne.js", "hairline.js", "ui.js"];
 
@@ -75,7 +75,7 @@ async function main() {
   const fontCss = [
     await read("Lab/vendor/fredoka.css").catch(() => ""),
     await read("Lab/vendor/protokoll-fonts.css").catch(() => ""),   // opt-in skin faces
-    ...(await Promise.all(LOOK_FONTS.map((f) => read(`Lab/vendor/${f}`)))), // the four looks' faces
+    ...(await Promise.all(LOOK_FONTS.map((f) => read(`Lab/vendor/${f}`)))), // the looks' faces
   ].join("\n");
   const css = [fontCss, ...(await Promise.all(CSS_FILES.map((f) => read(`Lab/css/${f}`))))
     .map((c, i) => `/* ${CSS_FILES[i]} */\n${c}`)].join("\n");

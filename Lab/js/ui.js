@@ -131,7 +131,7 @@ const markCrown = (h = 11) =>
    localStorage key). Applied as <html data-skin="protokoll">; the classic skin
    is the ABSENCE of the attribute, so a classic render touches nothing new.
    Every Protokoll branch below is `skinOn() ? … : <the classic markup, verbatim>`.
-   The four looks (looks.js, .design/looks/spec.md) ride on Protokoll: they add
+   The looks (looks.js, .design/looks/spec.md) ride on Protokoll: they add
    data-look and leave data-skin="protokoll", so skinOn() stays true for them. */
 const SKINS = LK_STYLES;
 const skinOn = () => document.documentElement.dataset.skin === "protokoll";

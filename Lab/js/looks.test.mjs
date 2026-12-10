@@ -1,5 +1,5 @@
-// looks.test.mjs — the six styles under «Stil» (2026-12-09, .design/looks/spec.md).
-// Four looks ride on Protokoll's structure: <html data-skin="protokoll" data-look="…">.
+// looks.test.mjs — the eight styles under «Stil» (2026-12-09 and -10, .design/looks/spec.md).
+// Six looks ride on Protokoll's structure: <html data-skin="protokoll" data-look="…">.
 // These pin the mapping, the tokens a look must declare, the faces it needs, and the
 // rules its CSS lives by (tokens only, a Reduced Motion end state). Screens are looked
 // at separately; a green test here is not a finished look.
@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 7);
+  assert.equal(LK_STYLES.length, 8);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -42,6 +42,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinHyttekveld, "Cabin Night");
   assert.equal(STR.nb.skinHoylytt, "Høylytt");
   assert.equal(STR.en.skinHoylytt, "Out Loud");
+  assert.equal(STR.nb.skinUtslag, "Utslag");
+  assert.equal(STR.en.skinUtslag, "Needle");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -248,5 +250,31 @@ test("Høylytt's fields: each phase is one flat colour with a passing ink, and t
   for (const m of css.matchAll(/transition\s*:\s*([^;]+);/g)) assert.match(m[1], /^(background-color var\(--hl-motion-felt-duration\) var\(--hl-motion-felt-ease\)|none)$/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*body \{ transition: none; \}/, "Reduced Motion: the field simply changes");
   // the truth carries no seal in this look: the flood is the verdict
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+});
+
+test("Utslag's needle: a lie's trace spikes, the truth's lies flat, and no ballot ever carries one", () => {
+  const css = readFileSync(lookCss("utslag"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }));
+  // On 11 the voter must not be able to tell the truth from a lie: Utslag does not style a ballot at all,
+  // so every ballot row is Protokoll's, identical to the next.
+  for (const r of rules) for (const s of r.sels) assert.doesNotMatch(s, /pk-ballot|\.opt\b/, `Utslag styles a ballot: ${s}`);
+  // the spiking trace (the needle mask) is drawn only on a revealed lie or decoy
+  const spikes = rules.filter((r) => /--ut-mask-spor\)/.test(r.body) && !r.sels.every((s) => /^\[data-skin="protokoll"\]\[data-look="utslag"\]$/.test(s)));
+  assert.ok(spikes.length >= 1, "a rule paints the needle trace");
+  for (const r of spikes) for (const s of r.sels) assert.match(s, /\.pk-ent:is\(\.bluff, \.decoy\)::after$/, `the needle trace sits on a lie: ${s}`);
+  // the truth's trace is a flat line: no mask, no animation
+  const flat = rules.find((r) => r.sels.some((s) => /\.pk-ent\.truth::after$/.test(s)));
+  assert.ok(flat, "the truth has a trace");
+  assert.match(flat.body, /border-top: [^;]+var\(--ut-grafitt\)/);
+  assert.doesNotMatch(flat.body, /mask|animation/);
+  // the paper feeds only on Home and the two waiting screens, and Reduced Motion stills it and the write-on
+  const feed = rules.filter((r) => /animation: ut-mating/.test(r.body)).flatMap((r) => r.sels);
+  assert.equal(feed.length, 1);
+  assert.deepEqual([...feed[0].matchAll(/data-pk-screen="(\w+)"/g)].map((m) => m[1]).sort(), ["HOME", "VOTEWAIT", "WAIT"]);
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /body::before/, "Reduced Motion: still paper");
+  assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\)::before \{ animation: none; \}/, "Reduced Motion: the trace is simply there");
+  // the truth carries no seal in this look: the flat line is the verdict
   assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
 });

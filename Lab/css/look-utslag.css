@@ -1,0 +1,120 @@
+/* look-utslag.css — Utslag / Needle, a look on Protokoll's structure (.design/looks/spec.md §Utslag).
+ *
+ * The game as a lie detector. A polygraph's needle lies flat while someone tells the truth and spikes on a
+ * lie, so the whole UI is one hairline on chart paper, one graphite ink and one red needle. On the reveal
+ * each lie writes a red spiking trace across the top of its card; the truth carries a flat graphite line.
+ * Shape carries it (flat or spiking), so it reads without colour. While the table votes there are no traces
+ * at all: every ballot card is identical, so nothing leaks. The room is a line drawing on the same paper,
+ * which leaves the faces of the cast as the only colour and shading on screen: the thing you read in a bluff.
+ * On Home and the waiting screens the chart paper feeds slowly leftward: the instrument is recording.
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="utslag"]; Protokoll's own rules still apply
+ *   underneath, with Utslag's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --ut-*.
+ *   The needle trace is a mask (shape only, no colour).
+ * - Traces target revealed entries only (.pk-ent on 13), never a ballot (.pk-ballot on 11).
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+[data-skin="protokoll"][data-look="utslag"] {
+  --ut-mask-spor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 24'%3E%3Cpath d='M0 12H34l4-3 4 6 4-3h50l4-8 4 17 4-20 4 22 4-17 4 11 4-5h66l4-5 4 11 4-8 4 3h56l3-2 3 4 3-2h49' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ut-cell: var(--ut-motion-mating-cell);
+  /* the paper lives on <html>, so the grid layer can sit between it and the page */
+  background: var(--pk-papir);
+}
+
+/* ---- chart paper: a faint red-orange grid, one major cell = one feed step ------------------ */
+[data-skin="protokoll"][data-look="utslag"] body { background: transparent; }
+[data-skin="protokoll"][data-look="utslag"] #app { background: none; }
+[data-skin="protokoll"][data-look="utslag"] body::before {
+  content: ""; position: fixed; inset: 0 calc(-1 * var(--ut-cell)) 0 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--ut-rute) 1px, transparent 1px) 0 0 / var(--ut-cell) 100%,
+    linear-gradient(0deg, var(--ut-rute) 1px, transparent 1px) 0 0 / 100% var(--ut-cell),
+    linear-gradient(90deg, var(--ut-rute-fin) 1px, transparent 1px) 0 0 / calc(var(--ut-cell) / 5) 100%,
+    linear-gradient(0deg, var(--ut-rute-fin) 1px, transparent 1px) 0 0 / 100% calc(var(--ut-cell) / 5);
+}
+/* 01, 10, 12: the instrument is recording, the paper feeds one cell leftward and loops */
+[data-skin="protokoll"][data-look="utslag"] body:is([data-pk-screen="HOME"], [data-pk-screen="WAIT"], [data-pk-screen="VOTEWAIT"])::before {
+  animation: ut-mating var(--ut-motion-mating-duration) var(--ut-motion-mating-ease) infinite;
+}
+@keyframes ut-mating { to { transform: translateX(calc(-1 * var(--ut-cell))); } }
+
+/* ---- type: tabular figures wherever a number is read --------------------------------------- */
+[data-skin="protokoll"][data-look="utslag"] :is(.pk-num, .stat-num, .scoreline, .clocknum, .ratingpill, .pk-badge-n) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 01 Home: the paper, not the oak ------------------------------------------------------- */
+[data-skin="protokoll"][data-look="utslag"] body[data-pk-screen="HOME"] {
+  --pk-eik: var(--pk-papir-lys);
+  --pk-eik2: var(--pk-papir-linje);
+  --pk-paa-eik: var(--pk-blekk);
+  --pk-eik-dempet: var(--pk-blekk2);
+  background: transparent; color: var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="utslag"] body[data-pk-screen="HOME"] .linkbtn { text-decoration-color: var(--pk-gull); }
+/* the ballot box is drawn on the oak palette (plate = eik, edge = papir): here the plate is the card's paper,
+   so its edge is the graphite pen and the slips are the needle */
+[data-skin="protokoll"][data-look="utslag"] body[data-pk-screen="HOME"] .urne-stage { --pk-papir: var(--ut-grafitt); }
+
+/* ---- the main button: the needle, white type; no glyph ------------------------------------- */
+[data-skin="protokoll"][data-look="utslag"] .btn:not(.secondary):not(.modebtn):not(:disabled)::before { display: none; }
+[data-skin="protokoll"][data-look="utslag"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="utslag"] .btn.gm:not(:disabled) { border-color: var(--pk-gull); }
+
+/* ---- 13: the lie's trace spikes; the truth's lies flat ------------------------------------- */
+[data-skin="protokoll"][data-look="utslag"] .pk-ent:is(.truth, .bluff, .decoy) { padding-top: 32px; }
+[data-skin="protokoll"][data-look="utslag"] .pk-ent:is(.bluff, .decoy) { overflow: hidden; }
+[data-skin="protokoll"][data-look="utslag"] .pk-ent:is(.truth, .bluff, .decoy)::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 22px; pointer-events: none;
+}
+[data-skin="protokoll"][data-look="utslag"] .pk-ent:is(.bluff, .decoy)::after {
+  background: var(--ut-nal);
+  -webkit-mask: var(--ut-mask-spor) 0 50% / auto 100% repeat-x;
+          mask: var(--ut-mask-spor) 0 50% / auto 100% repeat-x;
+}
+/* each lie is its own recording: the trace starts at a different point of the strip, so no two line up */
+[data-skin="protokoll"][data-look="utslag"] .pk-ent:nth-child(4n+2):is(.bluff, .decoy)::after { -webkit-mask-position: -96px 50%; mask-position: -96px 50%; }
+[data-skin="protokoll"][data-look="utslag"] .pk-ent:nth-child(4n+3):is(.bluff, .decoy)::after { -webkit-mask-position: -188px 50%; mask-position: -188px 50%; }
+[data-skin="protokoll"][data-look="utslag"] .pk-ent:nth-child(4n):is(.bluff, .decoy)::after { -webkit-mask-position: -244px 50%; mask-position: -244px 50%; }
+/* the pen at rest: one flat graphite line, no reading */
+[data-skin="protokoll"][data-look="utslag"] .pk-ent.truth::after {
+  top: 16px; height: 0; border-top: 1.6px solid var(--ut-grafitt);
+}
+/* the trace writes on as the lie is revealed: a strip of the card's paper slides off it to the right */
+[data-skin="protokoll"][data-look="utslag"] .pk-ent.enter:is(.bluff, .decoy)::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30px; z-index: 1; pointer-events: none;
+  background: var(--pk-papir-lys); transform: translateX(101%);
+  animation: ut-spor var(--ut-motion-spor-duration) var(--ut-motion-spor-ease) backwards;
+  animation-delay: calc(var(--pk-motion-strykningen-duration) * .5);
+}
+@keyframes ut-spor { from { transform: translateX(0); } }
+/* the truth: a plain sheet, no seal, the definition set in the serif */
+[data-skin="protokoll"][data-look="utslag"] .pk-ent.truth {
+  border: var(--pk-stroke-hair) solid var(--pk-blekk); background: var(--pk-papir-lys); padding-right: 16px;
+}
+[data-skin="protokoll"][data-look="utslag"] .pk-ent.truth .pk-seal { display: none; }
+
+/* ---- 10, 11, 14: the room is a line drawing on the same paper; the cast stays in colour ----- */
+[data-skin="protokoll"][data-look="utslag"] :is(.t3-table, .t3-board) {
+  background: var(--pk-papir); border: var(--pk-stroke-hair) solid var(--pk-papir-linje);
+}
+[data-skin="protokoll"][data-look="utslag"] .t3-name { fill: var(--pk-blekk); stroke: var(--pk-papir); }
+[data-skin="protokoll"][data-look="utslag"] .t3-bust { background: var(--pk-papir-linje); }
+
+/* ---- 14: the tallies are needle-red hairlines; the totals a tabular readout ---------------- */
+[data-skin="protokoll"][data-look="utslag"] .t3-tally { stroke: var(--ut-nal); stroke-width: 2; }
+[data-skin="protokoll"][data-look="utslag"] .t3-ctotal { font-family: var(--pk-font-body); font-weight: 700; font-variant-numeric: tabular-nums; }
+[data-skin="protokoll"][data-look="utslag"] .scoreline b {
+  background: transparent; color: var(--pk-blekk); border-color: transparent; font-variant-numeric: tabular-nums;
+}
+
+/* ---- the handover and the closed session: plain graphite ----------------------------------- */
+[data-skin="protokoll"][data-look="utslag"] .handover { background: var(--pk-eik); }
+
+/* ---- Reduced Motion: still paper, every trace simply there --------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="utslag"] body::before,
+  [data-skin="protokoll"][data-look="utslag"] .pk-ent.enter:is(.bluff, .decoy)::before { animation: none; }
+}
