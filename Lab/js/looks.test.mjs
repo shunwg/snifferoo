@@ -1,5 +1,5 @@
-// looks.test.mjs — the eight styles under «Stil» (2026-12-09 and -10, .design/looks/spec.md).
-// Six looks ride on Protokoll's structure: <html data-skin="protokoll" data-look="…">.
+// looks.test.mjs — the styles under «Stil» (2026-12-09 and -10, .design/looks/spec.md).
+// The looks ride on Protokoll's structure: <html data-skin="protokoll" data-look="…">.
 // These pin the mapping, the tokens a look must declare, the faces it needs, and the
 // rules its CSS lives by (tokens only, a Reduced Motion end state). Screens are looked
 // at separately; a green test here is not a finished look.
@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 8);
+  assert.equal(LK_STYLES.length, 9);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -44,6 +44,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinHoylytt, "Out Loud");
   assert.equal(STR.nb.skinUtslag, "Utslag");
   assert.equal(STR.en.skinUtslag, "Needle");
+  assert.equal(STR.nb.skinSvarthvitt, "Svart på hvitt");
+  assert.equal(STR.en.skinSvarthvitt, "Black & White");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -277,4 +279,42 @@ test("Utslag's needle: a lie's trace spikes, the truth's lies flat, and no ballo
   assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\)::before \{ animation: none; \}/, "Reduced Motion: the trace is simply there");
   // the truth carries no seal in this look: the flat line is the verdict
   assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+});
+
+test("Svart på hvitt: 1-bit tokens, every slip in the same grey, and only the reveal's truth in solid black", () => {
+  const sk = TOKENS.skins.svarthvitt;
+  // black and white and nothing between: every role, signature part and tincture
+  const values = [...Object.entries(sk.palette), ...Object.entries(sk.own), ...sk.player.map((v, i) => [`player${i + 1}`, v])]
+    .filter(([k]) => !k.startsWith("_"));
+  for (const [k, v] of values) assert.match(v, /^#(000000|FFFFFF)$/i, `svarthvitt ${k} is ${v}, not black or white`);
+  // the partitions are white on black tinctures, so identity survives in two values
+  assert.equal(sk.palette.gull.toUpperCase(), "#FFFFFF");
+  assert.ok(sk.player.every((v) => v === "#000000"));
+  const css = readFileSync(lookCss("svarthvitt"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }));
+  // a dither is built from the two signature tokens only
+  const raster = css.match(/--sh-raster:([^;]+);/)[1]; const rasterLys = css.match(/--sh-raster-lys:([^;]+);/)[1];
+  for (const r of [raster, rasterLys]) for (const v of r.matchAll(/var\((--[\w-]+)\)/g)) assert.match(v[1], /^--sh-(svart|hvitt)$/, `a dither reads ${v[1]}`);
+  // 11: the ballot frame leans on the row alone (and the voter's own cross), never on the answer
+  for (const r of rules) for (const s of r.sels.filter((x) => x.includes("pk-ballot"))) {
+    const rest = s.replace(/\[data-[^\]]+\]/g, "").replace(/\.pk-ballot|:not\(\.own\)|\.sel|\s/g, "");
+    assert.equal(rest, "", `ballot selector leans on more than the row: ${s}`);
+  }
+  const frame = rules.find((r) => r.sels.some((s) => /\.pk-ballot:not\(\.own\)$/.test(s)));
+  assert.match(frame.body, /var\(--sh-raster\) border-box/, "every slip sits in the grey zone");
+  // 13: lies keep the grey; the truth's frame is solid segl, its seal gone
+  const lies = rules.find((r) => r.sels.some((s) => /\.pk-ent:is\(\.bluff, \.decoy\)$/.test(s)));
+  assert.match(lies.body, /var\(--sh-raster\) border-box/);
+  const truth = rules.find((r) => r.sels.some((s) => /\.pk-ent\.truth$/.test(s)));
+  assert.match(truth.body, /border: var\(--sh-ramme\) solid var\(--pk-segl\)/);
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+  // the grey layer that the truth drops in one step exists only on the arriving truth
+  for (const r of rules.filter((x) => /sh-snap/.test(x.body))) for (const s of r.sels) assert.match(s, /\.pk-ent\.truth\.enter::after$/);
+  assert.match(css, /@keyframes sh-snap \{ from, to \{ visibility: hidden; \} \}/, "a hard cut: no fade");
+  assert.equal(TOKENS.skins.svarthvitt.motion.snap.ease, "steps(1, end)");
+  // one flash, never three a second (WCAG 2.3.1): a single 80 ms beat, not a loop
+  assert.doesNotMatch(css, /sh-blits[^;]*infinite/);
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /\.pk-ent\.truth\.enter \{ animation: none; \}/, "Reduced Motion: no flash");
+  assert.match(rm, /\.pk-ent\.truth\.enter::after \{ display: none; \}/, "Reduced Motion: the frame is simply black");
 });

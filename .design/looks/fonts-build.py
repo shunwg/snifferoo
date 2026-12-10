@@ -5,6 +5,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools import subset
 SRC = sys.argv[1]; OUT = sys.argv[2]; VENDOR = sys.argv[3]
+ONLY = set(sys.argv[4:])  # optional look names: rebuild just those (other looks' files stay byte-identical)
 RANGES = [(0x20,0x7E),(0xA0,0xFF),(0x131,0x131),(0x152,0x153),(0x2013,0x2014),(0x2018,0x201E),(0x2022,0x2022),
           (0x2026,0x2026),(0x2039,0x203A),(0x20AC,0x20AC),(0x2153,0x2154),(0x2190,0x2190),(0x2192,0x2192),(0x2212,0x2212),(0x2264,0x2264)]
 UR = ", ".join(f"U+{a:04X}" if a==b else f"U+{a:04X}-{b:04X}" for a,b in RANGES)
@@ -44,8 +45,13 @@ LOOKS = {
    ("Utslag Display", "normal", "100 900", "InstrumentSerif-normal-400.woff2", {}),
    ("Instrument Sans", "normal", "400", "InstrumentSans-normal-var.woff2", {"wdth":100,"wght":400}),
    ("Instrument Sans", "normal", "700", "InstrumentSans-normal-var.woff2", {"wdth":100,"wght":700})]),
+ "svarthvitt": ("Hanken Grotesk pinned at weight 800, served as 'Svarthvitt Display' for any weight so Protokoll's weight-400 display rules get the black cut; Hanken Grotesk 400/700 (interface)", [
+   ("Svarthvitt Display", "normal", "100 900", "HankenGrotesk-normal-var.woff2", {"wght":800}),
+   ("Hanken Grotesk", "normal", "400", "HankenGrotesk-normal-var.woff2", {"wght":400}),
+   ("Hanken Grotesk", "normal", "700", "HankenGrotesk-normal-var.woff2", {"wght":700})]),
 }
 for look, (desc, faces) in LOOKS.items():
+    if ONLY and look not in ONLY: continue
     rules = []; total = 0
     for fam, style, wt, src, pins in faces:
         data = face(src, pins, fam); total += len(data)
@@ -55,6 +61,6 @@ for look, (desc, faces) in LOOKS.items():
             f"   Static instances (fontTools instancer), subset to Latin + Latin-1 and the punctuation the copy uses,\n"
             f"   base64-inlined so the look renders offline and from file:// (same pattern as vendor/protokoll-fonts.css).\n"
             f"   Nothing selects these families unless <html data-look=\"{look}\"> or the «Stil» picker previews it.\n"
-            f"   Rebuild: python3 .design/looks/fonts-build.py <google-woff2-dir> <out> Lab/vendor (fontTools, dev only). License: OFL 1.1 (see ASSETS.md). */\n")
+            f"   Rebuild: python3 .design/looks/fonts-build.py <google-woff2-dir> <out> Lab/vendor [look] (fontTools, dev only). License: OFL 1.1 (see ASSETS.md). */\n")
     open(os.path.join(VENDOR, f"look-{look}-fonts.css"), 'w').write(head + "\n".join(rules) + "\n")
     print(look, len(faces), 'faces', total, 'bytes woff2', os.path.getsize(os.path.join(VENDOR, f"look-{look}-fonts.css")), 'bytes css')

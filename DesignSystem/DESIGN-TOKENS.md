@@ -988,3 +988,88 @@ The instrument is recording: the chart paper feeds slowly leftward on Home and t
 |---|---|---|
 | `mating` | duration 5000ms, cell 40px, ease linear | The chart paper feeds one major cell leftward (01, 10, 12), looping |
 | `spor` | duration 900ms, ease cubic-bezier(.3,.7,.2,1) | A lie's needle trace writes on across the card top (13) |
+
+## Look: Svart på hvitt / Black & White (`skins.svarthvitt`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="svarthvitt"]`; switched by `?skin=svarthvitt` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--sh-`. Source: .design/looks/spec.md §Svart på hvitt.
+
+> A strict 1-bit interface: black and white and nothing between. What is proven is in black and white; everything else is a grey zone, and in 1-bit grey can only be a dither. The vote sits in the grey; the reveal snaps the truth to black on white.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#FFFFFF` | Page ground |
+| `--pk-papir-lys` | `#FFFFFF` | Entries, ballot rows, inputs |
+| `--pk-papir-linje` | `#000000` | Rules and outlines: in 1-bit a line is black; the few fills Protokoll paints with it are redrawn in look-svarthvitt.css |
+| `--pk-blekk` | `#000000` | Text, strikes, outlines, the main button on paper |
+| `--pk-blekk2` | `#000000` | Secondary text: the same black, hierarchy comes from size and weight |
+| `--pk-eik` | `#000000` | Home ground, secret card, handover |
+| `--pk-eik2` | `#000000` | Raised surface on eik (outlined in white, there is no lighter black) |
+| `--pk-eik-dempet` | `#FFFFFF` | Secondary text on eik |
+| `--pk-gull` | `#FFFFFF` | The shields' partitions and the main button on black: white |
+| `--pk-gull-hover` | `#FFFFFF` | Accent hover (no in-between) |
+| `--pk-gull-trykk` | `#FFFFFF` | Accent pressed (the press inverts in CSS) |
+| `--pk-gull-lys` | `#FFFFFF` | Holder band when it is you, selected ballot |
+| `--pk-segl` | `#000000` | The truth |
+| `--pk-segl-lys` | `#FFFFFF` | Truth row |
+| `--pk-asur` | `#000000` | Game master, GM decoy, focus ring |
+| `--pk-paa-gull` | `#000000` | Text on gull |
+| `--pk-paa-eik` | `#FFFFFF` | Text on eik |
+| `--sh-svart` | `#000000` | The ink of every dither: the grey zone is black dots on white |
+| `--sh-hvitt` | `#FFFFFF` | The paper of every dither |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | Svart | `#000000` | helt |
+| 2 | Svart | `#000000` | kløvd |
+| 3 | Svart | `#000000` | delt |
+| 4 | Svart | `#000000` | skrådelt |
+| 5 | Svart | `#000000` | skråkløvd |
+| 6 | Svart | `#000000` | kvadrert |
+| 7 | Svart | `#000000` | sparre |
+| 8 | Svart | `#000000` | ginnet |
+
+Display: **Hanken Grotesk** — The word and titles in the 800 cut: black type that holds its shape at any size. Body: **Hanken Grotesk** — Everything read; 400 and 700. One family for the whole look.
+
+Radius: plate 0 px · button 0 px · chip 0 px. Stroke: hair 2 px · gold 2 px.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#000000` | `gull` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `paaGull` `#000000` | `gullHover` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `paaGull` `#000000` | `gullTrykk` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik` `#000000` | 21.00 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik2` `#000000` | 21.00 | 4.5 | ✓ |
+| `eikDempet` `#FFFFFF` | `eik` `#000000` | 21.00 | 4.5 | ✓ |
+| `eikDempet` `#FFFFFF` | `eik2` `#000000` | 21.00 | 4.5 | ✓ |
+| `gull` `#FFFFFF` | `eik` `#000000` | 21.00 | 3 | ✓ |
+| `blekk` `#000000` | `papir` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `blekk` `#000000` | `papirLys` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `blekk` `#000000` | `gullLys` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `blekk` `#000000` | `seglLys` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `blekk2` `#000000` | `papir` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `blekk2` `#000000` | `papirLys` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `segl` `#000000` | `papir` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `segl` `#000000` | `seglLys` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `asur` `#000000` | `papir` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+| `papirLinje` `#000000` | `papir` `#FFFFFF` | 21.00 | 3 | ✓ |
+| `papirLys` `#FFFFFF` | `player1` `#000000` | 21.00 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player2` `#000000` | 21.00 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player3` `#000000` | 21.00 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player4` `#000000` | 21.00 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player5` `#000000` | 21.00 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player6` `#000000` | 21.00 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player7` `#000000` | 21.00 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player8` `#000000` | 21.00 | 4.5 | ✓ |
+| `svart` `#000000` | `hvitt` `#FFFFFF` | 21.00 | 4.5 | ✓ |
+
+Non-text: gull on papir measures 1.00:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+1-bit has no in-between, so nothing fades. One beat: when the truth lands its grey frame snaps to black, with one short invert flash like a camera's. Reduced Motion: the frame is simply black.
+
+| Beat | Values | Note |
+|---|---|---|
+| `snap` | duration 80ms, ease steps(1, end) | The truth's frame snaps from the grey zone to solid black, flashing inverted for one 80 ms beat (13) |

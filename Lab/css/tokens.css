@@ -618,6 +618,52 @@
   --ut-motion-spor-ease: cubic-bezier(.3,.7,.2,1);
 }
 
+/* ---- look: svarthvitt — opt-in, applied by <html data-skin="protokoll" data-look="svarthvitt">. .design/looks/spec.md §Svart på hvitt ---- */
+:root[data-skin="protokoll"][data-look="svarthvitt"] {
+  /* palette */
+  --pk-papir: #FFFFFF;
+  --pk-papir-lys: #FFFFFF;
+  --pk-papir-linje: #000000;
+  --pk-blekk: #000000;
+  --pk-blekk2: #000000;
+  --pk-eik: #000000;
+  --pk-eik2: #000000;
+  --pk-eik-dempet: #FFFFFF;
+  --pk-gull: #FFFFFF;
+  --pk-gull-hover: #FFFFFF;
+  --pk-gull-trykk: #FFFFFF;
+  --pk-gull-lys: #FFFFFF;
+  --pk-segl: #000000;
+  --pk-segl-lys: #FFFFFF;
+  --pk-asur: #000000;
+  --pk-paa-gull: #000000;
+  --pk-paa-eik: #FFFFFF;
+  /* own — the look's signature parts */
+  --sh-svart: #000000;
+  --sh-hvitt: #FFFFFF;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #000000;
+  --color-player-2: #000000;
+  --color-player-3: #000000;
+  --color-player-4: #000000;
+  --color-player-5: #000000;
+  --color-player-6: #000000;
+  --color-player-7: #000000;
+  --color-player-8: #000000;
+  /* type */
+  --pk-font-display: 'Svarthvitt Display', 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --pk-font-body: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 0px;
+  --pk-radius-button: 0px;
+  --pk-radius-chip: 0px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --sh-motion-snap-duration: 80ms;
+  --sh-motion-snap-ease: steps(1, end);
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -652,4 +698,8 @@
   --swatch-utslag-2: #1A1A1A;
   --swatch-utslag-3: #D7261E;
   --swatch-utslag-font: 'Utslag Display', 'Instrument Serif', Georgia, serif;
+  --swatch-svarthvitt-1: #FFFFFF;
+  --swatch-svarthvitt-2: #000000;
+  --swatch-svarthvitt-3: #FFFFFF;
+  --swatch-svarthvitt-font: 'Svarthvitt Display', 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
 }

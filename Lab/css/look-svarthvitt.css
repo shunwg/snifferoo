@@ -1,0 +1,116 @@
+/* look-svarthvitt.css — Svart på hvitt / Black & White, a look on Protokoll's structure (.design/looks/spec.md
+ * §Svart på hvitt).
+ *
+ * A strict 1-bit interface: black and white and nothing between. In Norwegian "svart på hvitt" means proven, in
+ * writing. Whatever is not proven is a grey zone, and in 1-bit a grey can only be a dither: black dots on white.
+ * The round tells it. While the table votes, every slip sits in the grey zone, each in the same dither frame, so
+ * nothing leaks. On the reveal the lies keep their grey frames and the truth's frame snaps to solid black, a
+ * hard cut with one inverted flash, because 1-bit has no fade. Pattern against solid reads without colour.
+ * Text never sits on a dither: it is always on solid white or solid black, so every text pair is 21:1.
+ * The room is the same greyscale render reduced to two values (looks/svarthvitt.js); the cast keeps its colour.
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="svarthvitt"]; Protokoll's own rules still apply
+ *   underneath, with this look's --pk-* values (tokens.css), which are all #000 or #FFF.
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --sh-*.
+ *   A dither is built from --sh-svart and --sh-hvitt and nothing else.
+ * - The ballot (11) carries one frame for every slip; only the reveal (13) knows which entry is true.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+[data-skin="protokoll"][data-look="svarthvitt"] {
+  /* the grey zone: a 50 % checker of 2 px squares, and the GM's lighter grey: one square in four */
+  --sh-raster: repeating-conic-gradient(var(--sh-svart) 0 25%, var(--sh-hvitt) 0 50%) 0 0 / 4px 4px;
+  --sh-raster-lys: conic-gradient(from 90deg at 2px 2px, var(--sh-svart) 0 25%, var(--sh-hvitt) 0) 0 0 / 4px 4px;
+  --sh-ramme: 6px;
+}
+
+/* ---- the main button: black on paper, white on black; the press inverts it ----------------- */
+[data-skin="protokoll"][data-look="svarthvitt"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="svarthvitt"] .btn.gm:not(:disabled) {
+  background: var(--pk-blekk); color: var(--pk-papir); border: var(--pk-stroke-gold) solid var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="svarthvitt"] .btn:not(.secondary):not(.modebtn):not(:disabled):active,
+[data-skin="protokoll"][data-look="svarthvitt"] .btn.gm:not(:disabled):active {
+  background: var(--pk-papir); color: var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="svarthvitt"] :is(body[data-pk-screen="HOME"], .handover, .card.secret) .btn:not(.secondary):not(.modebtn):not(:disabled) {
+  background: var(--pk-gull); color: var(--pk-paa-gull); border-color: var(--pk-gull);
+}
+[data-skin="protokoll"][data-look="svarthvitt"] :is(body[data-pk-screen="HOME"], .handover, .card.secret) .btn:not(.secondary):not(.modebtn):not(:disabled):active {
+  background: var(--pk-eik); color: var(--pk-paa-eik);
+}
+[data-skin="protokoll"][data-look="svarthvitt"] .btn.secondary:active:not(:disabled),
+[data-skin="protokoll"][data-look="svarthvitt"] .btn.modebtn:active {
+  background: var(--pk-blekk); color: var(--pk-papir);
+}
+[data-skin="protokoll"][data-look="svarthvitt"] .btn.modebtn:active :is(b, small) { color: var(--pk-papir); }
+/* a button that cannot be pressed: paper, a dashed rule, no fill (Protokoll's sunken plate would be black on black) */
+[data-skin="protokoll"][data-look="svarthvitt"] :is(.btn, .btn.secondary, .btn.gm):disabled {
+  background: var(--pk-papir); color: var(--pk-blekk); border-color: var(--pk-blekk);
+}
+
+/* ---- the fills Protokoll paints in its line colour: here a line is black, so they turn to grey -- */
+[data-skin="protokoll"][data-look="svarthvitt"] .clockbar,
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-bar,
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ent.truth .pk-bar { background: var(--sh-raster); }
+[data-skin="protokoll"][data-look="svarthvitt"] .clockbar { --clockcol: var(--pk-blekk); }
+
+/* ---- the holder band (08, 09, 11): paper between two black rules (Protokoll mixes in a tint, a grey here) -- */
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-band { background: var(--pk-papir-lys); }
+
+/* ---- 11: every slip in the grey zone, one frame for all ----------------------------------- */
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ballot:not(.own) {
+  border: var(--sh-ramme) solid transparent;
+  background: linear-gradient(var(--pk-papir-lys), var(--pk-papir-lys)) padding-box, var(--sh-raster) border-box;
+}
+/* the voter's own cross: a heavy rule inside the frame, on top of the cross in the box */
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ballot.sel:not(.own) { box-shadow: inset 0 0 0 3px var(--pk-blekk); }
+
+/* ---- 13: the lies stay grey; the truth is in black and white ------------------------------ */
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ent:is(.bluff, .decoy) {
+  border: var(--sh-ramme) solid transparent;
+  background: linear-gradient(var(--pk-papir-lys), var(--pk-papir-lys)) padding-box, var(--sh-raster) border-box;
+}
+/* the game master's decoy: a lighter grey, one dot in four */
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ent.decoy {
+  background: linear-gradient(var(--pk-papir-lys), var(--pk-papir-lys)) padding-box, var(--sh-raster-lys) border-box;
+}
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ent-txt { color: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ent.truth {
+  border: var(--sh-ramme) solid var(--pk-segl); background: var(--pk-segl-lys); padding-right: 14px;
+}
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ent.truth .pk-seal { display: none; }
+/* the snap: the arriving truth starts in the same grey frame as the lies (a layer over its own black border)
+   and drops it in one step, flashing inverted for a single beat as it does */
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ent.truth.enter {
+  isolation: isolate;
+  animation:
+    pk-rise var(--pk-motion-strykningen-duration) var(--pk-motion-strykningen-ease) backwards,
+    sh-blits var(--sh-motion-snap-duration) var(--sh-motion-snap-ease) var(--pk-motion-strykningen-duration);
+}
+[data-skin="protokoll"][data-look="svarthvitt"] .pk-ent.truth.enter::after {
+  content: ""; position: absolute; inset: calc(-1 * var(--sh-ramme)); z-index: -1; pointer-events: none;
+  border: var(--sh-ramme) solid transparent;
+  background: linear-gradient(var(--pk-segl-lys), var(--pk-segl-lys)) padding-box, var(--sh-raster) border-box;
+  animation: sh-snap var(--sh-motion-snap-duration) var(--sh-motion-snap-ease) var(--pk-motion-strykningen-duration) forwards;
+}
+@keyframes sh-snap { from, to { visibility: hidden; } }
+@keyframes sh-blits { from, to { filter: invert(1); } }
+
+/* ---- 10, 11, 14: the room is printed in two values; the cast stays in colour -------------- */
+[data-skin="protokoll"][data-look="svarthvitt"] :is(.t3-table, .t3-board) {
+  background: var(--pk-papir); border: var(--pk-stroke-hair) solid var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="svarthvitt"] .t3-name { fill: var(--pk-blekk); stroke: var(--pk-papir); }
+
+/* ---- 14: black tallies, totals in the black cut ------------------------------------------- */
+[data-skin="protokoll"][data-look="svarthvitt"] .t3-tally { stroke: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="svarthvitt"] :is(.t3-goal, .t3-ink) { opacity: 1; }
+[data-skin="protokoll"][data-look="svarthvitt"] .t3-ctotal { font-family: var(--pk-font-display); font-variant-numeric: tabular-nums; }
+[data-skin="protokoll"][data-look="svarthvitt"] .scoreline b { font-variant-numeric: tabular-nums; }
+
+/* ---- Reduced Motion: no flash, the truth's frame is simply black -------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="svarthvitt"] .pk-ent.truth.enter { animation: none; }
+  [data-skin="protokoll"][data-look="svarthvitt"] .pk-ent.truth.enter::after { display: none; }
+}
