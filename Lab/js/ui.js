@@ -1274,7 +1274,7 @@ function refreshGmAction() {
 SCREENS.GM_DASH = () => {
   shell(`${skinOn() ? holderBand(G.gm, ownScreen() && userIsGm() ? t("youAreGm") : t("gmIs", esc(G.players[G.gm].name)), t("privateMeeting")) : ""}
    <p class="small">${t("gmHint")}</p>
-   <div class="card"><span class="eyebrow">${t("theWord")}</span><div class="word">${esc(G.card.prompt)}</div></div>
+   <div class="card"><span class="eyebrow">${t("theWord")}</span><div class="word" style="--len:${wordLen(G.card.prompt)}">${esc(G.card.prompt)}</div></div>
    <div class="card secret" id="secret">
      <b style="color:var(--color-text-secondary-on-surface)">${skinOn() ? mkIcon("lock", 18) : "🔒"} ${t("secret")}</b>
      <div id="truthtxt" style="margin-top:6px;filter:blur(7px);transition:filter .2s;">${esc(G.card.truth)}</div>
@@ -1369,7 +1369,7 @@ SCREENS.BLUFF = () => {
   const p = G.players[U.cur];
   shell(`
    ${skinOn() ? holderBand(U.cur, esc(p.name), t("roundN", G.round)) : `<div class="banner" style="background:${p.color};color:var(--color-text-on-surface)">${esc(p.name)}</div>`}
-   <div class="card">${skinOn() ? `<div class="ts-sketchwrap" id="tssketch">${tsSketchAny({ seat: U.cur, length: (U.draftBluff ?? "").length })}</div>` : ""}<div class="word" style="font-size:clamp(24px, 10vw, 36px)">${esc(G.card.prompt)}</div></div>
+   <div class="card">${skinOn() ? `<div class="ts-sketchwrap" id="tssketch">${tsSketchAny({ seat: U.cur, length: (U.draftBluff ?? "").length })}</div>` : ""}<div class="word" style="--len:${wordLen(G.card.prompt)};font-size:clamp(24px, 10vw, 36px)">${esc(G.card.prompt)}</div></div>
    <p>${t("yourBluff", esc(G.card.prompt))}</p>
    ${clockHtml("clockBluff")}
    <textarea id="btxt" maxlength="140" placeholder="${t("bluffPh")}">${esc(U.draftBluff)}</textarea>
@@ -1411,7 +1411,7 @@ SCREENS.WAIT = () => {
   const slipsIn = Math.min(8, bluffOrder().filter((i) => G.bluffs[i] !== undefined).length);
   shell(`
    <h2>${t("roundN", G.round)}</h2>
-   <div class="card"><div class="word" style="font-size:34px">${esc(G.card.prompt)}</div>
+   <div class="card"><div class="word" style="--len:${wordLen(G.card.prompt)};font-size:34px">${esc(G.card.prompt)}</div>
      ${watching ? watchingBanner("margin:10px 0 0") : `<div class="banner ok" style="margin:10px 0 0">${tick()}${skinOn() ? ` ${t("bluffIn")}` : ""}</div>`}</div>
    ${clockHtml("clockWait")}
    ${tsOn() ? `<ul class="sr-only">${tsSeats().filter((x) => !x.me).map((x) => `<li>${esc(x.name)}: ${x.state === "gm" ? t("gmComposing", esc(x.name)) : x.state === "done" ? t("tsDone") : t("thinkingDots")}</li>`).join("")}</ul>` : `<div class="card">
@@ -1460,6 +1460,11 @@ function maybeAllVotesIn() {
   }, 600);
 }
 
+/* --len on every rendering of the word (and of the room code, which is set the same way): its length in
+   characters, counted by code point so æ, ø and å are one each. Presentation only and theme-neutral: no style
+   reads it except a look that sets one letter per cell (Kryssord), which needs the count to size the cells. */
+const wordLen = (s) => [...String(s ?? "")].length;
+
 /* The word, kept on screen wherever a player is deciding or watching.
    It used to appear on GM_DASH, BLUFF and WAIT and then vanish — so you chose
    which explanation fitted an obscure Norwegian word with the word itself no
@@ -1470,7 +1475,7 @@ function maybeAllVotesIn() {
    not the headline. */
 const wordChip = () => !G?.card?.prompt ? "" : `
    <div class="wordchip"><span class="eyebrow">${t("theWord")}</span>
-     <span class="w">${esc(G.card.prompt)}</span></div>`;
+     <span class="w" style="--len:${wordLen(G.card.prompt)}">${esc(G.card.prompt)}</span></div>`;
 
 SCREENS.VOTE = () => {
   const voter = ownScreen() ? mySeat() : voteOrder()[U.voteIdx];
@@ -2379,7 +2384,7 @@ SCREENS.HOST_LOBBY = () => {
    <h2>${t("lobbyTitle")}</h2>
    <div class="card" style="text-align:center">
      <span class="eyebrow">${t("lobbyCode")}</span>
-     <div class="word" style="font-size:40px;letter-spacing:6px">${esc(lobbyRoom() ?? "…")}</div>
+     <div class="word" style="--len:${wordLen(lobbyRoom() ?? "…")};font-size:40px;letter-spacing:6px">${esc(lobbyRoom() ?? "…")}</div>
      ${link ? `<button class="btn secondary" id="copylink" style="margin-top:10px">${t("lobbyCopy")}</button>` : ""}
      <p class="small" style="margin:8px 0 0">${t("lobbyShareHint")}</p>
    </div>
@@ -2430,7 +2435,7 @@ SCREENS.LOBBY_WAIT = () => {
    <h2>${lobbyHostName() ? t("lobbyRoomOf", esc(lobbyHostName())) : t("lobbyWaiting")}</h2>
    <div class="card" style="text-align:center">
      <span class="eyebrow">${t("lobbyCode")}</span>
-     <div class="word" style="font-size:32px;letter-spacing:5px">${esc(lobbyRoom() ?? "…")}</div>
+     <div class="word" style="--len:${wordLen(lobbyRoom() ?? "…")};font-size:32px;letter-spacing:5px">${esc(lobbyRoom() ?? "…")}</div>
    </div>
    <div class="card">
      <div class="chiprow">${lobbyRoster().map((p, i) => `

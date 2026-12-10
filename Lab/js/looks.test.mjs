@@ -318,3 +318,15 @@ test("Svart på hvitt: 1-bit tokens, every slip in the same grey, and only the r
   assert.match(rm, /\.pk-ent\.truth\.enter \{ animation: none; \}/, "Reduced Motion: no flash");
   assert.match(rm, /\.pk-ent\.truth\.enter::after \{ display: none; \}/, "Reduced Motion: the frame is simply black");
 });
+
+test("every rendering of the word (and the room code) carries --len, counted by code point", () => {
+  assert.match(UI, /const wordLen = \(s\) => \[\.\.\.String\(s \?\? ""\)\]\.length;/, "æ, ø and å count as one letter each");
+  const sites = [...UI.matchAll(/<(?:div|span) class="(?:word|w)"[^>]*>/g)].map((m) => m[0]);
+  assert.ok(sites.length >= 6, `found ${sites.length} word sites`);
+  for (const s of sites) assert.match(s, /style="--len:\$\{wordLen\(/, `a word without --len: ${s}`);
+  // the count itself, as the helper computes it
+  const wordLen = (s) => [...String(s ?? "")].length;
+  assert.equal(wordLen("dvergmål"), 8);
+  assert.equal(wordLen("ærefrykt"), 8);
+  assert.equal(wordLen(undefined), 0);
+});
