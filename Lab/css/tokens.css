@@ -768,6 +768,61 @@
   --sb-motion-tekstboks-ease: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
+/* ---- look: napp — opt-in, applied by <html data-skin="protokoll" data-look="napp">. .design/looks/spec.md §Napp ---- */
+:root[data-skin="protokoll"][data-look="napp"] {
+  /* palette */
+  --pk-papir: #E8F2F4;
+  --pk-papir-lys: #F7FBFC;
+  --pk-papir-linje: #C3D9DE;
+  --pk-blekk: #0D2B3E;
+  --pk-blekk2: #3B5767;
+  --pk-eik: #0D2B3E;
+  --pk-eik2: #173D53;
+  --pk-eik-dempet: #9CB8C3;
+  --pk-gull: #FFFFFF;
+  --pk-gull-hover: #E4F1F4;
+  --pk-gull-trykk: #CCE2E8;
+  --pk-gull-lys: #C9E1E7;
+  --pk-segl: #0A5A82;
+  --pk-segl-lys: #E0EFF5;
+  --pk-asur: #1B4D6E;
+  --pk-paa-gull: #0D2B3E;
+  --pk-paa-eik: #FFFFFF;
+  /* own — the look's signature parts */
+  --na-vann: #D2E5EA;
+  --na-overflate: #4C8494;
+  --na-flottor: #D2302A;
+  --na-flottor-hvit: #FFFFFF;
+  --na-luft: #FFFFFF;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #1F4E79;
+  --color-player-2: #B0302A;
+  --color-player-3: #2B6B4C;
+  --color-player-4: #6A4799;
+  --color-player-5: #975000;
+  --color-player-6: #2A2A2A;
+  --color-player-7: #0A6B75;
+  --color-player-8: #9A2B67;
+  /* type */
+  --pk-font-display: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 4px;
+  --pk-radius-button: 4px;
+  --pk-radius-chip: 999px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --na-motion-napp-duration: 520ms;
+  --na-motion-napp-ease: cubic-bezier(0.34, 1.7, 0.6, 1);
+  --na-motion-overflate-duration: 560ms;
+  --na-motion-overflate-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --na-motion-ring-duration: 900ms;
+  --na-motion-ring-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --na-motion-bolge-duration: 14000ms;
+  --na-motion-bolge-ease: linear;
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -814,4 +869,8 @@
   --swatch-snakkeboble-2: #151515;
   --swatch-snakkeboble-3: #D22A22;
   --swatch-snakkeboble-font: 'Snakkeboble Lettering', 'Shantell Sans', 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --swatch-napp-1: #D2E5EA;
+  --swatch-napp-2: #0D2B3E;
+  --swatch-napp-3: #D2302A;
+  --swatch-napp-font: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
 }

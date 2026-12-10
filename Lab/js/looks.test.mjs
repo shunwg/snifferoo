@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 11);
+  assert.equal(LK_STYLES.length, 12);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -50,6 +50,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinKryssord, "Crossword");
   assert.equal(STR.nb.skinSnakkeboble, "Snakkeboble");
   assert.equal(STR.en.skinSnakkeboble, "Speech Bubble");
+  assert.equal(STR.nb.skinNapp, "Napp");
+  assert.equal(STR.en.skinNapp, "Hooked");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -116,14 +118,21 @@ test("no Protokoll or look rule reads a --pk-* token that nothing declares", () 
 
 test("each look's faces are vendored, linked, bundled, and named by its type stacks", () => {
   const faces = new Set();
-  for (const f of ["protokoll-fonts.css", ...LK_LOOKS.map((n) => `look-${n}-fonts.css`)]) {
+  // a look may add no face of its own and ride on what is already bundled (Napp sets everything in Atkinson)
+  const ships = (n) => existsSync(new URL(`../vendor/look-${n}-fonts.css`, import.meta.url));
+  for (const f of ["protokoll-fonts.css", ...LK_LOOKS.filter(ships).map((n) => `look-${n}-fonts.css`)]) {
     const css = read(`../vendor/${f}`);
     for (const m of css.matchAll(/font-family:'([^']+)'/g)) faces.add(m[1]);
   }
   for (const n of LK_LOOKS) {
     const f = `look-${n}-fonts.css`;
-    assert.match(INDEX, new RegExp(`href="vendor/${f}"`), `index.html links ${f}`);
-    assert.match(BUILD, new RegExp(`"${f}"`), `build-standalone inlines ${f}`);
+    if (ships(n)) {
+      assert.match(INDEX, new RegExp(`href="vendor/${f}"`), `index.html links ${f}`);
+      assert.match(BUILD, new RegExp(`"${f}"`), `build-standalone inlines ${f}`);
+    } else {
+      assert.doesNotMatch(INDEX, new RegExp(f), `index.html links a font file that does not exist: ${f}`);
+      assert.doesNotMatch(BUILD, new RegExp(f), `build-standalone names a font file that does not exist: ${f}`);
+    }
     // display and body, and any third face a look names for a part only it draws (Kryssord's letters in cells)
     const roles = Object.entries(TOKENS.skins[n].type).filter(([k, v]) => !k.startsWith("_") && v?.cssStack).map(([k]) => k);
     assert.ok(roles.includes("display") && roles.includes("body"), `${n} names a display and a body face`);
@@ -424,4 +433,53 @@ test("Snakkeboble: every definition speaks in the same balloon; only the truth t
   const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(rm, /\.pk-ballot\.stagger \{ animation: none; opacity: 1; \}/, "Reduced Motion: the balloons are simply there");
   assert.match(rm, /\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the caption is simply there");
+});
+
+test("Napp: every claim under the same water; only a revealed lie has a float, only a taken one bites, only the truth surfaces", () => {
+  const sk = TOKENS.skins.napp;
+  assert.equal(sk.meta.ownPrefix, "na");
+  // no new face: the look rides on the Atkinson already in protokoll-fonts.css, so the bundle gains no font
+  assert.match(sk.type.display.cssStack, /^'Atkinson Hyperlegible'/);
+  assert.match(sk.type.body.cssStack, /^'Atkinson Hyperlegible'/);
+  assert.ok(!existsSync(new URL("../vendor/look-napp-fonts.css", import.meta.url)), "Napp ships no font file");
+  const css = readFileSync(lookCss("napp"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }));
+  const bare = (s) => s.replace(/\[data-[^\]]+\]\s*/g, "");
+  // 11: a ballot rule leans on the row, the voter's own pick and their own slip; never a float, hook, ripple or surface
+  for (const r of rules) for (const s of r.sels.filter((x) => x.includes("pk-ballot"))) {
+    assert.doesNotMatch(s, /nth-|first-|last-|only-/, `a ballot varies by position: ${s}`);
+    const rest = bare(s).replace(/\.pk-ballot|:not\(\.own\)|:not\(\.sel\)|:hover|\s/g, "");
+    assert.equal(rest, "", `ballot selector leans on more than the row: ${s}`);
+    assert.doesNotMatch(r.body, /flottor|krok|overflate|luft/, `a ballot rule carries the reveal: ${s}`);
+  }
+  const water = rules.find((r) => r.sels.some((s) => bare(s) === ".pk-ballot:not(.own):not(.sel)"));
+  assert.match(water.body, /background: var\(--na-vann\)/, "every claim under the same water");
+  // 13: the float is drawn only on a revealed lie or the game master's fake
+  const floats = rules.filter((r) => /--na-flottor/.test(r.body));
+  assert.ok(floats.length >= 1, "a rule paints the float");
+  for (const r of floats) for (const s of r.sels) assert.equal(bare(s), ".pk-ent:is(.bluff, .decoy)::before", `a float outside a lie: ${s}`);
+  // the bite (the dip, the ripple and their motion) exists only where someone voted: .pk-vtoks is rendered only then
+  const bite = rules.filter((r) => /translateY\(7px\)|na-napp|na-ringut|border-radius: 50%;$/.test(r.body.trim()) || (/--na-overflate/.test(r.body) && r.sels.some((s) => /bluff/.test(s))));
+  assert.ok(bite.length >= 3, "the dip, the ripple and the bite's motion");
+  for (const r of bite) for (const s of r.sels) {
+    if (/::before$/.test(s) && /--na-flottor/.test(r.body)) continue;          // the calm float itself
+    assert.match(bare(s), /^\.pk-ent(\.enter)?:is\(\.bluff, \.decoy\):has\(\.pk-vtoks\)::(before|after)$/, `a bite where nobody bit: ${s}`);
+  }
+  // and the hook hangs only by the voters of a lie, never by the truth's
+  const hooks = rules.filter((r) => /--na-mask-krok\)/.test(r.body));
+  assert.equal(hooks.length, 1);
+  assert.deepEqual(hooks[0].sels.map(bare), [".pk-ent:is(.bluff, .decoy) .pk-vtoks::before"]);
+  // only the truth surfaces: the surfaced white, the waterline under it, the lift and its ring
+  for (const r of rules.filter((x) => /background: var\(--na-luft\)|na-overflate |na-ring /.test(x.body))) for (const s of r.sels) {
+    assert.match(bare(s), /^\.pk-ent\.truth(\.enter)?(::after)?$/, `something other than the truth surfaces: ${s}`);
+  }
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+  // the waterline drifts only where nothing is asked of you
+  const drift = rules.filter((r) => /animation: na-bolge/.test(r.body)).flatMap((r) => r.sels);
+  assert.equal(drift.length, 1);
+  assert.deepEqual([...drift[0].matchAll(/data-pk-screen="(\w+)"/g)].map((m) => m[1]).sort(), ["HOME", "VOTEWAIT", "WAIT"]);
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /VOTEWAIT"\]\) \.topbar::after \{ animation: none; \}/, "Reduced Motion: a still waterline");
+  assert.match(rm, /:has\(\.pk-vtoks\)::after \{ animation: none; \}/, "Reduced Motion: the float is simply dipped");
+  assert.match(rm, /\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the truth is simply surfaced");
 });

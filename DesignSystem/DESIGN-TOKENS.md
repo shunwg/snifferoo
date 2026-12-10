@@ -1275,3 +1275,108 @@ Two beats, both a comic's. The balloons pop onto the ballot (11), and on the rev
 |---|---|---|
 | `pop` | duration 300ms, ease cubic-bezier(0.34, 1.56, 0.64, 1) | A balloon pops in with a small overshoot, staggered like the base rise (11) |
 | `tekstboks` | duration 280ms, ease cubic-bezier(0.34, 1.4, 0.64, 1) | The truth's tail retracts, its corners square and the fill turns caption yellow, after it has risen (13) |
+
+## Look: Napp / Hooked (`skins.napp`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="napp"]`; switched by `?skin=napp` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--na-`. Source: .design/looks/spec.md §Napp.
+
+> Lies are bait and the truth comes to the surface. Every claim lives under water, in the same tint, until it is proven. On the reveal each lie shows a red-and-white float: if anyone fell for it the float dips and a hook hangs by the players who bit; a lie nobody took keeps a calm float. The truth rises above the waterline, white and dry.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#E8F2F4` | Page ground: the pale sea, the air just above the surface |
+| `--pk-papir-lys` | `#F7FBFC` | Plates and inputs, a shade lighter than the sea |
+| `--pk-papir-linje` | `#C3D9DE` | Hairlines, sunken fills, disabled plates |
+| `--pk-blekk` | `#0D2B3E` | Deep-sea navy: text, outlines, and the main button on the light page (redrawn in look-napp.css) |
+| `--pk-blekk2` | `#3B5767` | Secondary text |
+| `--pk-eik` | `#0D2B3E` | The deep: home ground, secret card, handover |
+| `--pk-eik2` | `#173D53` | Raised surface in the deep |
+| `--pk-eik-dempet` | `#9CB8C3` | Secondary text in the deep |
+| `--pk-gull` | `#FFFFFF` | Surfaced white: the accent in the deep (main button, hold ring, tagline) and the shields' partitions |
+| `--pk-gull-hover` | `#E4F1F4` | Accent hover |
+| `--pk-gull-trykk` | `#CCE2E8` | Accent pressed |
+| `--pk-gull-lys` | `#C9E1E7` | The voter's pick, the board's leader: a light water tint |
+| `--pk-segl` | `#0A5A82` | The truth's words: «Sant» and its tally, in clear sea blue |
+| `--pk-segl-lys` | `#E0EFF5` | Faint blue wash |
+| `--pk-asur` | `#1B4D6E` | Game master, GM decoy, focus ring: harbour blue |
+| `--pk-paa-gull` | `#0D2B3E` | Text on gull |
+| `--pk-paa-eik` | `#FFFFFF` | Text on eik |
+| `--na-vann` | `#D2E5EA` | Under water: every claim on 11 and every lie on 13, all in the same tint |
+| `--na-overflate` | `#4C8494` | The waterline: the wave under the top bar, the line under the word and under the surfaced truth, the ripples |
+| `--na-flottor` | `#D2302A` | The float's red half, seen only on the reveal |
+| `--na-flottor-hvit` | `#FFFFFF` | The float's white half |
+| `--na-luft` | `#FFFFFF` | What has surfaced: the truth on 13, and the text on the navy main button |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | Marine | `#1F4E79` | helt |
+| 2 | Bøye | `#B0302A` | kløvd |
+| 3 | Tare | `#2B6B4C` | delt |
+| 4 | Kråkebolle | `#6A4799` | skrådelt |
+| 5 | Rust | `#975000` | skråkløvd |
+| 6 | Tjære | `#2A2A2A` | kvadrert |
+| 7 | Fjord | `#0A6B75` | sparre |
+| 8 | Anemone | `#9A2B67` | ginnet |
+
+Display: **Atkinson Hyperlegible** — No new face. Atkinson at 700 for titles, the word and the truth; the water carries the look, not the letters. Body: **Atkinson Hyperlegible** — The interface; 400 and 700.
+
+Radius: plate 4 px · button 4 px · chip 999 px. Stroke: hair 2 px · gold 2 px.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#0D2B3E` | `gull` `#FFFFFF` | 14.66 | 4.5 | ✓ |
+| `paaGull` `#0D2B3E` | `gullHover` `#E4F1F4` | 12.70 | 4.5 | ✓ |
+| `paaGull` `#0D2B3E` | `gullTrykk` `#CCE2E8` | 10.90 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik` `#0D2B3E` | 14.66 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik2` `#173D53` | 11.48 | 4.5 | ✓ |
+| `eikDempet` `#9CB8C3` | `eik` `#0D2B3E` | 7.02 | 4.5 | ✓ |
+| `eikDempet` `#9CB8C3` | `eik2` `#173D53` | 5.50 | 4.5 | ✓ |
+| `gull` `#FFFFFF` | `eik` `#0D2B3E` | 14.66 | 4.5 | ✓ |
+| `blekk` `#0D2B3E` | `papir` `#E8F2F4` | 12.87 | 4.5 | ✓ |
+| `blekk` `#0D2B3E` | `papirLys` `#F7FBFC` | 14.08 | 4.5 | ✓ |
+| `blekk` `#0D2B3E` | `papirLinje` `#C3D9DE` | 9.98 | 4.5 | ✓ |
+| `blekk` `#0D2B3E` | `gullLys` `#C9E1E7` | 10.76 | 4.5 | ✓ |
+| `blekk` `#0D2B3E` | `seglLys` `#E0EFF5` | 12.45 | 4.5 | ✓ |
+| `blekk2` `#3B5767` | `papir` `#E8F2F4` | 6.72 | 4.5 | ✓ |
+| `blekk2` `#3B5767` | `papirLys` `#F7FBFC` | 7.34 | 4.5 | ✓ |
+| `blekk2` `#3B5767` | `gullLys` `#C9E1E7` | 5.61 | 4.5 | ✓ |
+| `segl` `#0A5A82` | `papir` `#E8F2F4` | 6.59 | 4.5 | ✓ |
+| `segl` `#0A5A82` | `papirLys` `#F7FBFC` | 7.21 | 4.5 | ✓ |
+| `segl` `#0A5A82` | `seglLys` `#E0EFF5` | 6.37 | 4.5 | ✓ |
+| `segl` `#0A5A82` | `gullLys` `#C9E1E7` | 5.51 | 4.5 | ✓ |
+| `asur` `#1B4D6E` | `papir` `#E8F2F4` | 7.90 | 4.5 | ✓ |
+| `asur` `#1B4D6E` | `papirLys` `#F7FBFC` | 8.64 | 4.5 | ✓ |
+| `papirLys` `#F7FBFC` | `player1` `#1F4E79` | 8.32 | 4.5 | ✓ |
+| `papirLys` `#F7FBFC` | `player2` `#B0302A` | 6.10 | 4.5 | ✓ |
+| `papirLys` `#F7FBFC` | `player3` `#2B6B4C` | 6.09 | 4.5 | ✓ |
+| `papirLys` `#F7FBFC` | `player4` `#6A4799` | 6.78 | 4.5 | ✓ |
+| `papirLys` `#F7FBFC` | `player5` `#975000` | 5.82 | 4.5 | ✓ |
+| `papirLys` `#F7FBFC` | `player6` `#2A2A2A` | 13.78 | 4.5 | ✓ |
+| `papirLys` `#F7FBFC` | `player7` `#0A6B75` | 5.98 | 4.5 | ✓ |
+| `papirLys` `#F7FBFC` | `player8` `#9A2B67` | 6.91 | 4.5 | ✓ |
+| `blekk` `#0D2B3E` | `vann` `#D2E5EA` | 11.27 | 4.5 | ✓ |
+| `blekk2` `#3B5767` | `vann` `#D2E5EA` | 5.88 | 4.5 | ✓ |
+| `segl` `#0A5A82` | `vann` `#D2E5EA` | 5.77 | 4.5 | ✓ |
+| `blekk` `#0D2B3E` | `luft` `#FFFFFF` | 14.66 | 4.5 | ✓ |
+| `segl` `#0A5A82` | `luft` `#FFFFFF` | 7.51 | 4.5 | ✓ |
+| `luft` `#FFFFFF` | `blekk` `#0D2B3E` | 14.66 | 4.5 | ✓ |
+| `overflate` `#4C8494` | `papir` `#E8F2F4` | 3.66 | 3 | ✓ |
+| `overflate` `#4C8494` | `vann` `#D2E5EA` | 3.20 | 3 | ✓ |
+| `flottor` `#D2302A` | `vann` `#D2E5EA` | 3.85 | 3 | ✓ |
+| `flottor` `#D2302A` | `papir` `#E8F2F4` | 4.39 | 3 | ✓ |
+| `flottor` `#D2302A` | `luft` `#FFFFFF` | 5.00 | 3 | ✓ |
+
+Non-text: gull on papir measures 1.14:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Three beats, all water. The bite: a float that someone took dips under with a spring and leaves a ripple (13). The surfacing: the truth rises and the water drains from it (13). The drift: the waterline under the top bar moves slowly on Home and the two waiting screens. Reduced Motion: the dipped float, the ripple and the surfaced truth are simply there, and the line is still.
+
+| Beat | Values | Note |
+|---|---|---|
+| `napp` | duration 520ms, ease cubic-bezier(0.34, 1.7, 0.6, 1) | The float is pulled under and bobs once, after the lie's verdict lands (13) |
+| `overflate` | duration 560ms, ease cubic-bezier(0.22, 1, 0.36, 1) | The truth lifts from under the water and turns white, after it has risen (13) |
+| `ring` | duration 900ms, ease cubic-bezier(0.2, 0.7, 0.3, 1) | One ripple ring spreading from a bite or from the surfaced truth |
+| `bolge` | duration 14000ms, ease linear | One wave length of drift, looped on Home, WAIT and VOTEWAIT only |

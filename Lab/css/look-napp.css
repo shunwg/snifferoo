@@ -1,0 +1,139 @@
+/* look-napp.css — Napp / Hooked, a look on Protokoll's structure (.design/looks/spec.md §Napp).
+ *
+ * Lies are bait, and the truth comes to the surface. Norwegian «bite på» and English "take the bait" both mean
+ * falling for a lie; «komme til overflaten» means coming to light. A thin waterline runs under the top bar on
+ * every screen: above it is air, below it is water. Every claim lives under water, in the same tint, until it
+ * is proven. On the reveal each lie shows a red-and-white float on its top edge. If anyone voted for it, the
+ * float is pulled under, a ripple spreads, and a hook hangs by the players who bit. A lie nobody took keeps a
+ * calm float. The truth rises above the waterline: white, dry, a crisp ink edge, the waterline under it.
+ * No new face: Atkinson throughout. The room is a boathouse in daylight with a sea chart on the table
+ * (looks/napp.js).
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="napp"]; Protokoll's own rules still apply
+ *   underneath, with this look's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --na-*.
+ * - The ballot (11) shows every claim under the same water and no float; floats, hooks and ripples exist only
+ *   on a revealed lie (13), and only the truth surfaces.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+[data-skin="protokoll"][data-look="napp"] {
+  /* shapes only, no colour: the wave of the waterline and the hook */
+  --na-mask-bolge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4Q10 0.6 20 4T40 4' fill='none' stroke='currentColor' stroke-width='1.8'/%3E%3C/svg%3E");
+  --na-mask-krok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M8 1.5V12A3 3 0 0 1 2 12V9.2l2.4 2.4' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ---- the one face at its bold: wherever Protokoll sets its display serif at 400, Napp sets Atkinson at 700 */
+[data-skin="protokoll"][data-look="napp"] :is(h1, h2, .brand, .word, .wordchip .w, .pk-band-txt b, .opt .letter, .modebtn b, .step-n,
+  .award-name, .stat-num, .pk-tagline, .ts-facemenu h3, .avphoto-card h3, .pcard h3, .phead-name, .pk-ent.truth .pk-ent-txt, .t3-ctotal) {
+  font-weight: 700;
+}
+
+/* ---- the main button: deep-sea navy on the light page; in the deep it is the surfaced white (gull) --- */
+[data-skin="protokoll"][data-look="napp"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="napp"] .btn.gm:not(:disabled) {
+  background: var(--pk-blekk); color: var(--na-luft); border: var(--pk-stroke-gold) solid var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="napp"] :is(body[data-pk-screen="HOME"], .handover, .card.secret) .btn:not(.secondary):not(.modebtn):not(:disabled) {
+  background: var(--pk-gull); color: var(--pk-paa-gull); border-color: var(--pk-gull);
+}
+
+/* ---- the waterline under the top bar, on every screen ------------------------------------------------ */
+[data-skin="protokoll"][data-look="napp"] .topbar { position: relative; }
+[data-skin="protokoll"][data-look="napp"] .topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 6px; pointer-events: none;
+  background: var(--na-overflate);
+  -webkit-mask: var(--na-mask-bolge) 0 50% / 40px 6px repeat-x;
+          mask: var(--na-mask-bolge) 0 50% / 40px 6px repeat-x;
+}
+[data-skin="protokoll"][data-look="napp"] body[data-pk-screen="HOME"] .topbar::after { background: var(--pk-eik-dempet); }
+/* it drifts only where nothing is asked of you: Home and the two waiting screens */
+[data-skin="protokoll"][data-look="napp"] :is(body[data-pk-screen="HOME"], body[data-pk-screen="WAIT"], body[data-pk-screen="VOTEWAIT"]) .topbar::after {
+  animation: na-bolge var(--na-motion-bolge-duration) var(--na-motion-bolge-ease) infinite;
+}
+@keyframes na-bolge { to { -webkit-mask-position: -40px 50%; mask-position: -40px 50%; } }
+
+/* ---- the word sits on the waterline ------------------------------------------------------------------ */
+[data-skin="protokoll"][data-look="napp"] .word {
+  padding-bottom: 4px;
+  background: linear-gradient(var(--na-overflate), var(--na-overflate)) 0 100% / 100% 2px no-repeat;
+}
+
+/* ---- 11: every claim under the same water, no float, nothing to tell them apart ---------------------- */
+[data-skin="protokoll"][data-look="napp"] .pk-ballot:not(.own):not(.sel) { background: var(--na-vann); border-color: var(--na-vann); }
+[data-skin="protokoll"][data-look="napp"] .pk-ballot:hover:not(.own) { border-color: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="napp"] .pk-box { background: var(--pk-papir-lys); }
+
+/* ---- 13: the lies stay under water, each on a float ------------------------------------------------- */
+[data-skin="protokoll"][data-look="napp"] .pk-ent:is(.bluff, .decoy) { background: var(--na-vann); margin-top: 8px; padding-right: 44px; }
+[data-skin="protokoll"][data-look="napp"] .pk-ent.bluff { border-color: var(--na-vann); }
+/* the float: red over white, half above the row's top edge, which is the surface */
+[data-skin="protokoll"][data-look="napp"] .pk-ent:is(.bluff, .decoy)::before {
+  content: ""; position: absolute; top: -10px; right: 22px; width: 14px; height: 18px; z-index: 1; pointer-events: none;
+  border: var(--pk-stroke-hair) solid var(--pk-blekk); border-radius: 50%;
+  background: linear-gradient(var(--na-flottor) 0 50%, var(--na-flottor-hvit) 50% 100%);
+}
+/* napp: someone took it, so the float is pulled under and the water rings round it */
+[data-skin="protokoll"][data-look="napp"] .pk-ent:is(.bluff, .decoy):has(.pk-vtoks)::before { transform: translateY(7px); }
+[data-skin="protokoll"][data-look="napp"] .pk-ent:is(.bluff, .decoy):has(.pk-vtoks)::after {
+  content: ""; position: absolute; top: -5px; right: 13px; width: 32px; height: 10px; pointer-events: none;
+  border: var(--pk-stroke-hair) solid var(--na-overflate); border-radius: 50%;
+}
+/* and a hook hangs by the players who bit */
+[data-skin="protokoll"][data-look="napp"] .pk-ent:is(.bluff, .decoy) .pk-vtoks::before {
+  content: ""; flex: none; width: 12px; height: 18px; margin-right: 2px;
+  background: var(--pk-blekk);
+  -webkit-mask: var(--na-mask-krok) center / contain no-repeat;
+          mask: var(--na-mask-krok) center / contain no-repeat;
+}
+/* the moment: after the verdict lands, the float dips with a spring and the ripple spreads */
+[data-skin="protokoll"][data-look="napp"] .pk-ent.enter:is(.bluff, .decoy):has(.pk-vtoks)::before {
+  animation: na-napp var(--na-motion-napp-duration) var(--na-motion-napp-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="napp"] .pk-ent.enter:is(.bluff, .decoy):has(.pk-vtoks)::after {
+  animation: na-ringut var(--na-motion-ring-duration) var(--na-motion-ring-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes na-napp { from { transform: none; } }
+@keyframes na-ringut { from { transform: scale(0.3); opacity: 0; } }
+
+/* ---- 13: the truth surfaces: white, dry, a crisp edge, the waterline under it ------------------------ */
+[data-skin="protokoll"][data-look="napp"] .pk-ent.truth {
+  background: var(--na-luft); border: var(--pk-stroke-hair) solid var(--pk-blekk); padding-right: 14px; margin-bottom: 12px;
+}
+[data-skin="protokoll"][data-look="napp"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="napp"] .pk-ent.truth .pk-bar { background: var(--na-vann); }
+[data-skin="protokoll"][data-look="napp"] .pk-ent.truth::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -13px; height: 6px; pointer-events: none;
+  background: var(--na-overflate);
+  -webkit-mask: var(--na-mask-bolge) 0 50% / 40px 6px repeat-x;
+          mask: var(--na-mask-bolge) 0 50% / 40px 6px repeat-x;
+}
+/* one ripple ring off the surfaced truth; at rest there is none */
+[data-skin="protokoll"][data-look="napp"] .pk-ent.truth::after {
+  content: ""; position: absolute; inset: -2px; pointer-events: none; opacity: 0;
+  border: var(--pk-stroke-hair) solid var(--na-overflate); border-radius: var(--pk-radius-plate);
+}
+/* the moment: it rises like the rest, then lifts out of the water: the tint drains and the edge comes up */
+[data-skin="protokoll"][data-look="napp"] .pk-ent.truth.enter {
+  animation:
+    pk-rise var(--pk-motion-strykningen-duration) var(--pk-motion-strykningen-ease) backwards,
+    na-overflate var(--na-motion-overflate-duration) var(--na-motion-overflate-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="napp"] .pk-ent.truth.enter::after {
+  animation: na-ring var(--na-motion-ring-duration) var(--na-motion-ring-ease) calc(var(--pk-motion-strykningen-duration) + var(--na-motion-overflate-duration) * 0.4) backwards;
+}
+@keyframes na-overflate { from { background-color: var(--na-vann); border-color: var(--na-vann); transform: translateY(8px); } }
+@keyframes na-ring { 0% { opacity: 0; } 1% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.05, 1.3); } }
+
+/* ---- 14: the board on the water, figures in tabular columns ------------------------------------------ */
+[data-skin="protokoll"][data-look="napp"] :is(.scoreline b, .t3-ctotal) { font-variant-numeric: tabular-nums; }
+[data-skin="protokoll"][data-look="napp"] .standings .scoreline { border-bottom: 1px solid var(--na-overflate); }
+
+/* ---- Reduced Motion: the dipped float, the ripple and the surfaced truth are simply there; the line is still */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="napp"] :is(body[data-pk-screen="HOME"], body[data-pk-screen="WAIT"], body[data-pk-screen="VOTEWAIT"]) .topbar::after { animation: none; }
+  [data-skin="protokoll"][data-look="napp"] .pk-ent.enter:is(.bluff, .decoy):has(.pk-vtoks)::before,
+  [data-skin="protokoll"][data-look="napp"] .pk-ent.enter:is(.bluff, .decoy):has(.pk-vtoks)::after { animation: none; }
+  [data-skin="protokoll"][data-look="napp"] .pk-ent.truth.enter,
+  [data-skin="protokoll"][data-look="napp"] .pk-ent.truth.enter::after { animation: none; }
+}
