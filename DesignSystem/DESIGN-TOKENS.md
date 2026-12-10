@@ -1480,3 +1480,96 @@ Two beats, both on 13. The punch: each lie gets three holes, one after another, 
 | `hull` | duration 170ms, ease cubic-bezier(0.3, 1.9, 0.5, 1), stagger 140ms | Each hole opens with a snap and a slight overshoot, a ring of light round its disc; three holes 140 ms apart, after the lie's verdict lands (13) |
 | `skive` | duration 520ms, ease cubic-bezier(0.55, 0, 0.9, 0.45) | The punched-out disc drops away behind the card, shrinking, seen only through its hole (13) |
 | `fyll` | duration 280ms, ease cubic-bezier(0.22, 1, 0.36, 1) | The truth fills with cobalt from the bottom edge up, after it has risen (13) |
+
+## Look: Maska / Straight Face (`skins.maska`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="maska"]`; switched by `?skin=maska` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--ma-`. Source: .design/looks/spec.md §Maska.
+
+> Bluffing is keeping a straight face: «å holde maska». During the vote every claim wears the same deadpan face. On the reveal the liars cannot hold it: a lie that fooled someone cracks into a guilty grin, a lie nobody bought winces, and both blush. The truth never had anything to hold, so it keeps its calm face and gives one small nod. The interface keeps a poker face too: greys only, so the only colour is people.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#E6E4E0` | Warm grey page |
+| `--pk-papir-lys` | `#FFFFFF` | White cards, plates and inputs |
+| `--pk-papir-linje` | `#C9C6C0` | Hairlines, sunken fills, disabled plates |
+| `--pk-blekk` | `#141414` | Black ink: text, outlines, every face's line, and the main button on the light page (redrawn in look-maska.css) |
+| `--pk-blekk2` | `#4D4A45` | Secondary text |
+| `--pk-eik` | `#242322` | Charcoal: home ground, secret card, handover |
+| `--pk-eik2` | `#33322F` | Raised surface on charcoal |
+| `--pk-eik-dempet` | `#AAA7A0` | Secondary text on charcoal |
+| `--pk-gull` | `#FFFFFF` | White: the accent on charcoal (main button, hold ring, tagline) and the shields' partitions |
+| `--pk-gull-hover` | `#EDEBE7` | Accent hover |
+| `--pk-gull-trykk` | `#DCD9D3` | Accent pressed |
+| `--pk-gull-lys` | `#D6D3CD` | The voter's pick, the board's leader: a deeper grey |
+| `--pk-segl` | `#141414` | The truth's words: «Sant» and its tally, in black; the interface shows no colour |
+| `--pk-segl-lys` | `#F2F1EE` | Faint grey wash |
+| `--pk-asur` | `#141414` | Game master, GM decoy, focus ring: black, told apart by the dashed line, not by a colour |
+| `--pk-paa-gull` | `#141414` | Text on gull |
+| `--pk-paa-eik` | `#FFFFFF` | Text on eik |
+| `--ma-strek` | `#141414` | The face's line: ring, eyes and mouth, the same 2 px ink as everything else |
+| `--ma-ansikt` | `#FFFFFF` | The face's ground, the card's white |
+| `--ma-rodme` | `#E26B7B` | The blush: the cheeks of a cracked lie on 13, and nowhere else |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | Blå | `#2457C5` | helt |
+| 2 | Grønn | `#2E7D32` | kløvd |
+| 3 | Lilla | `#7B3FA0` | delt |
+| 4 | Oransje | `#B8520A` | skrådelt |
+| 5 | Rød | `#B3261E` | skråkløvd |
+| 6 | Blågrønn | `#00796B` | kvadrert |
+| 7 | Oker | `#8D6E00` | sparre |
+| 8 | Magenta | `#A3266A` | ginnet |
+
+Display: **Atkinson Hyperlegible** — No new face. Atkinson at 700 for titles, the word and the truth: neutral like signage, deadpan. Body: **Atkinson Hyperlegible** — The interface; 400 and 700.
+
+Radius: plate 8 px · button 8 px · chip 999 px. Stroke: hair 2 px · gold 2 px.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#141414` | `gull` `#FFFFFF` | 18.42 | 4.5 | ✓ |
+| `paaGull` `#141414` | `gullHover` `#EDEBE7` | 15.47 | 4.5 | ✓ |
+| `paaGull` `#141414` | `gullTrykk` `#DCD9D3` | 13.08 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik` `#242322` | 15.69 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik2` `#33322F` | 12.82 | 4.5 | ✓ |
+| `eikDempet` `#AAA7A0` | `eik` `#242322` | 6.53 | 4.5 | ✓ |
+| `eikDempet` `#AAA7A0` | `eik2` `#33322F` | 5.34 | 4.5 | ✓ |
+| `gull` `#FFFFFF` | `eik` `#242322` | 15.69 | 4.5 | ✓ |
+| `blekk` `#141414` | `papir` `#E6E4E0` | 14.51 | 4.5 | ✓ |
+| `blekk` `#141414` | `papirLys` `#FFFFFF` | 18.42 | 4.5 | ✓ |
+| `blekk` `#141414` | `papirLinje` `#C9C6C0` | 10.81 | 4.5 | ✓ |
+| `blekk` `#141414` | `gullLys` `#D6D3CD` | 12.33 | 4.5 | ✓ |
+| `blekk` `#141414` | `seglLys` `#F2F1EE` | 16.31 | 4.5 | ✓ |
+| `blekk2` `#4D4A45` | `papir` `#E6E4E0` | 6.95 | 4.5 | ✓ |
+| `blekk2` `#4D4A45` | `papirLys` `#FFFFFF` | 8.82 | 4.5 | ✓ |
+| `blekk2` `#4D4A45` | `gullLys` `#D6D3CD` | 5.90 | 4.5 | ✓ |
+| `segl` `#141414` | `papir` `#E6E4E0` | 14.51 | 4.5 | ✓ |
+| `segl` `#141414` | `papirLys` `#FFFFFF` | 18.42 | 4.5 | ✓ |
+| `segl` `#141414` | `seglLys` `#F2F1EE` | 16.31 | 4.5 | ✓ |
+| `segl` `#141414` | `gullLys` `#D6D3CD` | 12.33 | 4.5 | ✓ |
+| `asur` `#141414` | `papir` `#E6E4E0` | 14.51 | 4.5 | ✓ |
+| `asur` `#141414` | `papirLys` `#FFFFFF` | 18.42 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player1` `#2457C5` | 6.47 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player2` `#2E7D32` | 5.13 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player3` `#7B3FA0` | 6.86 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player4` `#B8520A` | 4.94 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player5` `#B3261E` | 6.54 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player6` `#00796B` | 5.32 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player7` `#8D6E00` | 4.81 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player8` `#A3266A` | 6.90 | 4.5 | ✓ |
+| `strek` `#141414` | `ansikt` `#FFFFFF` | 18.42 | 3 | ✓ |
+| `strek` `#141414` | `papir` `#E6E4E0` | 14.51 | 3 | ✓ |
+| `rodme` `#E26B7B` | `ansikt` `#FFFFFF` | 3.17 | 3 | ✓ |
+
+Non-text: gull on papir measures 1.27:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Two beats, both on 13. The crack: a lie's mouth twitches twice and then sets, a grin if anyone fell for it and a wince if nobody did, and the blush comes up. The nod: the truth's face dips once. Nothing else in the look moves. Reduced Motion: the set mouths, the blush and the still face are simply there.
+
+| Beat | Values | Note |
+|---|---|---|
+| `sprekk` | duration 420ms, ease ease-out | The mouth flips deadpan → cracked twice, then holds cracked; the blush fades in over the second half, after the lie's verdict lands (13) |
+| `nikk` | duration 300ms, ease cubic-bezier(0.37, 0, 0.63, 1), drop 3px | The truth's face dips 3 px and comes back, once, after it has risen (13) |

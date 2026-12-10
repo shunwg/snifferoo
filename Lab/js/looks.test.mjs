@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 13);
+  assert.equal(LK_STYLES.length, 14);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -54,6 +54,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinNapp, "Hooked");
   assert.equal(STR.nb.skinHull, "Hull");
   assert.equal(STR.en.skinHull, "Holes");
+  assert.equal(STR.nb.skinMaska, "Maska");
+  assert.equal(STR.en.skinMaska, "Straight Face");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -545,4 +547,47 @@ test("Hull: every claim the same solid card; only a revealed lie is punched, its
   const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\) :is\(\.pk-ltr, \.pk-ent-body\)::after \{ animation: none; \}/, "Reduced Motion: the holes are simply open");
   assert.match(rm, /\.pk-ent\.truth\.enter \{ animation: none; \}/, "Reduced Motion: the truth is simply cobalt");
+});
+
+test("Maska: every claim keeps the same straight face; only your own winks; only a revealed lie cracks and blushes; the truth nods", () => {
+  const sk = TOKENS.skins.maska;
+  assert.equal(sk.meta.ownPrefix, "ma");
+  assert.match(sk.type.display.cssStack, /^'Atkinson Hyperlegible'/);
+  assert.match(sk.type.body.cssStack, /^'Atkinson Hyperlegible'/);
+  assert.ok(!existsSync(new URL("../vendor/look-maska-fonts.css", import.meta.url)), "Maska ships no font file");
+  // the interface keeps a poker face: every role it paints with is a grey; the blush is the one hue it owns
+  const spread = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
+  for (const [k, v] of [...Object.entries(sk.palette), ...Object.entries(sk.own)]) {
+    if (k.startsWith("_") || k === "rodme") continue;
+    assert.ok(spread(v) <= 10, `${k} ${v} is not a grey`);
+  }
+  assert.ok(spread(sk.own.rodme) > 80, "the blush is a colour");
+  const css = readFileSync(lookCss("maska"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }))
+    .filter((r) => !r.sels.every((x) => /^(from|to|\d+%)$/.test(x)));
+  const bare = (s) => s.replace(/\[data-[^\]]+\]\s*/g, "");
+  // 11: a face on the ballot never varies by answer, position or pick; your own slip is the only variant
+  for (const r of rules) for (const s of r.sels.filter((x) => x.includes("pk-ballot"))) {
+    assert.doesNotMatch(s, /nth-|first-|last-|only-|\.sel/, `a ballot face varies by position or pick: ${s}`);
+    const rest = bare(s).replace(/:is\(\.pk-ballot, \.pk-tallyrow(, \.pk-ent)?\)|\.pk-ballot|\.own|::before|::after|\s/g, "");
+    assert.equal(rest, "", `ballot selector leans on more than the row: ${s}`);
+    assert.doesNotMatch(r.body, /rodme|kinn:|munn-glis|munn-grimase|ma-sprekk|ma-nikk/, `a ballot rule carries the reveal: ${s}`);
+  }
+  const own = rules.filter((r) => r.sels.some((s) => /^\.pk-ballot\.own(::before)?$/.test(bare(s))));
+  assert.ok(own.some((r) => /--ma-blunk/.test(r.body)) && own.some((r) => /--ma-munn: var\(--ma-munn-lur\)/.test(r.body)), "your own winks and smirks");
+  const face = rules.find((r) => r.sels.some((s) => bare(s) === ":is(.pk-ballot, .pk-tallyrow, .pk-ent)::after"));
+  assert.match(face.body, /mask: var\(--ma-munn, var\(--ma-munn-rett\)\)/, "every face starts deadpan");
+  // 13: the blush only on a lie's face, the grin only where someone bit, the wince only where nobody did
+  for (const r of rules.filter((x) => /--ma-rodme/.test(x.body))) for (const s of r.sels) assert.equal(bare(s), ".pk-ent:is(.bluff, .decoy)::before", `a blush outside a lie: ${s}`);
+  for (const r of rules.filter((x) => /--ma-munn-glis\)|ma-glis;/.test(x.body))) for (const s of r.sels) assert.equal(bare(s), ".pk-ent:is(.bluff, .decoy):has(.pk-vtoks)", `a grin where nobody bit: ${s}`);
+  for (const r of rules.filter((x) => /--ma-munn-grimase\)|ma-grimase;/.test(x.body))) for (const s of r.sels) assert.equal(bare(s), ".pk-ent:is(.bluff, .decoy):not(:has(.pk-vtoks))", `a wince where someone bit: ${s}`);
+  assert.match(css, /@property --ma-kinn \{ syntax: '<color>'; inherits: false; initial-value: transparent; \}/, "a face nobody set blushes at nothing");
+  // the truth keeps the deadpan mouth and no blush; it only nods, once, on arrival
+  for (const r of rules.filter((x) => x.sels.some((s) => /\.pk-ent\.truth/.test(s)))) assert.doesNotMatch(r.body, /--ma-munn:|--ma-kinn:/, "the truth's face changes");
+  for (const r of rules.filter((x) => /ma-nikk /.test(x.body))) for (const s of r.sels) assert.match(bare(s), /^\.pk-ent\.truth\.enter::(before|after)$/);
+  for (const r of rules.filter((x) => /var\(--ma-sprekk\)|ma-rodme /.test(x.body))) for (const s of r.sels) assert.match(bare(s), /^\.pk-ent\.enter:is\(\.bluff, \.decoy\)::(before|after)$/);
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\)::after \{ animation: none; \}/, "Reduced Motion: the cracked mouth is simply set");
+  assert.match(rm, /\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the truth's face is simply still");
 });

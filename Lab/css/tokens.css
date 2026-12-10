@@ -877,6 +877,56 @@
   --hu-motion-fyll-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ---- look: maska — opt-in, applied by <html data-skin="protokoll" data-look="maska">. .design/looks/spec.md §Maska ---- */
+:root[data-skin="protokoll"][data-look="maska"] {
+  /* palette */
+  --pk-papir: #E6E4E0;
+  --pk-papir-lys: #FFFFFF;
+  --pk-papir-linje: #C9C6C0;
+  --pk-blekk: #141414;
+  --pk-blekk2: #4D4A45;
+  --pk-eik: #242322;
+  --pk-eik2: #33322F;
+  --pk-eik-dempet: #AAA7A0;
+  --pk-gull: #FFFFFF;
+  --pk-gull-hover: #EDEBE7;
+  --pk-gull-trykk: #DCD9D3;
+  --pk-gull-lys: #D6D3CD;
+  --pk-segl: #141414;
+  --pk-segl-lys: #F2F1EE;
+  --pk-asur: #141414;
+  --pk-paa-gull: #141414;
+  --pk-paa-eik: #FFFFFF;
+  /* own — the look's signature parts */
+  --ma-strek: #141414;
+  --ma-ansikt: #FFFFFF;
+  --ma-rodme: #E26B7B;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #2457C5;
+  --color-player-2: #2E7D32;
+  --color-player-3: #7B3FA0;
+  --color-player-4: #B8520A;
+  --color-player-5: #B3261E;
+  --color-player-6: #00796B;
+  --color-player-7: #8D6E00;
+  --color-player-8: #A3266A;
+  /* type */
+  --pk-font-display: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 8px;
+  --pk-radius-button: 8px;
+  --pk-radius-chip: 999px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --ma-motion-sprekk-duration: 420ms;
+  --ma-motion-sprekk-ease: ease-out;
+  --ma-motion-nikk-duration: 300ms;
+  --ma-motion-nikk-ease: cubic-bezier(0.37, 0, 0.63, 1);
+  --ma-motion-nikk-drop: 3px;
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -931,4 +981,8 @@
   --swatch-hull-2: #151515;
   --swatch-hull-3: #2346C8;
   --swatch-hull-font: 'Gloock', Georgia, 'Times New Roman', serif;
+  --swatch-maska-1: #E6E4E0;
+  --swatch-maska-2: #141414;
+  --swatch-maska-3: #E26B7B;
+  --swatch-maska-font: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
 }

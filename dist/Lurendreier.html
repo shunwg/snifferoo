@@ -992,6 +992,56 @@
   --hu-motion-fyll-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ---- look: maska — opt-in, applied by <html data-skin="protokoll" data-look="maska">. .design/looks/spec.md §Maska ---- */
+:root[data-skin="protokoll"][data-look="maska"] {
+  /* palette */
+  --pk-papir: #E6E4E0;
+  --pk-papir-lys: #FFFFFF;
+  --pk-papir-linje: #C9C6C0;
+  --pk-blekk: #141414;
+  --pk-blekk2: #4D4A45;
+  --pk-eik: #242322;
+  --pk-eik2: #33322F;
+  --pk-eik-dempet: #AAA7A0;
+  --pk-gull: #FFFFFF;
+  --pk-gull-hover: #EDEBE7;
+  --pk-gull-trykk: #DCD9D3;
+  --pk-gull-lys: #D6D3CD;
+  --pk-segl: #141414;
+  --pk-segl-lys: #F2F1EE;
+  --pk-asur: #141414;
+  --pk-paa-gull: #141414;
+  --pk-paa-eik: #FFFFFF;
+  /* own — the look's signature parts */
+  --ma-strek: #141414;
+  --ma-ansikt: #FFFFFF;
+  --ma-rodme: #E26B7B;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #2457C5;
+  --color-player-2: #2E7D32;
+  --color-player-3: #7B3FA0;
+  --color-player-4: #B8520A;
+  --color-player-5: #B3261E;
+  --color-player-6: #00796B;
+  --color-player-7: #8D6E00;
+  --color-player-8: #A3266A;
+  /* type */
+  --pk-font-display: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 8px;
+  --pk-radius-button: 8px;
+  --pk-radius-chip: 999px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --ma-motion-sprekk-duration: 420ms;
+  --ma-motion-sprekk-ease: ease-out;
+  --ma-motion-nikk-duration: 300ms;
+  --ma-motion-nikk-ease: cubic-bezier(0.37, 0, 0.63, 1);
+  --ma-motion-nikk-drop: 3px;
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -1046,6 +1096,10 @@
   --swatch-hull-2: #151515;
   --swatch-hull-3: #2346C8;
   --swatch-hull-font: 'Gloock', Georgia, 'Times New Roman', serif;
+  --swatch-maska-1: #E6E4E0;
+  --swatch-maska-2: #141414;
+  --swatch-maska-3: #E26B7B;
+  --swatch-maska-font: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
 }
 
 /* base.css */
@@ -4537,6 +4591,124 @@ html, body { overscroll-behavior-y: contain; }
   [data-skin="protokoll"][data-look="hull"] .pk-ent.truth.enter { animation: none; }
 }
 
+/* look-maska.css */
+/* look-maska.css — Maska / Straight Face, a look on Protokoll's structure (.design/looks/spec.md §Maska).
+ *
+ * Bluffing is keeping a straight face: «å holde maska». During the vote every claim wears the same deadpan
+ * face, drawn in the same 2 px ink as everything else: a ring, two dot eyes, a flat mouth. Your own claim
+ * winks and smirks, because you are in on it. On the reveal the liars cannot hold it: a lie that fooled someone cracks
+ * into a guilty grin, a lie nobody bought winces, and both blush. The truth never had anything to hold, so it
+ * keeps its calm face and gives one small nod. The interface keeps a poker face too: greys, white cards, black
+ * ink, so the only colour on screen is people (their crests, the cast) and a liar's blush. No new face:
+ * Atkinson throughout, at 700 for titles. The room is the same room with its colour drained (looks/maska.js).
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="maska"]; Protokoll's own rules still apply
+ *   underneath, with this look's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --ma-*.
+ * - A face on the ballot (11) or the live tally (12) never varies by answer or position; only your own winks.
+ *   The grin, the wince and the blush exist only on a revealed lie (13); the truth keeps the deadpan mouth.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+@property --ma-kinn { syntax: '<color>'; inherits: false; initial-value: transparent; }
+[data-skin="protokoll"][data-look="maska"] {
+  /* shapes only, no colour: four mouths, each a 2 px stroke in a 16 × 8 box */
+  --ma-munn-rett: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M3.5 4h9' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --ma-munn-glis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M2 1.8Q8 9.6 14 1.8' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --ma-munn-grimase: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M2 5l3-2.4 3 2.4 3-2.4 3 2.4' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ma-munn-lur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 8'%3E%3Cpath d='M3.5 4.6h5.5Q11.6 4.6 12.8 2.2' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* the eyes, in the face's 24 px inner box; the wink closes the right one */
+  --ma-oye-v: radial-gradient(circle at 8.5px 9px, var(--ma-strek) 1.6px, transparent 2.2px);
+  --ma-oye-h: radial-gradient(circle at 15.5px 9px, var(--ma-strek) 1.6px, transparent 2.2px);
+  --ma-blunk: linear-gradient(var(--ma-strek), var(--ma-strek)) 13.2px 8px / 4.6px 2px no-repeat;
+}
+
+/* ---- the one face at its bold: wherever Protokoll sets its display serif at 400, Maska sets Atkinson at 700 */
+[data-skin="protokoll"][data-look="maska"] :is(h1, h2, .brand, .word, .wordchip .w, .pk-band-txt b, .opt .letter, .modebtn b, .step-n,
+  .award-name, .stat-num, .pk-tagline, .ts-facemenu h3, .avphoto-card h3, .pcard h3, .phead-name, .pk-ent.truth .pk-ent-txt, .t3-ctotal) {
+  font-weight: 700;
+}
+
+/* ---- the main button: black on the light page; on charcoal it is white (gull) ----------------------- */
+[data-skin="protokoll"][data-look="maska"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="maska"] .btn.gm:not(:disabled) {
+  background: var(--pk-blekk); color: var(--pk-papir-lys); border: var(--pk-stroke-gold) solid var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="maska"] :is(body[data-pk-screen="HOME"], .handover, .card.secret) .btn:not(.secondary):not(.modebtn):not(:disabled) {
+  background: var(--pk-gull); color: var(--pk-paa-gull); border-color: var(--pk-gull);
+}
+
+/* ---- the face, one per claim on 11, 12 and 13: a ring with two eyes (::before) and a mouth (::after) -- */
+[data-skin="protokoll"][data-look="maska"] :is(.pk-ballot, .pk-tallyrow) { position: relative; padding-right: 56px; }
+[data-skin="protokoll"][data-look="maska"] .pk-ent { padding-right: 56px; }
+[data-skin="protokoll"][data-look="maska"] :is(.pk-ballot, .pk-tallyrow, .pk-ent)::before {
+  content: ""; position: absolute; right: 14px; top: calc(50% - 14px); width: 28px; height: 28px; box-sizing: border-box; pointer-events: none;
+  border: var(--pk-stroke-hair) solid var(--ma-strek); border-radius: 50%;
+  background: var(--ma-oye-v), var(--ma-oye-h),
+    radial-gradient(circle at 4.5px 14.5px, var(--ma-kinn) 2.6px, transparent 3.2px),
+    radial-gradient(circle at 19.5px 14.5px, var(--ma-kinn) 2.6px, transparent 3.2px), var(--ma-ansikt);
+}
+[data-skin="protokoll"][data-look="maska"] :is(.pk-ballot, .pk-tallyrow, .pk-ent)::after {
+  content: ""; position: absolute; right: 20px; top: calc(50% + 1px); width: 16px; height: 8px; pointer-events: none;
+  background: var(--ma-strek);
+  -webkit-mask: var(--ma-munn, var(--ma-munn-rett)) center / 16px 8px no-repeat;
+          mask: var(--ma-munn, var(--ma-munn-rett)) center / 16px 8px no-repeat;
+}
+/* on 12 and 13 the face sits level with the first line, so it reads with the claim, not with its tally */
+[data-skin="protokoll"][data-look="maska"] :is(.pk-tallyrow, .pk-ent)::before { top: 12px; }
+[data-skin="protokoll"][data-look="maska"] :is(.pk-tallyrow, .pk-ent)::after { top: 27px; }
+/* your own claim winks and smirks: the only face on the ballot that differs */
+[data-skin="protokoll"][data-look="maska"] .pk-ballot.own { --ma-munn: var(--ma-munn-lur); }
+[data-skin="protokoll"][data-look="maska"] .pk-ballot.own::before { background: var(--ma-oye-v), var(--ma-blunk), var(--ma-ansikt); }
+
+/* ---- 13: the liars crack. Took someone in: a guilty grin. Nobody bought it: a wince. Both blush. ------ */
+[data-skin="protokoll"][data-look="maska"] .pk-ent:is(.bluff, .decoy):has(.pk-vtoks) { --ma-munn: var(--ma-munn-glis); --ma-sprekk: ma-glis; }
+[data-skin="protokoll"][data-look="maska"] .pk-ent:is(.bluff, .decoy):not(:has(.pk-vtoks)) { --ma-munn: var(--ma-munn-grimase); --ma-sprekk: ma-grimase; }
+[data-skin="protokoll"][data-look="maska"] .pk-ent:is(.bluff, .decoy)::before { --ma-kinn: var(--ma-rodme); }
+/* the moment, after the verdict lands: the mouth twitches twice and sets; the blush comes up behind it */
+[data-skin="protokoll"][data-look="maska"] .pk-ent.enter:is(.bluff, .decoy)::after {
+  animation: var(--ma-sprekk) var(--ma-motion-sprekk-duration) linear var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="maska"] .pk-ent.enter:is(.bluff, .decoy)::before {
+  animation: ma-rodme var(--ma-motion-sprekk-duration) var(--ma-motion-sprekk-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes ma-glis {
+  0%, 20% { -webkit-mask-image: var(--ma-munn-rett); mask-image: var(--ma-munn-rett); }
+  21%, 40% { -webkit-mask-image: var(--ma-munn-glis); mask-image: var(--ma-munn-glis); }
+  41%, 60% { -webkit-mask-image: var(--ma-munn-rett); mask-image: var(--ma-munn-rett); }
+  61%, 100% { -webkit-mask-image: var(--ma-munn-glis); mask-image: var(--ma-munn-glis); }
+}
+@keyframes ma-grimase {
+  0%, 20% { -webkit-mask-image: var(--ma-munn-rett); mask-image: var(--ma-munn-rett); }
+  21%, 40% { -webkit-mask-image: var(--ma-munn-grimase); mask-image: var(--ma-munn-grimase); }
+  41%, 60% { -webkit-mask-image: var(--ma-munn-rett); mask-image: var(--ma-munn-rett); }
+  61%, 100% { -webkit-mask-image: var(--ma-munn-grimase); mask-image: var(--ma-munn-grimase); }
+}
+@keyframes ma-rodme { 0%, 50% { --ma-kinn: transparent; } }
+
+/* ---- 13: the truth keeps its straight face and nods once ------------------------------------------- */
+[data-skin="protokoll"][data-look="maska"] .pk-ent.truth { background: var(--pk-papir-lys); border: var(--pk-stroke-gold) solid var(--pk-blekk); }
+[data-skin="protokoll"][data-look="maska"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="maska"] .pk-ent.truth.enter {
+  animation: pk-rise var(--pk-motion-strykningen-duration) var(--pk-motion-strykningen-ease) backwards;
+}
+[data-skin="protokoll"][data-look="maska"] .pk-ent.truth.enter::before,
+[data-skin="protokoll"][data-look="maska"] .pk-ent.truth.enter::after {
+  animation: ma-nikk var(--ma-motion-nikk-duration) var(--ma-motion-nikk-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes ma-nikk { 45% { transform: translateY(var(--ma-motion-nikk-drop)); } }
+
+/* ---- 14: figures in tabular columns ------------------------------------------------------------------ */
+[data-skin="protokoll"][data-look="maska"] :is(.scoreline b, .t3-ctotal) { font-variant-numeric: tabular-nums; }
+
+/* ---- Reduced Motion: the set mouths, the blush and the still face are simply there ------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="maska"] .pk-ent.enter:is(.bluff, .decoy)::before,
+  [data-skin="protokoll"][data-look="maska"] .pk-ent.enter:is(.bluff, .decoy)::after { animation: none; }
+  [data-skin="protokoll"][data-look="maska"] .pk-ent.truth.enter::before,
+  [data-skin="protokoll"][data-look="maska"] .pk-ent.truth.enter::after { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -5444,6 +5616,7 @@ const STR = {
     skinSnakkeboble: "Snakkeboble",
     skinNapp: "Napp",
     skinHull: "Hull",
+    skinMaska: "Maska",
     verdictStruck: "Løgn", verdictCarried: "Sant", stampLie: "LØGN",
     fooled: (n) => `villedet ${n}`, foundIt: "så den",
     privateMeeting: "Lukket møte",
@@ -5658,6 +5831,7 @@ const STR = {
     skinSnakkeboble: "Speech Bubble",
     skinNapp: "Hooked",
     skinHull: "Holes",
+    skinMaska: "Straight Face",
     verdictStruck: "Lie", verdictCarried: "True", stampLie: "LIE",
     fooled: (n) => `misled ${n}`, foundIt: "saw it",
     privateMeeting: "Closed session",
@@ -7607,7 +7781,7 @@ function nextTheme(current) {
 // Pure: no DOM, no storage, so the mapping is testable without a browser.
 // Top-level names carry the lk* prefix (the standalone bundle shares one scope).
 
-const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull"];
+const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull", "maska"];
 const LK_STYLES = ["classic", "protokoll", ...LK_LOOKS];
 
 /** Any input → a style that exists. Unknown or missing means Klassisk. */
@@ -7635,7 +7809,7 @@ const lkLabelKey = (name) => {
 /** Looks whose room has been re-lit and rendered (.design/table3d/render-table3d.cjs
  *  --look <name>). A look not listed here sits in Protokoll's room; a test checks
  *  that every listed folder holds its three pictures. */
-const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull"];
+const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull", "maska"];
 
 /** Folder of the pre-rendered room (back, front, tavle-near). Each look has its own
  *  light; the kit, the cast and table3d.json stay shared in `base`. */

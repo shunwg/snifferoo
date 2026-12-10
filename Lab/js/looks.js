@@ -10,7 +10,7 @@
 // Pure: no DOM, no storage, so the mapping is testable without a browser.
 // Top-level names carry the lk* prefix (the standalone bundle shares one scope).
 
-export const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull"];
+export const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull", "maska"];
 export const LK_STYLES = ["classic", "protokoll", ...LK_LOOKS];
 
 /** Any input → a style that exists. Unknown or missing means Klassisk. */
@@ -38,7 +38,7 @@ export const lkLabelKey = (name) => {
 /** Looks whose room has been re-lit and rendered (.design/table3d/render-table3d.cjs
  *  --look <name>). A look not listed here sits in Protokoll's room; a test checks
  *  that every listed folder holds its three pictures. */
-export const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull"];
+export const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull", "maska"];
 
 /** Folder of the pre-rendered room (back, front, tavle-near). Each look has its own
  *  light; the kit, the cast and table3d.json stay shared in `base`. */
