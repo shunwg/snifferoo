@@ -691,6 +691,13 @@ function buildSkinCss() {
     L.push(`  /* type */`);
     L.push(`  --${px}-font-display: ${skin.type.display.cssStack};`);
     L.push(`  --${px}-font-body: ${skin.type.body.cssStack};`);
+    // A look may name a third face for a part only it draws (Kryssord's letters in cells): it goes
+    // under the look's own prefix, so the parent's two faces stay the only --pk-font-* there are.
+    for (const [role, spec] of Object.entries(skin.type)) {
+      if (isMeta(role) || role === "display" || role === "body" || role === "scale" || !spec.cssStack) continue;
+      if (!parent) throw new Error(`skins.${name}: an extra face (type.${role}) needs a look's own prefix`);
+      L.push(`  --${skin.meta.ownPrefix}-font-${kebab(role)}: ${spec.cssStack};`);
+    }
     for (const [k, spec] of Object.entries(skin.type.scale ?? {})) {
       if (isMeta(k)) continue;
       if (spec.size !== undefined || spec.cssClamp !== undefined) L.push(`  --${px}-type-${kebab(k)}-size: ${spec.cssClamp ?? `${spec.size}px`};`);
@@ -774,7 +781,9 @@ function buildSkinMarkdown() {
     skin.player.forEach((hex, i) =>
       L.push(`| ${i + 1} | ${skin._playerNames?.[i] ?? ""} | \`${hex}\` | ${(skin.partition ?? parent?.partition)?.[i] ?? ""} |`));
     L.push("");
-    L.push(`Display: **${skin.type.display.family}** — ${skin.type.display.rule} Body: **${skin.type.body.family}** — ${skin.type.body.rule}`);
+    L.push(`Display: **${skin.type.display.family}** — ${skin.type.display.rule} Body: **${skin.type.body.family}** — ${skin.type.body.rule}`
+      + Object.entries(skin.type).filter(([r, v]) => !isMeta(r) && !["display", "body", "scale"].includes(r) && v.cssStack)
+        .map(([r, v]) => ` ${r[0].toUpperCase()}${r.slice(1)} (\`--${skin.meta.ownPrefix}-font-${kebab(r)}\`): **${v.family}** — ${v.rule}`).join(""));
     L.push("");
     if (skin.type.scale) {
       L.push("| Role | Size | Family |");

@@ -49,6 +49,11 @@ LOOKS = {
    ("Svarthvitt Display", "normal", "100 900", "HankenGrotesk-normal-var.woff2", {"wght":800}),
    ("Hanken Grotesk", "normal", "400", "HankenGrotesk-normal-var.woff2", {"wght":400}),
    ("Hanken Grotesk", "normal", "700", "HankenGrotesk-normal-var.woff2", {"wght":700})]),
+ "kryssord": ("IBM Plex Sans Condensed SemiBold, served as 'Kryssord Display' for any weight so Protokoll's weight-400 display rules get the 600 cut; IBM Plex Sans Condensed 400/700 (clues and interface); IBM Plex Mono SemiBold (one letter per square, the only monospace in the look)", [
+   ("Kryssord Display", "normal", "100 900", "IBMPlexSansCondensed-normal-600.woff2", {}),
+   ("IBM Plex Sans Condensed", "normal", "400", "IBMPlexSansCondensed-normal-400.woff2", {}),
+   ("IBM Plex Sans Condensed", "normal", "700", "IBMPlexSansCondensed-normal-700.woff2", {}),
+   ("IBM Plex Mono", "normal", "100 900", "IBMPlexMono-normal-600.woff2", {})]),
 }
 for look, (desc, faces) in LOOKS.items():
     if ONLY and look not in ONLY: continue

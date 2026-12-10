@@ -1073,3 +1073,104 @@ Non-text: gull on papir measures 1.00:1, so every gold surface on paper carries 
 | Beat | Values | Note |
 |---|---|---|
 | `snap` | duration 80ms, ease steps(1, end) | The truth's frame snaps from the grey zone to solid black, flashing inverted for one 80 ms beat (13) |
+
+## Look: Kryssord / Crossword (`skins.kryssord`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="kryssord"]`; switched by `?skin=kryssord` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--kr-`. Source: .design/looks/spec.md §Kryssord.
+
+> A crossword turned inside out: the answer is printed in the squares and every player writes the clue. The word sits one letter per square, the definitions are clue cells, and on the reveal the solver's ballpoint rings the right one.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#F7F5EE` | Page ground: newsprint |
+| `--pk-papir-lys` | `#FFFFFF` | Answer cells, entries, inputs |
+| `--pk-papir-linje` | `#D9D5C9` | Rules, sunken fills, disabled plates |
+| `--pk-blekk` | `#111111` | Print: text, the grid, outlines |
+| `--pk-blekk2` | `#4F4C45` | Secondary text |
+| `--pk-eik` | `#111111` | The black squares: home ground, secret card, handover |
+| `--pk-eik2` | `#2A2A2A` | Raised surface on eik |
+| `--pk-eik-dempet` | `#B9B5AB` | Secondary text on eik |
+| `--pk-gull` | `#FFE14A` | The clue colour at full strength: the accent on eik and the shields' partitions (on paper the main button is the ballpoint, redrawn in look-kryssord.css) |
+| `--pk-gull-hover` | `#FFE873` | Accent hover |
+| `--pk-gull-trykk` | `#F5D21C` | Accent pressed |
+| `--pk-gull-lys` | `#FFF4B8` | Holder band when it is you, the board's leader |
+| `--pk-segl` | `#1F3FB4` | The truth: the solver's ballpoint |
+| `--pk-segl-lys` | `#EBEEFA` | Truth row: the faintest wash of the pen |
+| `--pk-asur` | `#111111` | Game master, GM decoy, focus ring: print black, the constructor's own hand |
+| `--pk-paa-gull` | `#111111` | Text on gull |
+| `--pk-paa-eik` | `#FFFFFF` | Text on eik |
+| `--kr-rute` | `#FFFFFF` | An answer square: one letter of the word |
+| `--kr-gitter` | `#111111` | The grid between the squares |
+| `--kr-ledetekst` | `#FFF4B8` | A clue cell: every definition on 11 and 13 sits in one |
+| `--kr-penn` | `#1F3FB4` | The ballpoint: the main button on paper, the ring around the truth, the selected clue |
+| `--kr-penn-blekk` | `#FFFFFF` | Text on penn |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | Blå | `#1E4FA0` | helt |
+| 2 | Rød | `#C2261F` | kløvd |
+| 3 | Grønn | `#1B7340` | delt |
+| 4 | Fiolett | `#6A3D9A` | skrådelt |
+| 5 | Rust | `#A84E00` | skråkløvd |
+| 6 | Svart | `#222222` | kvadrert |
+| 7 | Petrol | `#00707A` | sparre |
+| 8 | Magenta | `#B0186E` | ginnet |
+
+Display: **IBM Plex Sans Condensed** — Titles in the 600 cut: a puzzle page's headings, condensed so they never crowd the grid. Body: **IBM Plex Sans Condensed** — Clues and interface; 400 and 700. Celle (`--kr-font-celle`): **IBM Plex Mono** — Only the letters in squares (the word, the room code): monospace because each letter must fill exactly one cell. Nowhere else.
+
+Radius: plate 0 px · button 0 px · chip 0 px. Stroke: hair 2 px · gold 2 px.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#111111` | `gull` `#FFE14A` | 14.50 | 4.5 | ✓ |
+| `paaGull` `#111111` | `gullHover` `#FFE873` | 15.32 | 4.5 | ✓ |
+| `paaGull` `#111111` | `gullTrykk` `#F5D21C` | 12.69 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik` `#111111` | 18.88 | 4.5 | ✓ |
+| `paaEik` `#FFFFFF` | `eik2` `#2A2A2A` | 14.35 | 4.5 | ✓ |
+| `eikDempet` `#B9B5AB` | `eik` `#111111` | 9.23 | 4.5 | ✓ |
+| `eikDempet` `#B9B5AB` | `eik2` `#2A2A2A` | 7.01 | 4.5 | ✓ |
+| `gull` `#FFE14A` | `eik` `#111111` | 14.50 | 4.5 | ✓ |
+| `blekk` `#111111` | `papir` `#F7F5EE` | 17.31 | 4.5 | ✓ |
+| `blekk` `#111111` | `papirLys` `#FFFFFF` | 18.88 | 4.5 | ✓ |
+| `blekk` `#111111` | `papirLinje` `#D9D5C9` | 12.87 | 4.5 | ✓ |
+| `blekk` `#111111` | `gullLys` `#FFF4B8` | 16.98 | 4.5 | ✓ |
+| `blekk` `#111111` | `seglLys` `#EBEEFA` | 16.31 | 4.5 | ✓ |
+| `blekk2` `#4F4C45` | `papir` `#F7F5EE` | 7.85 | 4.5 | ✓ |
+| `blekk2` `#4F4C45` | `papirLys` `#FFFFFF` | 8.56 | 4.5 | ✓ |
+| `blekk2` `#4F4C45` | `gullLys` `#FFF4B8` | 7.70 | 4.5 | ✓ |
+| `segl` `#1F3FB4` | `papir` `#F7F5EE` | 7.93 | 4.5 | ✓ |
+| `segl` `#1F3FB4` | `papirLys` `#FFFFFF` | 8.65 | 4.5 | ✓ |
+| `segl` `#1F3FB4` | `seglLys` `#EBEEFA` | 7.47 | 4.5 | ✓ |
+| `segl` `#1F3FB4` | `gullLys` `#FFF4B8` | 7.78 | 4.5 | ✓ |
+| `asur` `#111111` | `papir` `#F7F5EE` | 17.31 | 4.5 | ✓ |
+| `asur` `#111111` | `papirLys` `#FFFFFF` | 18.88 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player1` `#1E4FA0` | 7.83 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player2` `#C2261F` | 5.85 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player3` `#1B7340` | 5.88 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player4` `#6A3D9A` | 7.64 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player5` `#A84E00` | 5.59 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player6` `#222222` | 15.91 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player7` `#00707A` | 5.84 | 4.5 | ✓ |
+| `papirLys` `#FFFFFF` | `player8` `#B0186E` | 6.56 | 4.5 | ✓ |
+| `gitter` `#111111` | `papir` `#F7F5EE` | 17.31 | 3 | ✓ |
+| `gitter` `#111111` | `rute` `#FFFFFF` | 18.88 | 4.5 | ✓ |
+| `gitter` `#111111` | `ledetekst` `#FFF4B8` | 16.98 | 4.5 | ✓ |
+| `blekk` `#111111` | `ledetekst` `#FFF4B8` | 16.98 | 4.5 | ✓ |
+| `blekk2` `#4F4C45` | `ledetekst` `#FFF4B8` | 7.70 | 4.5 | ✓ |
+| `penn` `#1F3FB4` | `papir` `#F7F5EE` | 7.93 | 4.5 | ✓ |
+| `penn` `#1F3FB4` | `rute` `#FFFFFF` | 8.65 | 4.5 | ✓ |
+| `penn` `#1F3FB4` | `ledetekst` `#FFF4B8` | 7.78 | 4.5 | ✓ |
+| `pennBlekk` `#FFFFFF` | `penn` `#1F3FB4` | 8.65 | 4.5 | ✓ |
+
+Non-text: gull on papir measures 1.19:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Two beats, both in the solver's hand. The word fills in one square at a time when you write (09), and the ballpoint rings the truth when it lands (13). Reduced Motion: the letters and the ring are simply there.
+
+| Beat | Values | Note |
+|---|---|---|
+| `fyll` | duration 70ms, ease linear | Per letter: the word fills its squares one at a time, steps(var(--len)) over --len × 70 ms (09) |
+| `ring` | duration 560ms, ease cubic-bezier(0.3, 0.1, 0.2, 1) | The ballpoint draws its loop around the truth, quick to start and slowing to close, after the truth has risen (13) |

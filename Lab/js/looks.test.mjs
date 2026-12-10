@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 9);
+  assert.equal(LK_STYLES.length, 10);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -46,6 +46,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinUtslag, "Needle");
   assert.equal(STR.nb.skinSvarthvitt, "Svart på hvitt");
   assert.equal(STR.en.skinSvarthvitt, "Black & White");
+  assert.equal(STR.nb.skinKryssord, "Kryssord");
+  assert.equal(STR.en.skinKryssord, "Crossword");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -120,7 +122,10 @@ test("each look's faces are vendored, linked, bundled, and named by its type sta
     const f = `look-${n}-fonts.css`;
     assert.match(INDEX, new RegExp(`href="vendor/${f}"`), `index.html links ${f}`);
     assert.match(BUILD, new RegExp(`"${f}"`), `build-standalone inlines ${f}`);
-    for (const role of ["display", "body"]) {
+    // display and body, and any third face a look names for a part only it draws (Kryssord's letters in cells)
+    const roles = Object.entries(TOKENS.skins[n].type).filter(([k, v]) => !k.startsWith("_") && v?.cssStack).map(([k]) => k);
+    assert.ok(roles.includes("display") && roles.includes("body"), `${n} names a display and a body face`);
+    for (const role of roles) {
       const first = TOKENS.skins[n].type[role].cssStack.match(/^'([^']+)'/)?.[1];
       assert.ok(faces.has(first), `${n} ${role}: '${first}' has no @font-face, so it would fall back offline`);
     }
@@ -329,4 +334,48 @@ test("every rendering of the word (and the room code) carries --len, counted by 
   assert.equal(wordLen("dvergmål"), 8);
   assert.equal(wordLen("ærefrykt"), 8);
   assert.equal(wordLen(undefined), 0);
+});
+
+test("Kryssord: the word in answer squares, every definition in the same clue cell, the ballpoint rings only the truth", () => {
+  const sk = TOKENS.skins.kryssord;
+  assert.equal(sk.meta.ownPrefix, "kr");
+  // a third face, under the look's own prefix only: monospace, so each letter fills exactly one square
+  assert.match(sk.type.celle.cssStack, /^'IBM Plex Mono'.*monospace$/);
+  assert.match(TOKENS_CSS, /--kr-font-celle: 'IBM Plex Mono'/);
+  assert.doesNotMatch(TOKENS_CSS, /--pk-font-celle/, "the parent's faces stay display and body");
+  const css = readFileSync(lookCss("kryssord"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }));
+  const bare = (s) => s.replace(/\[data-[^\]]+\]\s*/g, "");
+  // the squares: sized from --len and the card, letters spaced to one per square, never wrapping
+  const squares = rules.find((r) => r.sels.some((s) => bare(s) === ":is(.word, .wordchip .w)"));
+  assert.match(squares.body, /--kr-c: min\(var\(--kr-c-max, [\d.]+rem\), \(100cqi - 2px\) \/ var\(--len, 8\)\)/);
+  assert.match(squares.body, /width: calc\(var\(--len, 8\) \* var\(--kr-c\) \+ 2px\)/);
+  assert.match(squares.body, /letter-spacing: calc\(var\(--kr-c\) - 0\.6em\) !important/, "Plex Mono's advance is 0.6 em");
+  assert.match(squares.body, /white-space: nowrap/);
+  // monospace only where a letter or a figure sits in a square
+  for (const r of rules.filter((x) => /--kr-font-celle/.test(x.body))) for (const s of r.sels) {
+    assert.match(bare(s), /^(:is\(\.word, \.wordchip \.w\)|\.scoreline b|\.t3-ctotal)$/, `monospace outside a square: ${s}`);
+  }
+  // 09: the letters fill in one square per step, only on the writing screen (the card that holds the notebook)
+  const fill = rules.find((r) => /kr-fyll/.test(r.body));
+  assert.ok(fill.sels.every((s) => /\.card:has\(> \.ts-sketchwrap\) \.word::after$/.test(s)));
+  assert.match(fill.body, /steps\(var\(--len, 8\), end\)/);
+  // 11: a ballot rule leans on the row, the voter's own cross and their own slip, never on the answer
+  for (const r of rules) for (const s of r.sels.filter((x) => x.includes("pk-ballot"))) {
+    const rest = bare(s).replace(/\.pk-ballot|:not\(\.own\)|\.own|\.sel|:hover|::after|\.pk-box|\.mk-kryss|:is\(\.letter, \.pk-ballot-txt\)|\s/g, "");
+    assert.equal(rest, "", `ballot selector leans on more than the row: ${s}`);
+    assert.doesNotMatch(r.body, /segl|kr-sweep|mask/, `a ballot rule carries the truth's mark: ${s}`);
+  }
+  // every definition gets the same clue cell and the same arrow, on 11 and on 13
+  const cell = rules.find((r) => r.sels.some((s) => bare(s) === ".pk-ballot") && r.sels.some((s) => bare(s) === ".pk-ent"));
+  assert.match(cell.body, /background: var\(--kr-ledetekst\)/);
+  // 13: the ring (a mask swept by --kr-sweep) is drawn only around the truth
+  for (const r of rules.filter((x) => /kr-ring|mask:/.test(x.body))) for (const s of r.sels) {
+    assert.match(s, /\.pk-ent\.truth(\.enter)?::(before|after)$/, `the ring outside the truth: ${s}`);
+  }
+  assert.match(css, /@property --kr-sweep \{ syntax: '<percentage>'; inherits: false; initial-value: 100%; \}/, "a ring that never animates is whole");
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /\.ts-sketchwrap\) \.word::after \{ display: none; \}/, "Reduced Motion: the letters are simply there");
+  assert.match(rm, /\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the ring is simply there");
 });

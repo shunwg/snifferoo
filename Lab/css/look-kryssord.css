@@ -1,0 +1,134 @@
+/* look-kryssord.css — Kryssord / Crossword, a look on Protokoll's structure (.design/looks/spec.md §Kryssord).
+ *
+ * Crosswords are Norway's paper word game, and Lurendreier is one turned inside out: the answer is printed in the
+ * squares and every player writes the clue. So the word sits in a row of answer squares, one letter in each, set
+ * in monospace because only a monospace face puts every letter in a cell of the same width. The definitions are
+ * clue cells: pale yellow, ruled in print black, each with the small arrow that points a clue at its answer. On
+ * the reveal the solver's ballpoint rings the one that is right. Everything else is newsprint, print black, and
+ * the black squares (home, the handover, the secret card), where nothing is written.
+ * The room is the same render on newsprint with a grid on the table top (looks/kryssord.js).
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="kryssord"]; Protokoll's own rules still apply
+ *   underneath, with this look's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --kr-*.
+ * - The answer squares take their size from --len (ui.js puts the word's length in code points on every
+ *   rendering of it) and from the width of their card, so the longest word in either deck fits a 360 px phone.
+ * - The ballot (11) shows every definition in the same clue cell; only the reveal (13) knows which is true.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+@property --kr-sweep { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+
+/* ---- the main button: the ballpoint on paper; on a black square it is the clue colour -------- */
+[data-skin="protokoll"][data-look="kryssord"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="kryssord"] .btn.gm:not(:disabled) {
+  background: var(--kr-penn); color: var(--kr-penn-blekk); border: var(--pk-stroke-gold) solid var(--kr-penn);
+}
+[data-skin="protokoll"][data-look="kryssord"] :is(body[data-pk-screen="HOME"], .handover, .card.secret) .btn:not(.secondary):not(.modebtn):not(:disabled) {
+  background: var(--pk-gull); color: var(--pk-paa-gull); border-color: var(--pk-gull);
+}
+
+/* ---- the answer squares: the word (07, 09, 10), the chip (11, 13) and the room code (20, 22) -- */
+[data-skin="protokoll"][data-look="kryssord"] .card:has(> .word),
+[data-skin="protokoll"][data-look="kryssord"] .wordchip { container-type: inline-size; }
+/* the label over a row of squares takes its own line, so the row can follow the card's alignment */
+[data-skin="protokoll"][data-look="kryssord"] .card > .eyebrow:has(+ .word) { display: flex; margin-bottom: 10px; }
+[data-skin="protokoll"][data-look="kryssord"] :is(.word, .wordchip .w) {
+  /* one square: the card's width shared by the letters, never wider than --kr-c-max */
+  --kr-c: min(var(--kr-c-max, 2.875rem), (100cqi - 2px) / var(--len, 8));
+  position: relative; display: inline-block; vertical-align: top; overflow: clip;
+  width: calc(var(--len, 8) * var(--kr-c) + 2px);
+  border-block: 2px solid var(--kr-gitter);
+  background: linear-gradient(90deg, var(--kr-gitter) 2px, transparent 0) 0 0 / var(--kr-c) 100% repeat-x, var(--kr-rute);
+  font-family: var(--kr-font-celle); font-weight: 600; color: var(--pk-blekk);
+  font-size: calc(var(--kr-c) * 0.64) !important;
+  line-height: var(--kr-c);
+  /* a monospace letter is 0.6 em wide: the rest of the square goes between letters, half of it before the first */
+  letter-spacing: calc(var(--kr-c) - 0.6em) !important;
+  padding: 0 0 0 calc((var(--kr-c) - 0.6em) / 2 + 1px);
+  text-transform: uppercase; white-space: nowrap; text-wrap: nowrap; text-align: start;
+  word-break: normal; overflow-wrap: normal;
+}
+[data-skin="protokoll"][data-look="kryssord"] .wordchip .w { --kr-c-max: 1.875rem; display: block; margin-top: 6px; }
+[data-skin="protokoll"][data-look="kryssord"] .wordchip { border-bottom: 0; }
+/* 09: the notebook keeps its corner; the squares sit under it at the card's full width */
+[data-skin="protokoll"][data-look="kryssord"] .card:has(> .ts-sketchwrap) .word { --kr-c-max: 2.5rem; display: block; clear: both; margin-top: 4px; }
+
+/* 09: the letters fill in one square at a time — an empty row of squares slides off the word in --len steps */
+[data-skin="protokoll"][data-look="kryssord"] .card:has(> .ts-sketchwrap) .word::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--kr-gitter) 2px, transparent 0) 0 0 / var(--kr-c) 100% repeat-x, var(--kr-rute);
+  transform: translateX(calc(var(--len, 8) * var(--kr-c)));
+  animation: kr-fyll calc(var(--len, 8) * var(--kr-motion-fyll-duration)) steps(var(--len, 8), end) var(--kr-motion-fyll-duration) backwards;
+}
+@keyframes kr-fyll { from { transform: translateX(0); } }
+
+/* ---- 11: every definition is the same clue cell, its arrow pointing at the answer ----------- */
+[data-skin="protokoll"][data-look="kryssord"] .pk-ballot,
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent {
+  position: relative; background: var(--kr-ledetekst); border: var(--pk-stroke-hair) solid var(--kr-gitter);
+}
+[data-skin="protokoll"][data-look="kryssord"] .pk-ballot:not(.own)::after,
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent::after {
+  content: ""; position: absolute; right: -1px; top: 50%; width: 8px; height: 12px; margin-top: -6px; pointer-events: none;
+  background: var(--kr-gitter); clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+[data-skin="protokoll"][data-look="kryssord"] .pk-ballot:hover:not(.own) { border-color: var(--kr-gitter); }
+/* the voter's own pick: the ballpoint's cross in the square, the cell outlined in the same pen */
+[data-skin="protokoll"][data-look="kryssord"] .pk-ballot.sel:not(.own) {
+  background: var(--kr-ledetekst); border-color: var(--kr-penn); box-shadow: inset 0 0 0 2px var(--kr-penn);
+}
+[data-skin="protokoll"][data-look="kryssord"] .pk-ballot.sel .pk-box .mk-kryss { color: var(--kr-penn); }
+[data-skin="protokoll"][data-look="kryssord"] .pk-box { background: var(--kr-rute); border-color: var(--kr-gitter); }
+/* your own definition: a black square, where nothing is written */
+[data-skin="protokoll"][data-look="kryssord"] .pk-ballot.own { background: var(--pk-eik); border: var(--pk-stroke-hair) solid var(--pk-eik); }
+[data-skin="protokoll"][data-look="kryssord"] .pk-ballot.own .pk-box { border-color: var(--pk-eik-dempet); }
+[data-skin="protokoll"][data-look="kryssord"] .pk-ballot.own :is(.letter, .pk-ballot-txt) { color: var(--pk-eik-dempet); }
+
+/* ---- 13: the lies stay plain clue cells; the ballpoint rings the truth ---------------------- */
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent-txt { color: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth { background: var(--kr-ledetekst); border: var(--pk-stroke-hair) solid var(--kr-gitter); padding-right: 14px; }
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth .pk-bar i { background: var(--kr-penn); }
+/* the ring: one loose loop drawn a little past the cell, then a short second pass where the pen closes it */
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth::before {
+  content: ""; position: absolute; inset: -11px -8px -10px -10px; pointer-events: none;
+  border: 3px solid var(--kr-penn); border-width: 2px 3px 3px 2px;
+  border-radius: 44px 54px 48px 40px / 52px 44px 56px 46px;
+  transform: rotate(-0.8deg);
+  mask: conic-gradient(from 290deg, var(--kr-penn) var(--kr-sweep), transparent 0);
+}
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth::after {
+  inset: -15px 38% auto -13px; width: auto; height: 56px; margin: 0;
+  background: none; clip-path: none;
+  border: 2px solid var(--kr-penn); border-color: var(--kr-penn) transparent transparent var(--kr-penn);
+  border-radius: 46px 0 0 0 / 54px 0 0 0;
+  transform: rotate(0.9deg);
+  mask: linear-gradient(90deg, var(--kr-penn) var(--kr-sweep), transparent 0);
+}
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth.enter::before {
+  animation: kr-ring var(--kr-motion-ring-duration) var(--kr-motion-ring-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth.enter::after {
+  animation: kr-ring calc(var(--kr-motion-ring-duration) / 3) var(--kr-motion-ring-ease)
+    calc(var(--pk-motion-strykningen-duration) + var(--kr-motion-ring-duration)) backwards;
+}
+@keyframes kr-ring { from { --kr-sweep: 0%; } to { --kr-sweep: 100%; } }
+[data-skin="protokoll"][data-look="kryssord"] .pk-verdict.truth { color: var(--kr-penn); }
+
+/* ---- 14: the board ruled like a grid, totals in squares ---------------------------------- */
+[data-skin="protokoll"][data-look="kryssord"] .scoreline { border-bottom: var(--pk-stroke-hair) solid var(--kr-gitter); }
+[data-skin="protokoll"][data-look="kryssord"] .scoreline b {
+  font-family: var(--kr-font-celle); font-variant-numeric: tabular-nums;
+  min-width: 2.4em; text-align: center; border: var(--pk-stroke-hair) solid var(--kr-gitter); background: var(--kr-rute);
+}
+[data-skin="protokoll"][data-look="kryssord"] .standings .scoreline.win { background: var(--kr-ledetekst); }
+[data-skin="protokoll"][data-look="kryssord"] :is(.t3-table, .t3-board) { border: var(--pk-stroke-hair) solid var(--kr-gitter); }
+[data-skin="protokoll"][data-look="kryssord"] .t3-ctotal { font-family: var(--kr-font-celle); font-variant-numeric: tabular-nums; }
+
+/* ---- Reduced Motion: the letters and the ring are simply there ---------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="kryssord"] .card:has(> .ts-sketchwrap) .word::after { display: none; }
+  [data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth.enter::before,
+  [data-skin="protokoll"][data-look="kryssord"] .pk-ent.truth.enter::after { animation: none; }
+}

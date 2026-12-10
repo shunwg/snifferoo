@@ -664,6 +664,58 @@
   --sh-motion-snap-ease: steps(1, end);
 }
 
+/* ---- look: kryssord — opt-in, applied by <html data-skin="protokoll" data-look="kryssord">. .design/looks/spec.md §Kryssord ---- */
+:root[data-skin="protokoll"][data-look="kryssord"] {
+  /* palette */
+  --pk-papir: #F7F5EE;
+  --pk-papir-lys: #FFFFFF;
+  --pk-papir-linje: #D9D5C9;
+  --pk-blekk: #111111;
+  --pk-blekk2: #4F4C45;
+  --pk-eik: #111111;
+  --pk-eik2: #2A2A2A;
+  --pk-eik-dempet: #B9B5AB;
+  --pk-gull: #FFE14A;
+  --pk-gull-hover: #FFE873;
+  --pk-gull-trykk: #F5D21C;
+  --pk-gull-lys: #FFF4B8;
+  --pk-segl: #1F3FB4;
+  --pk-segl-lys: #EBEEFA;
+  --pk-asur: #111111;
+  --pk-paa-gull: #111111;
+  --pk-paa-eik: #FFFFFF;
+  /* own — the look's signature parts */
+  --kr-rute: #FFFFFF;
+  --kr-gitter: #111111;
+  --kr-ledetekst: #FFF4B8;
+  --kr-penn: #1F3FB4;
+  --kr-penn-blekk: #FFFFFF;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #1E4FA0;
+  --color-player-2: #C2261F;
+  --color-player-3: #1B7340;
+  --color-player-4: #6A3D9A;
+  --color-player-5: #A84E00;
+  --color-player-6: #222222;
+  --color-player-7: #00707A;
+  --color-player-8: #B0186E;
+  /* type */
+  --pk-font-display: 'Kryssord Display', 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+  --pk-font-body: 'IBM Plex Sans Condensed', 'Arial Narrow', Arial, sans-serif;
+  --kr-font-celle: 'IBM Plex Mono', 'Courier New', monospace;
+  /* radius + stroke */
+  --pk-radius-plate: 0px;
+  --pk-radius-button: 0px;
+  --pk-radius-chip: 0px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --kr-motion-fyll-duration: 70ms;
+  --kr-motion-fyll-ease: linear;
+  --kr-motion-ring-duration: 560ms;
+  --kr-motion-ring-ease: cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -702,4 +754,8 @@
   --swatch-svarthvitt-2: #000000;
   --swatch-svarthvitt-3: #FFFFFF;
   --swatch-svarthvitt-font: 'Svarthvitt Display', 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --swatch-kryssord-1: #FFF4B8;
+  --swatch-kryssord-2: #111111;
+  --swatch-kryssord-3: #1F3FB4;
+  --swatch-kryssord-font: 'Kryssord Display', 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
 }
