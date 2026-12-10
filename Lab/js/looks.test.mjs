@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 12);
+  assert.equal(LK_STYLES.length, 13);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -52,6 +52,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinSnakkeboble, "Speech Bubble");
   assert.equal(STR.nb.skinNapp, "Napp");
   assert.equal(STR.en.skinNapp, "Hooked");
+  assert.equal(STR.nb.skinHull, "Hull");
+  assert.equal(STR.en.skinHull, "Holes");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -482,4 +484,65 @@ test("Napp: every claim under the same water; only a revealed lie has a float, o
   assert.match(rm, /VOTEWAIT"\]\) \.topbar::after \{ animation: none; \}/, "Reduced Motion: a still waterline");
   assert.match(rm, /:has\(\.pk-vtoks\)::after \{ animation: none; \}/, "Reduced Motion: the float is simply dipped");
   assert.match(rm, /\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the truth is simply surfaced");
+});
+
+test("Hull: every claim the same solid card; only a revealed lie is punched, its holes clear of text; only the truth is cobalt", () => {
+  const sk = TOKENS.skins.hull;
+  assert.equal(sk.meta.ownPrefix, "hu");
+  // no new face: Protokoll's own Gloock and the bundled Atkinson, so the bundle gains no font
+  assert.match(sk.type.display.cssStack, /^'Gloock'/);
+  assert.match(sk.type.body.cssStack, /^'Atkinson Hyperlegible'/);
+  assert.ok(!existsSync(new URL("../vendor/look-hull-fonts.css", import.meta.url)), "Hull ships no font file");
+  const css = readFileSync(lookCss("hull"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }));
+  const bare = (s) => s.replace(/\[data-[^\]]+\]\s*/g, "");
+  const PUNCH = /mask|--hu-hull|--hu-r\d|hu-r\d |hu-skive|--hu-x\d|--hu-o\b/;
+  // 11: a ballot rule leans on the row, the voter's own pick and their own slip; never a hole, a disc or cobalt
+  for (const r of rules) for (const s of r.sels.filter((x) => x.includes("pk-ballot"))) {
+    assert.doesNotMatch(s, /nth-|first-|last-|only-/, `a ballot varies by position: ${s}`);
+    const rest = bare(s).replace(/\.pk-ballot|:not\(\.own\)|\.own|\.sel|:hover|:is\(\.letter, \.pk-ballot-txt\)|\.pk-box|\s/g, "");
+    assert.equal(rest, "", `ballot selector leans on more than the row: ${s}`);
+    assert.doesNotMatch(r.body, PUNCH, `a ballot rule carries the punch: ${s}`);
+    assert.doesNotMatch(r.body, /kobolt|segl/, `a ballot rule carries the truth's cobalt: ${s}`);
+  }
+  const card = rules.find((r) => r.sels.some((s) => bare(s) === ".pk-ballot:not(.own)"));
+  assert.match(card.body, /background: var\(--hu-kort\)/, "every claim the same solid card");
+  const own = rules.find((r) => r.sels.some((s) => bare(s) === ".pk-ballot.own"));
+  assert.match(own.body, /background: transparent; border: var\(--pk-stroke-gold\) solid var\(--pk-blekk\)/, "your own is hollow");
+  // 13: holes, their shadow and the discs exist only on a revealed lie or the game master's fake
+  const punch = rules.filter((r) => PUNCH.test(r.body));
+  assert.ok(punch.length >= 6, "the card's mask, the shadow, the three discs and their motion");
+  const LIE = /^\.pk-ent(\.enter)?(:is\(\.bluff, \.decoy\)|\.decoy)(::(before|after)| (\.pk-ltr|\.pk-ent-body|:is\(\.pk-ltr, \.pk-ent-body\))::(before|after))?$/;
+  for (const r of punch) for (const s of r.sels) assert.match(bare(s), LIE, `a hole or a disc outside a lie: ${s}`);
+  assert.match(css, /-webkit-mask-composite: source-in;/);
+  assert.match(css, /mask-composite: intersect;/);
+  // a hole that is never sized is no hole, and a truth that never animates is full
+  for (const k of [1, 2, 3]) assert.match(css, new RegExp(`@property --hu-r${k} \\{ syntax: '<length>'; inherits: false; initial-value: 0px; \\}`));
+  assert.match(css, /@property --hu-fyll \{ syntax: '<percentage>'; inherits: false; initial-value: 100%; \}/);
+  // the holes never cut a word: each lies inside the right margin the lie keeps clear, with room to spare
+  const lie = rules.find((r) => r.sels.some((s) => bare(s) === ".pk-ent:is(.bluff, .decoy)") && /padding-right/.test(r.body));
+  const pad = +lie.body.match(/padding-right: (\d+)px/)[1];
+  const geo = rules.find((r) => /--hu-x1:/.test(r.body)).body;
+  const hole = rules.find((r) => /--hu-r1: \d/.test(r.body)).body;
+  const decoyO = +css.match(/\.pk-ent\.decoy \{ --hu-o: (\d+)px; \}/)[1];
+  for (const k of [1, 2, 3]) {
+    const x = +geo.match(new RegExp(`--hu-x${k}: (\\d+)px`))[1], y = +geo.match(new RegExp(`--hu-y${k}: (\\d+)px`))[1];
+    const rad = +hole.match(new RegExp(`--hu-r${k}: (\\d+)px`))[1];
+    assert.ok(decoyO + x + rad + 4 <= pad, `hole ${k} reaches into the text: ${decoyO + x + rad} of ${pad}px`);
+    assert.ok(x - rad >= 6 && y - rad >= 6, `hole ${k} breaks the card's edge`);
+    // its disc is the size of its hole, centred on it
+    const disc = rules.find((r) => new RegExp(`var\\(--hu-x${k}\\) - ${rad}px\\)`).test(r.body));
+    assert.ok(disc && new RegExp(`width: ${rad * 2}px; height: ${rad * 2}px`).test(disc.body), `disc ${k} is not its hole's size`);
+  }
+  // cobalt is the truth's alone, and a running-out clock or the goal line does not borrow it
+  for (const r of rules.filter((x) => /--hu-kobolt/.test(x.body))) for (const s of r.sels) assert.equal(bare(s), ".pk-ent.truth", `cobalt outside the truth: ${s}`);
+  assert.doesNotMatch(css, /--pk-segl\b/);
+  assert.match(css, /\.clocknum\.urgent \{ color: var\(--pk-blekk\); \}/);
+  assert.match(css, /\.t3-goaltxt \{ fill: var\(--pk-blekk\); \}/);
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+  // the fill runs only on the arriving truth, after Protokoll's rise
+  for (const r of rules.filter((x) => /hu-fyll /.test(x.body))) for (const s of r.sels) assert.equal(bare(s), ".pk-ent.truth.enter");
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\) :is\(\.pk-ltr, \.pk-ent-body\)::after \{ animation: none; \}/, "Reduced Motion: the holes are simply open");
+  assert.match(rm, /\.pk-ent\.truth\.enter \{ animation: none; \}/, "Reduced Motion: the truth is simply cobalt");
 });

@@ -938,6 +938,60 @@
   --na-motion-bolge-ease: linear;
 }
 
+/* ---- look: hull — opt-in, applied by <html data-skin="protokoll" data-look="hull">. .design/looks/spec.md §Hull ---- */
+:root[data-skin="protokoll"][data-look="hull"] {
+  /* palette */
+  --pk-papir: #F1EEE7;
+  --pk-papir-lys: #FAF8F3;
+  --pk-papir-linje: #D6D1C6;
+  --pk-blekk: #151515;
+  --pk-blekk2: #4A4741;
+  --pk-eik: #151515;
+  --pk-eik2: #262626;
+  --pk-eik-dempet: #A8A398;
+  --pk-gull: #F1EEE7;
+  --pk-gull-hover: #E2DDD2;
+  --pk-gull-trykk: #D3CDC0;
+  --pk-gull-lys: #E2DCCF;
+  --pk-segl: #2346C8;
+  --pk-segl-lys: #DFE5F7;
+  --pk-asur: #151515;
+  --pk-paa-gull: #151515;
+  --pk-paa-eik: #F1EEE7;
+  /* own — the look's signature parts */
+  --hu-kort: #151515;
+  --hu-bein: #F1EEE7;
+  --hu-bein-dempet: #B9B3A6;
+  --hu-kort-kant: #6B675F;
+  --hu-kobolt: #2346C8;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #B42B22;
+  --color-player-2: #2D7A3E;
+  --color-player-3: #7B3FA0;
+  --color-player-4: #8F5B00;
+  --color-player-5: #0F6E77;
+  --color-player-6: #A3266A;
+  --color-player-7: #5F6B14;
+  --color-player-8: #4F5B66;
+  /* type */
+  --pk-font-display: 'Gloock', Georgia, 'Times New Roman', serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 3px;
+  --pk-radius-button: 3px;
+  --pk-radius-chip: 999px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --hu-motion-hull-duration: 170ms;
+  --hu-motion-hull-ease: cubic-bezier(0.3, 1.9, 0.5, 1);
+  --hu-motion-hull-stagger: 140ms;
+  --hu-motion-skive-duration: 520ms;
+  --hu-motion-skive-ease: cubic-bezier(0.55, 0, 0.9, 0.45);
+  --hu-motion-fyll-duration: 280ms;
+  --hu-motion-fyll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -988,6 +1042,10 @@
   --swatch-napp-2: #0D2B3E;
   --swatch-napp-3: #D2302A;
   --swatch-napp-font: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --swatch-hull-1: #F1EEE7;
+  --swatch-hull-2: #151515;
+  --swatch-hull-3: #2346C8;
+  --swatch-hull-font: 'Gloock', Georgia, 'Times New Roman', serif;
 }
 
 /* base.css */
@@ -4316,6 +4374,169 @@ html, body { overscroll-behavior-y: contain; }
   [data-skin="protokoll"][data-look="napp"] .pk-ent.truth.enter::after { animation: none; }
 }
 
+/* look-hull.css */
+/* look-hull.css — Hull / Holes, a look on Protokoll's structure (.design/looks/spec.md §Hull).
+ *
+ * A lie is full of holes; the truth is whole. «Det er hull i forklaringen» (there are holes in the
+ * explanation, and every definition here is one), "a story full of holes", and the oath's «hele
+ * sannheten», the whole truth. Every claim is a solid black card until it is proven. On the reveal
+ * each lie is punched through: three holes open in it, one after another, and the punched-out discs
+ * fall away behind it. The page shows through the holes. The truth stays whole and fills cobalt.
+ * No new face: Gloock (Protokoll's own serif) for titles and the truth, Atkinson for the interface.
+ * The room is bare bone plaster round one thick slab of solid oak (looks/hull.js).
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="hull"]; Protokoll's own rules still
+ *   apply underneath, with this look's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --hu-*.
+ * - The ballot (11) shows every claim as the same solid card, no hole and no cobalt; your own is
+ *   hollow. Holes and discs exist only on a revealed lie (13); cobalt only on the truth.
+ * - The holes sit in a right margin the lie keeps clear of text, so they never cut a word.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+@property --hu-r1 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --hu-r2 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --hu-r3 { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --hu-fyll { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+
+/* ---- the main button: ink on bone; on the black panels it is bone (gull) ---------------------------- */
+[data-skin="protokoll"][data-look="hull"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="hull"] .btn.gm:not(:disabled) {
+  background: var(--pk-blekk); color: var(--hu-bein); border: var(--pk-stroke-gold) solid var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="hull"] :is(body[data-pk-screen="HOME"], .handover, .card.secret) .btn:not(.secondary):not(.modebtn):not(:disabled) {
+  background: var(--pk-gull); color: var(--pk-paa-gull); border-color: var(--pk-gull);
+}
+/* cobalt is the truth's alone, so a running-out clock goes black, not blue */
+[data-skin="protokoll"][data-look="hull"] .clockwrap .clocknum.urgent { color: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="hull"] .clockbar.urgent { --clockcol: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="hull"] .siren { box-shadow: inset 0 0 90px 18px var(--pk-blekk); }
+[data-skin="protokoll"][data-look="hull"] .t3-goaltxt { fill: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="hull"] .t3-goal { stroke: var(--pk-blekk); }
+
+/* ---- 11 and 12: every claim the same solid card, still unproven; yours is hollow, because you know it is */
+[data-skin="protokoll"][data-look="hull"] .pk-tallyrow { background: var(--hu-kort); border-color: var(--hu-kort); }
+[data-skin="protokoll"][data-look="hull"] .pk-tallyrow :is(.letter, div, .pk-num) { color: var(--hu-bein); }
+[data-skin="protokoll"][data-look="hull"] .pk-ballot:not(.own) { background: var(--hu-kort); border-color: var(--hu-kort); }
+[data-skin="protokoll"][data-look="hull"] .pk-ballot:not(.own) :is(.letter, .pk-ballot-txt) { color: var(--hu-bein); }
+[data-skin="protokoll"][data-look="hull"] .pk-ballot:not(.own) .pk-box { background: var(--hu-bein); border-color: var(--hu-bein); }
+[data-skin="protokoll"][data-look="hull"] .pk-ballot:hover:not(.own) { border-color: var(--hu-kort); }
+/* your pick: the same card, framed by a bone line inside its edge, the cross in its box */
+[data-skin="protokoll"][data-look="hull"] .pk-ballot.sel { box-shadow: inset 0 0 0 var(--pk-stroke-hair) var(--hu-bein); }
+[data-skin="protokoll"][data-look="hull"] .pk-ballot.own { background: transparent; border: var(--pk-stroke-gold) solid var(--pk-blekk); }
+
+/* ---- 13: every lie is a solid card on a layer of its own, so the holes can show the page ------------- */
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy) {
+  isolation: isolate; background: transparent; padding-right: 58px;
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent.bluff { border-color: var(--hu-kort); }
+/* the game master's fake: a cut-out, its dashed line kept clear of the card */
+[data-skin="protokoll"][data-look="hull"] .pk-ent.decoy { border: var(--pk-stroke-hair) dashed var(--pk-asur); }
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy) :is(.pk-ltr, .pk-ent-txt, .pk-verdict, .pk-who, .pk-num, .pk-vlabel) { color: var(--hu-bein); }
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy) .pk-meta { color: var(--hu-bein-dempet); }
+[data-skin="protokoll"][data-look="hull"] :is(.pk-tallyrow, .pk-ent:is(.bluff, .decoy)) .pk-bar { background: var(--hu-kort-kant); }
+[data-skin="protokoll"][data-look="hull"] :is(.pk-tallyrow, .pk-ent:is(.bluff, .decoy)) .pk-bar i { background: var(--hu-bein); }
+/* a crest keeps its edge on a dark card: a bone halo, one pixel round */
+[data-skin="protokoll"][data-look="hull"] .pk-ent .dot.pk-tok > svg {
+  filter: drop-shadow(1px 0 0 var(--hu-bein)) drop-shadow(-1px 0 0 var(--hu-bein)) drop-shadow(0 1px 0 var(--hu-bein)) drop-shadow(0 -1px 0 var(--hu-bein));
+}
+
+/* where the three holes sit, in the card's right margin; a GM fake's card sits 3 px inside its dashed line */
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy) {
+  --hu-o: 0px; --hu-x1: 20px; --hu-y1: 22px; --hu-x2: 38px; --hu-y2: 50px; --hu-x3: 16px; --hu-y3: 66px;
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent.decoy { --hu-o: 3px; }
+/* the card itself: three holes of three sizes cut by a mask (a radius of 0 is no hole) */
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy)::after {
+  content: ""; position: absolute; inset: var(--hu-o); z-index: -1; pointer-events: none;
+  border-radius: max(0px, calc(var(--pk-radius-plate) - var(--pk-stroke-hair))); background: var(--hu-kort);
+  --hu-r1: 9px; --hu-r2: 11px; --hu-r3: 5px;
+  --hu-hull:
+    radial-gradient(circle at calc(100% - var(--hu-x1)) var(--hu-y1), transparent var(--hu-r1), var(--hu-kort) calc(var(--hu-r1) + 0.7px)),
+    radial-gradient(circle at calc(100% - var(--hu-x2)) var(--hu-y2), transparent var(--hu-r2), var(--hu-kort) calc(var(--hu-r2) + 0.7px)),
+    radial-gradient(circle at calc(100% - var(--hu-x3)) var(--hu-y3), transparent var(--hu-r3), var(--hu-kort) calc(var(--hu-r3) + 0.7px));
+  -webkit-mask: var(--hu-hull); -webkit-mask-composite: source-in;
+  mask: var(--hu-hull); mask-composite: intersect;
+}
+/* under the card, the page: each hole shows a crescent of the card's own shadow at its upper rim */
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy) .pk-ent-body::before {
+  content: ""; position: absolute; inset: var(--hu-o); z-index: -3; pointer-events: none;
+  background:
+    radial-gradient(circle at calc(100% - var(--hu-x1) + 1.5px) calc(var(--hu-y1) + 2px), var(--pk-papir) 9px, transparent 9.7px),
+    radial-gradient(circle at calc(100% - var(--hu-x2) + 1.5px) calc(var(--hu-y2) + 2px), var(--pk-papir) 11px, transparent 11.7px),
+    radial-gradient(circle at calc(100% - var(--hu-x3) + 1.5px) calc(var(--hu-y3) + 2px), var(--pk-papir) 5px, transparent 5.7px),
+    radial-gradient(circle at calc(100% - var(--hu-x1)) var(--hu-y1), var(--pk-papir-linje) 9px, transparent 9.7px),
+    radial-gradient(circle at calc(100% - var(--hu-x2)) var(--hu-y2), var(--pk-papir-linje) 11px, transparent 11.7px),
+    radial-gradient(circle at calc(100% - var(--hu-x3)) var(--hu-y3), var(--pk-papir-linje) 5px, transparent 5.7px);
+}
+/* the three discs, behind the card: seen only through their holes, and only while they fall */
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy) :is(.pk-ltr, .pk-ent-body)::after,
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy)::before {
+  content: ""; position: absolute; z-index: -2; pointer-events: none; opacity: 0;
+  border-radius: 50%; background: var(--hu-kort);
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy)::before {
+  top: calc(var(--hu-o) + var(--hu-y1) - 9px); right: calc(var(--hu-o) + var(--hu-x1) - 9px); width: 18px; height: 18px;
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy) .pk-ltr::after {
+  top: calc(var(--hu-o) + var(--hu-y2) - 11px); right: calc(var(--hu-o) + var(--hu-x2) - 11px); width: 22px; height: 22px;
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent:is(.bluff, .decoy) .pk-ent-body::after {
+  top: calc(var(--hu-o) + var(--hu-y3) - 5px); right: calc(var(--hu-o) + var(--hu-x3) - 5px); width: 10px; height: 10px;
+}
+
+/* the punch: after the verdict lands, hole by hole, each with a snap; its disc drops away behind */
+[data-skin="protokoll"][data-look="hull"] .pk-ent.enter:is(.bluff, .decoy)::after {
+  animation:
+    hu-r1 var(--hu-motion-hull-duration) var(--hu-motion-hull-ease) var(--pk-motion-strykningen-duration) backwards,
+    hu-r2 var(--hu-motion-hull-duration) var(--hu-motion-hull-ease) calc(var(--pk-motion-strykningen-duration) + var(--hu-motion-hull-stagger)) backwards,
+    hu-r3 var(--hu-motion-hull-duration) var(--hu-motion-hull-ease) calc(var(--pk-motion-strykningen-duration) + var(--hu-motion-hull-stagger) * 2) backwards;
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent.enter:is(.bluff, .decoy)::before {
+  animation: hu-skive var(--hu-motion-skive-duration) var(--hu-motion-skive-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent.enter:is(.bluff, .decoy) .pk-ltr::after {
+  animation: hu-skive var(--hu-motion-skive-duration) var(--hu-motion-skive-ease) calc(var(--pk-motion-strykningen-duration) + var(--hu-motion-hull-stagger)) backwards;
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent.enter:is(.bluff, .decoy) .pk-ent-body::after {
+  animation: hu-skive var(--hu-motion-skive-duration) var(--hu-motion-skive-ease) calc(var(--pk-motion-strykningen-duration) + var(--hu-motion-hull-stagger) * 2) backwards;
+}
+@keyframes hu-r1 { from { --hu-r1: 0px; } }
+@keyframes hu-r2 { from { --hu-r2: 0px; } }
+@keyframes hu-r3 { from { --hu-r3: 0px; } }
+@keyframes hu-skive { from { opacity: 1; transform: none; } to { opacity: 1; transform: translate(2px, 16px) scale(0.3); } }
+
+/* ---- 13: the truth stays whole and fills solid cobalt from its bottom edge up ------------------------ */
+[data-skin="protokoll"][data-look="hull"] .pk-ent.truth {
+  background: linear-gradient(var(--hu-kobolt), var(--hu-kobolt)) border-box 0 100% / 100% var(--hu-fyll) no-repeat, var(--hu-kort);
+  border: var(--pk-stroke-hair) solid transparent; padding-right: 14px;
+}
+[data-skin="protokoll"][data-look="hull"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="hull"] .pk-ent.truth :is(.pk-ltr, .pk-ent-txt, .pk-meta, .pk-verdict, .pk-num, .pk-vlabel) { color: var(--hu-bein); }
+[data-skin="protokoll"][data-look="hull"] .pk-ent.truth .pk-bar { background: var(--hu-kort); }
+[data-skin="protokoll"][data-look="hull"] .pk-ent.truth .pk-bar i { background: var(--hu-bein); }
+[data-skin="protokoll"][data-look="hull"] .pk-ent.truth.enter {
+  animation:
+    pk-rise var(--pk-motion-strykningen-duration) var(--pk-motion-strykningen-ease) backwards,
+    hu-fyll var(--hu-motion-fyll-duration) var(--hu-motion-fyll-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes hu-fyll { from { --hu-fyll: 0%; } }
+
+/* ---- 14: the board as solid strips, figures in tabular columns --------------------------------------- */
+[data-skin="protokoll"][data-look="hull"] :is(.scoreline b, .t3-ctotal) { font-variant-numeric: tabular-nums; }
+[data-skin="protokoll"][data-look="hull"] .standings .scoreline {
+  background: var(--pk-papir-lys); border-bottom: 0; border-radius: var(--pk-radius-plate); padding-inline: 8px; margin-bottom: 4px;
+}
+[data-skin="protokoll"][data-look="hull"] .standings .scoreline.win { background: var(--pk-gull-lys); }
+
+/* ---- Reduced Motion: the holes are simply open, no disc falls, the truth is simply cobalt ----------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="hull"] .pk-ent.enter:is(.bluff, .decoy)::after,
+  [data-skin="protokoll"][data-look="hull"] .pk-ent.enter:is(.bluff, .decoy)::before,
+  [data-skin="protokoll"][data-look="hull"] .pk-ent.enter:is(.bluff, .decoy) :is(.pk-ltr, .pk-ent-body)::after { animation: none; }
+  [data-skin="protokoll"][data-look="hull"] .pk-ent.truth.enter { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -5222,6 +5443,7 @@ const STR = {
     skinKryssord: "Kryssord",
     skinSnakkeboble: "Snakkeboble",
     skinNapp: "Napp",
+    skinHull: "Hull",
     verdictStruck: "Løgn", verdictCarried: "Sant", stampLie: "LØGN",
     fooled: (n) => `villedet ${n}`, foundIt: "så den",
     privateMeeting: "Lukket møte",
@@ -5435,6 +5657,7 @@ const STR = {
     skinKryssord: "Crossword",
     skinSnakkeboble: "Speech Bubble",
     skinNapp: "Hooked",
+    skinHull: "Holes",
     verdictStruck: "Lie", verdictCarried: "True", stampLie: "LIE",
     fooled: (n) => `misled ${n}`, foundIt: "saw it",
     privateMeeting: "Closed session",
@@ -7384,7 +7607,7 @@ function nextTheme(current) {
 // Pure: no DOM, no storage, so the mapping is testable without a browser.
 // Top-level names carry the lk* prefix (the standalone bundle shares one scope).
 
-const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp"];
+const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull"];
 const LK_STYLES = ["classic", "protokoll", ...LK_LOOKS];
 
 /** Any input → a style that exists. Unknown or missing means Klassisk. */
@@ -7412,7 +7635,7 @@ const lkLabelKey = (name) => {
 /** Looks whose room has been re-lit and rendered (.design/table3d/render-table3d.cjs
  *  --look <name>). A look not listed here sits in Protokoll's room; a test checks
  *  that every listed folder holds its three pictures. */
-const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp"];
+const LK_ROOMS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull"];
 
 /** Folder of the pre-rendered room (back, front, tavle-near). Each look has its own
  *  light; the kit, the cast and table3d.json stay shared in `base`. */

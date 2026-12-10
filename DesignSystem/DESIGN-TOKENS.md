@@ -1380,3 +1380,103 @@ Three beats, all water. The bite: a float that someone took dips under with a sp
 | `overflate` | duration 560ms, ease cubic-bezier(0.22, 1, 0.36, 1) | The truth lifts from under the water and turns white, after it has risen (13) |
 | `ring` | duration 900ms, ease cubic-bezier(0.2, 0.7, 0.3, 1) | One ripple ring spreading from a bite or from the surfaced truth |
 | `bolge` | duration 14000ms, ease linear | One wave length of drift, looped on Home, WAIT and VOTEWAIT only |
+
+## Look: Hull / Holes (`skins.hull`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="hull"]`; switched by `?skin=hull` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--hu-`. Source: .design/looks/spec.md §Hull.
+
+> A lie is full of holes; the truth is whole. «Det er hull i forklaringen», a story full of holes, and the oath's «hele sannheten», the whole truth. Every claim is a solid black card until it is proven. On the reveal each lie is punched through: three holes open in it and the discs fall away. The truth stays whole and fills solid cobalt.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#F1EEE7` | Bone page: what every hole shows |
+| `--pk-papir-lys` | `#FAF8F3` | Plates and inputs, a shade lighter than the page |
+| `--pk-papir-linje` | `#D6D1C6` | Hairlines, sunken fills, disabled plates |
+| `--pk-blekk` | `#151515` | Near-black: text, outlines, and the main button on the light page (redrawn in look-hull.css) |
+| `--pk-blekk2` | `#4A4741` | Secondary text |
+| `--pk-eik` | `#151515` | The solid black panel: home ground, secret card, handover |
+| `--pk-eik2` | `#262626` | Raised surface on the black panel |
+| `--pk-eik-dempet` | `#A8A398` | Secondary text on the black panel |
+| `--pk-gull` | `#F1EEE7` | Bone: the accent on the black panel (main button, hold ring, tagline) and the shields' partitions |
+| `--pk-gull-hover` | `#E2DDD2` | Accent hover |
+| `--pk-gull-trykk` | `#D3CDC0` | Accent pressed |
+| `--pk-gull-lys` | `#E2DCCF` | The board's leader: a deeper bone |
+| `--pk-segl` | `#2346C8` | The truth's words: «Sant» and its tally, in cobalt |
+| `--pk-segl-lys` | `#DFE5F7` | Faint cobalt wash |
+| `--pk-asur` | `#151515` | Game master, GM decoy, focus ring: near-black, told apart by the dashed line, not by a colour |
+| `--pk-paa-gull` | `#151515` | Text on gull |
+| `--pk-paa-eik` | `#F1EEE7` | Text on eik |
+| `--hu-kort` | `#151515` | The solid card: every claim on 11, every lie on 13, and the disc punched out of it |
+| `--hu-bein` | `#F1EEE7` | Bone type on the card and on cobalt, the box on a card, and the halo that keeps a crest legible on a dark card |
+| `--hu-bein-dempet` | `#B9B3A6` | Secondary type on a black card |
+| `--hu-kort-kant` | `#6B675F` | The tally track on a black card |
+| `--hu-kobolt` | `#2346C8` | The whole truth: its fill on 13, and nothing else in the look |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | Rød | `#B42B22` | helt |
+| 2 | Grønn | `#2D7A3E` | kløvd |
+| 3 | Purpur | `#7B3FA0` | delt |
+| 4 | Oker | `#8F5B00` | skrådelt |
+| 5 | Petrol | `#0F6E77` | skråkløvd |
+| 6 | Magenta | `#A3266A` | kvadrert |
+| 7 | Oliven | `#5F6B14` | sparre |
+| 8 | Skifer | `#4F5B66` | ginnet |
+
+Display: **Gloock** — No new face. Protokoll's own serif, at 400, for titles, the word and the truth: the serif of an oath. Body: **Atkinson Hyperlegible** — The interface; 400 and 700.
+
+Radius: plate 3 px · button 3 px · chip 999 px. Stroke: hair 2 px · gold 2 px.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#151515` | `gull` `#F1EEE7` | 15.76 | 4.5 | ✓ |
+| `paaGull` `#151515` | `gullHover` `#E2DDD2` | 13.48 | 4.5 | ✓ |
+| `paaGull` `#151515` | `gullTrykk` `#D3CDC0` | 11.53 | 4.5 | ✓ |
+| `paaEik` `#F1EEE7` | `eik` `#151515` | 15.76 | 4.5 | ✓ |
+| `paaEik` `#F1EEE7` | `eik2` `#262626` | 13.06 | 4.5 | ✓ |
+| `eikDempet` `#A8A398` | `eik` `#151515` | 7.27 | 4.5 | ✓ |
+| `eikDempet` `#A8A398` | `eik2` `#262626` | 6.02 | 4.5 | ✓ |
+| `gull` `#F1EEE7` | `eik` `#151515` | 15.76 | 4.5 | ✓ |
+| `blekk` `#151515` | `papir` `#F1EEE7` | 15.76 | 4.5 | ✓ |
+| `blekk` `#151515` | `papirLys` `#FAF8F3` | 17.21 | 4.5 | ✓ |
+| `blekk` `#151515` | `papirLinje` `#D6D1C6` | 12.00 | 4.5 | ✓ |
+| `blekk` `#151515` | `gullLys` `#E2DCCF` | 13.37 | 4.5 | ✓ |
+| `blekk` `#151515` | `seglLys` `#DFE5F7` | 14.51 | 4.5 | ✓ |
+| `blekk2` `#4A4741` | `papir` `#F1EEE7` | 7.99 | 4.5 | ✓ |
+| `blekk2` `#4A4741` | `papirLys` `#FAF8F3` | 8.72 | 4.5 | ✓ |
+| `blekk2` `#4A4741` | `gullLys` `#E2DCCF` | 6.78 | 4.5 | ✓ |
+| `segl` `#2346C8` | `papir` `#F1EEE7` | 6.52 | 4.5 | ✓ |
+| `segl` `#2346C8` | `papirLys` `#FAF8F3` | 7.11 | 4.5 | ✓ |
+| `segl` `#2346C8` | `seglLys` `#DFE5F7` | 6.00 | 4.5 | ✓ |
+| `segl` `#2346C8` | `gullLys` `#E2DCCF` | 5.53 | 4.5 | ✓ |
+| `asur` `#151515` | `papir` `#F1EEE7` | 15.76 | 4.5 | ✓ |
+| `asur` `#151515` | `papirLys` `#FAF8F3` | 17.21 | 4.5 | ✓ |
+| `papirLys` `#FAF8F3` | `player1` `#B42B22` | 5.98 | 4.5 | ✓ |
+| `papirLys` `#FAF8F3` | `player2` `#2D7A3E` | 4.99 | 4.5 | ✓ |
+| `papirLys` `#FAF8F3` | `player3` `#7B3FA0` | 6.46 | 4.5 | ✓ |
+| `papirLys` `#FAF8F3` | `player4` `#8F5B00` | 5.40 | 4.5 | ✓ |
+| `papirLys` `#FAF8F3` | `player5` `#0F6E77` | 5.63 | 4.5 | ✓ |
+| `papirLys` `#FAF8F3` | `player6` `#A3266A` | 6.50 | 4.5 | ✓ |
+| `papirLys` `#FAF8F3` | `player7` `#5F6B14` | 5.50 | 4.5 | ✓ |
+| `papirLys` `#FAF8F3` | `player8` `#4F5B66` | 6.55 | 4.5 | ✓ |
+| `bein` `#F1EEE7` | `kort` `#151515` | 15.76 | 4.5 | ✓ |
+| `beinDempet` `#B9B3A6` | `kort` `#151515` | 8.75 | 4.5 | ✓ |
+| `bein` `#F1EEE7` | `kobolt` `#2346C8` | 6.52 | 4.5 | ✓ |
+| `kortKant` `#6B675F` | `kort` `#151515` | 3.24 | 3 | ✓ |
+| `bein` `#F1EEE7` | `kortKant` `#6B675F` | 4.86 | 3 | ✓ |
+| `kobolt` `#2346C8` | `papir` `#F1EEE7` | 6.52 | 3 | ✓ |
+| `kort` `#151515` | `papir` `#F1EEE7` | 15.76 | 3 | ✓ |
+
+Non-text: gull on papir measures 1.00:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Two beats, both on 13. The punch: each lie gets three holes, one after another, and the punched-out discs fall away behind it. The fill: the truth fills solid cobalt from its bottom edge up. Nothing else in the look moves. Reduced Motion: the holes are simply there and the truth is simply cobalt.
+
+| Beat | Values | Note |
+|---|---|---|
+| `hull` | duration 170ms, ease cubic-bezier(0.3, 1.9, 0.5, 1), stagger 140ms | Each hole opens with a snap and a slight overshoot, a ring of light round its disc; three holes 140 ms apart, after the lie's verdict lands (13) |
+| `skive` | duration 520ms, ease cubic-bezier(0.55, 0, 0.9, 0.45) | The punched-out disc drops away behind the card, shrinking, seen only through its hole (13) |
+| `fyll` | duration 280ms, ease cubic-bezier(0.22, 1, 0.36, 1) | The truth fills with cobalt from the bottom edge up, after it has risen (13) |

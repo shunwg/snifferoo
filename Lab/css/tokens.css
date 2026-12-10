@@ -823,6 +823,60 @@
   --na-motion-bolge-ease: linear;
 }
 
+/* ---- look: hull — opt-in, applied by <html data-skin="protokoll" data-look="hull">. .design/looks/spec.md §Hull ---- */
+:root[data-skin="protokoll"][data-look="hull"] {
+  /* palette */
+  --pk-papir: #F1EEE7;
+  --pk-papir-lys: #FAF8F3;
+  --pk-papir-linje: #D6D1C6;
+  --pk-blekk: #151515;
+  --pk-blekk2: #4A4741;
+  --pk-eik: #151515;
+  --pk-eik2: #262626;
+  --pk-eik-dempet: #A8A398;
+  --pk-gull: #F1EEE7;
+  --pk-gull-hover: #E2DDD2;
+  --pk-gull-trykk: #D3CDC0;
+  --pk-gull-lys: #E2DCCF;
+  --pk-segl: #2346C8;
+  --pk-segl-lys: #DFE5F7;
+  --pk-asur: #151515;
+  --pk-paa-gull: #151515;
+  --pk-paa-eik: #F1EEE7;
+  /* own — the look's signature parts */
+  --hu-kort: #151515;
+  --hu-bein: #F1EEE7;
+  --hu-bein-dempet: #B9B3A6;
+  --hu-kort-kant: #6B675F;
+  --hu-kobolt: #2346C8;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #B42B22;
+  --color-player-2: #2D7A3E;
+  --color-player-3: #7B3FA0;
+  --color-player-4: #8F5B00;
+  --color-player-5: #0F6E77;
+  --color-player-6: #A3266A;
+  --color-player-7: #5F6B14;
+  --color-player-8: #4F5B66;
+  /* type */
+  --pk-font-display: 'Gloock', Georgia, 'Times New Roman', serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 3px;
+  --pk-radius-button: 3px;
+  --pk-radius-chip: 999px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --hu-motion-hull-duration: 170ms;
+  --hu-motion-hull-ease: cubic-bezier(0.3, 1.9, 0.5, 1);
+  --hu-motion-hull-stagger: 140ms;
+  --hu-motion-skive-duration: 520ms;
+  --hu-motion-skive-ease: cubic-bezier(0.55, 0, 0.9, 0.45);
+  --hu-motion-fyll-duration: 280ms;
+  --hu-motion-fyll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -873,4 +927,8 @@
   --swatch-napp-2: #0D2B3E;
   --swatch-napp-3: #D2302A;
   --swatch-napp-font: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --swatch-hull-1: #F1EEE7;
+  --swatch-hull-2: #151515;
+  --swatch-hull-3: #2346C8;
+  --swatch-hull-font: 'Gloock', Georgia, 'Times New Roman', serif;
 }
