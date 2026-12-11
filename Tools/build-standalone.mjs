@@ -24,6 +24,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { stripCssComments } from "./css-strip.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const p = (...a) => join(ROOT, ...a);
@@ -77,7 +78,10 @@ async function main() {
     await read("Lab/vendor/protokoll-fonts.css").catch(() => ""),   // opt-in skin faces
     ...(await Promise.all(LOOK_FONTS.map((f) => read(`Lab/vendor/${f}`)))), // the looks' faces
   ].join("\n");
-  const css = [fontCss, ...(await Promise.all(CSS_FILES.map((f) => read(`Lab/css/${f}`))))
+  // The game's own sheets lose their comments here (~70 KB of notes for whoever
+  // reads the source, not the player); the font sheets above keep their licence
+  // notes. Tools/css-strip.mjs is string- and url()-aware, pinned by build.test.mjs.
+  const css = [fontCss, ...(await Promise.all(CSS_FILES.map((f) => read(`Lab/css/${f}`).then(stripCssComments))))
     .map((c, i) => `/* ${CSS_FILES[i]} */\n${c}`)].join("\n");
 
   // ---- JS module sources ----
