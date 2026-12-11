@@ -213,6 +213,45 @@ white and dry.
 | Motion | Three beats, all water: the bite, the surfacing, the drift. Reduced Motion: the dipped float, the ripple and the surfaced truth are simply there, and the line is still |
 | Dropped in the build | The word's reflection (`-webkit-box-reflect`) from the plan. In practice the line box's padding and descender space put the mirrored letters a gap below the waterline, so what showed was a smudge of baselines, not a reflection; making it read would have cost a line of height on 09 and 10. The waterline under the word carries the idea on its own |
 
+## Hull
+
+**Idea.** «Det er hull i forklaringen»: there are holes in the explanation. In this game the definitions *are*
+forklaringer. English says "a story full of holes". The oath says the opposite in both languages: «hele sannheten»,
+"the whole truth"; an honest person is «hel ved». So every claim starts as a solid card, and on the reveal each lie
+is punched through: three round holes open in it and the discs drop away. The truth stays whole and fills cobalt.
+
+| Part | Choice |
+|---|---|
+| Palette | Bone page `papir` #F1EEE7. Every claim is a solid near-black card (`kort` #151515) with bone type (`bein`): solid until proven otherwise. Holes show the page through. The one accent, cobalt (`kobolt` #2346C8), is reserved for the whole truth on 13 (pinned by a test). The main button is ink on bone, and bone on the dark panels (Home, handover, secret card). Eight solid tinctures for the players |
+| Faces | No new face: Gloock (Protokoll's own display serif, the serif of an oath) for titles and the word, Atkinson Hyperlegible for the interface. The look adds no font file (pinned) |
+| 11 vote | Every ballot is the same solid black card. Your own answer is hollow, an outline only, since you cannot pick it. A test pins that no hole, disc or cobalt reaches a ballot and that no ballot rule varies by position |
+| 12 tally | Rows as solid cards with a bone fill on a dark track |
+| 13 lies | Bluffs and the game master's fake: three holes (9, 11 and 5 px, scattered) open in a right-hand margin kept clear of text, one after another with a snap, and the punched discs drop out of frame. Each hole has a thin crescent of shadow, so it reads as cut through, not printed. The fake keeps a dashed outline. The holes are `mask` layers (radial gradients, `mask-composite: intersect` plus the `-webkit-` form) whose radius is an `@property` length |
+| 13 truth | It stays whole, fills cobalt from the bottom (280 ms) and drops the seal. Holes carry the meaning without colour |
+| 14 board | Scorelines as solid strips, totals in tabular figures |
+| Room on 10/11/14 | A bare bone-plaster room, black rail and frames, one thick oak slab table («hel ved») with a black pedestal (`looks/hull.js`). The cast keeps its colour |
+| Motion | Two beats: the punch (holes 140 ms apart with an overshoot, discs falling in 520 ms) and the fill. Reduced Motion: holes and fill are simply there |
+| Kept apart | The urgent clock, the siren and the room board's goal line used the seal colour; in this look they are ink, so cobalt means only the truth |
+
+## Maska
+
+**Idea.** «Holde maska», keeping a straight face, is the skill this game tests. During the vote every claim wears
+the same deadpan face. On the reveal the liars cannot hold it: a lie that fooled someone cracks into a guilty grin,
+a lie nobody bought winces, and both blush. The truth never had anything to hold, so it keeps its calm straight face
+and gives one small nod. The interface itself keeps a poker face: greys only. Colour comes from people alone.
+
+| Part | Choice |
+|---|---|
+| Palette | Warm grey page `papir` #E6E4E0, white cards, black ink (`strek` #141414) and a black main button; no colour in the chrome (a test pins every palette value to grey within 10 per channel). Blush rose (`rodme` #E26B7B) only on cracked lies. Eight player tinctures: people are the only colour |
+| Faces | No new face: Atkinson Hyperlegible for everything, 700 for titles, neutral like signage. No font file (pinned) |
+| The faces | CSS pictograms: one 28 px ring, two dot eyes and one mouth, in the same 2 px ink as everything else. No emoji. The ring and eyes are `::before` (cheeks are gradient layers whose colour is an `@property`); the mouth is `::after`, a mask chosen through `--ma-munn` |
+| 11 vote | Every ballot carries the same deadpan face at its right edge. Your own answer winks with a sideways smirk: you are in on it. A test pins that `.own` is the only face variant on a ballot, that nothing varies by position or selection, and that no grin, wince or blush can reach a ballot |
+| 13 lies | With votes (`:has(.pk-vtoks)`): the guilty grin. Without votes: the wince (a zigzag mouth). Both blush. Shape carries the meaning without colour. All three pinned to their selectors |
+| 13 truth | The straight face stays, with one 3 px nod. No rule on the truth may set the mouth or the cheeks (pinned). The seal is dropped |
+| 14 board | Plain rows, totals in tabular figures |
+| Room on 10/11/14 | Desaturated: grey walls and wainscot, grey paintings and brass, a grey table and score card (`looks/maska.js`), so the only colour in the room is the cast. Utslag and Svart på hvitt use the same "faces only in colour" device. The ballot-box sprite is a shared prop and keeps its wood |
+| Motion | Two beats: the crack (the mouth twitches twice between straight and cracked, then sets, and the blush fades in, 420 ms after the verdict lands) and the nod (300 ms). Reduced Motion: the end states |
+
 ---
 
 ## Verification (2026-12-09)
@@ -267,3 +306,22 @@ white and dry.
 | The offline bundle from `file://`, fixture 11 in both looks | The right look; Snakkeboble Lettering and Atkinson load from the file (Napp: Atkinson only); zero errors |
 | The unslop detector on both stylesheets | No deterministic slop found |
 | Bundle | 2 014 KB of 2 048 (artifact build 2 003 KB) |
+
+## Verification (2026-12-10, Hull and Maska)
+
+| Check | Result |
+|---|---|
+| Fixtures 01–26 × 2 looks × nb/en at 360 px, Reduced Motion | 104 screens: no sideways scroll, no "undefined"/NaN, no console errors |
+| A one-phone game per look to the winner screen (`hotfast`, Hull in nb, Maska in en), with the handover captured | 2 of 2 complete, zero errors |
+| 13 with a lie nobody bought, a lie with votes and the truth; 11 with a selected ballot and your own answer | Looked at in both looks |
+| Hull: holes over text | None at nb 100 %, nb 150 % and en 150 % with the deck's longest definition at 360 px; the margin geometry is pinned (hole + radius + 4 px inside the padding) |
+| Maska: the faces at 3× | Crisp; the wink and smirk read as in on it |
+| Motion, seeked frame by frame | Hull: each hole rings open with an overshoot 140 ms apart after the verdict, the disc falls away; the truth fills cobalt from the bottom. Maska: the mouth twitches twice and sets while the blush comes in; the truth nods. Reduced Motion: end states only |
+| Gates | As above (187 tests). Mutation-checked, each fails a test: Hull 7 of 7 (cobalt on a lie, a mask on a ballot, a hole into the text, a disc of the wrong size, a positional ballot, Reduced Motion missing, a non-zero radius start); Maska 8 of 8 (blush on the truth, a grin on an unbought lie, a selected ballot changing face, a positional face, red cheeks at rest, Reduced Motion missing, a nod on a lie, colour in the chrome) |
+| The picker on 18 and 19 | Fourteen styles in 2 × 7; no sideways scroll at 360 px or with 150 % text (one wrapped label, «Speech Bubble», as before) |
+| No collateral change: the other twelve styles × 26 fixtures (nb, 360 px, Reduced Motion) against a186e46 | 312 pairs. Only 18 and 19 changed, by height (+76 px: the picker's seventh row). 21 other frames differed: 12 by at most 5 of 255 in a few pixels (anti-aliasing), 9 on 10 and 12 where the cast had not composed yet. Re-shot with a longer wait, 9 of those are pixel-identical; Utslag's 10 differs only in where its feeding paper grid sits. No existing file under `Lab/css/`, `Lab/media/`, `Lab/vendor/` or `.design/table3d/looks/` changed, and `tokens.css` only gained lines |
+| The offline bundle from `file://` with the network blocked, fixtures 01, 11 and 13 in both looks | The right look; Gloock and Atkinson load from the file (Maska: Atkinson only); zero errors, no sideways scroll |
+| The unslop detector on both stylesheets | No deterministic slop found |
+| Bundle | 2 039 KB of 2 048 (artifact build 2 029 KB); 9 KB left |
+| Not covered | WebKit: Hull's holes ship with the `-webkit-mask-composite` form but were only run in Chromium here |
+
