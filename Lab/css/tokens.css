@@ -927,6 +927,60 @@
   --ma-motion-nikk-drop: 3px;
 }
 
+/* ---- look: tampen — opt-in, applied by <html data-skin="protokoll" data-look="tampen">. .design/looks/spec.md §Tampen brenner ---- */
+:root[data-skin="protokoll"][data-look="tampen"] {
+  /* palette */
+  --pk-papir: #0E1530;
+  --pk-papir-lys: #172248;
+  --pk-papir-linje: #2A3A6A;
+  --pk-blekk: #EAF4FF;
+  --pk-blekk2: #A9BCDD;
+  --pk-eik: #080D20;
+  --pk-eik2: #131C3E;
+  --pk-eik-dempet: #93A6CC;
+  --pk-gull: #EAF4FF;
+  --pk-gull-hover: #FFFFFF;
+  --pk-gull-trykk: #C9DAF2;
+  --pk-gull-lys: #22346A;
+  --pk-segl: #7FD3FF;
+  --pk-segl-lys: #15305A;
+  --pk-asur: #9FE8DA;
+  --pk-paa-gull: #0E1530;
+  --pk-paa-eik: #EAF4FF;
+  /* own — the look's signature parts */
+  --tb-kort: #1A2752;
+  --tb-kort-kant: #5F7FC2;
+  --tb-fiolett: #5B2A86;
+  --tb-magenta: #B8327A;
+  --tb-oransje: #F06B2A;
+  --tb-gul: #FFC83D;
+  --tb-hvitglod: #FFF7E6;
+  --tb-glod-blekk: #160E1E;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #FF9C9C;
+  --color-player-2: #8EE59B;
+  --color-player-3: #C9A7FF;
+  --color-player-4: #FFD27A;
+  --color-player-5: #7FDDE8;
+  --color-player-6: #FF9FD6;
+  --color-player-7: #D4E57A;
+  --color-player-8: #B8C4D6;
+  /* type */
+  --pk-font-display: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 6px;
+  --pk-radius-button: 6px;
+  --pk-radius-chip: 999px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --tb-motion-gloding-duration: 760ms;
+  --tb-motion-gloding-ease: cubic-bezier(0.45, 0, 0.25, 1);
+  --tb-motion-avtrykk-duration: 420ms;
+  --tb-motion-avtrykk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -985,4 +1039,8 @@
   --swatch-maska-2: #141414;
   --swatch-maska-3: #E26B7B;
   --swatch-maska-font: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --swatch-tampen-1: #0E1530;
+  --swatch-tampen-2: #1A2752;
+  --swatch-tampen-3: #FFC83D;
+  --swatch-tampen-font: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
 }

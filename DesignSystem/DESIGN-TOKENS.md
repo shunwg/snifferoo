@@ -1573,3 +1573,105 @@ Two beats, both on 13. The crack: a lie's mouth twitches twice and then sets, a 
 |---|---|---|
 | `sprekk` | duration 420ms, ease ease-out | The mouth flips deadpan → cracked twice, then holds cracked; the blush fades in over the second half, after the lie's verdict lands (13) |
 | `nikk` | duration 300ms, ease cubic-bezier(0.37, 0, 0.63, 1), drop 3px | The truth's face dips 3 px and comes back, once, after it has risen (13) |
+
+## Look: Tampen brenner / Getting Warmer (`skins.tampen`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="tampen"]`; switched by `?skin=tampen` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--tb-`. Source: .design/looks/spec.md §Tampen brenner.
+
+> «Kaldt … varmt … tampen brenner!», the hot-and-cold game every child plays, and "you're getting warmer" in English. Everyone at the table is hunting for the truth, so the game is seen through a thermal camera. Everything starts cold. On the reveal the truth heats up until it burns white-hot; the lies stay cold, except for a small warm print where someone's hand chose them.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#0E1530` | The cold page: deep navy, the colour of a room at room temperature |
+| `--pk-papir-lys` | `#172248` | Plates and inputs, a step lighter |
+| `--pk-papir-linje` | `#2A3A6A` | Hairlines, sunken fills, disabled plates |
+| `--pk-blekk` | `#EAF4FF` | Ice-white: text and outlines on the cold page |
+| `--pk-blekk2` | `#A9BCDD` | Secondary text |
+| `--pk-eik` | `#080D20` | The coldest panel: home ground, secret card, handover |
+| `--pk-eik2` | `#131C3E` | Raised surface on the coldest panel |
+| `--pk-eik-dempet` | `#93A6CC` | Secondary text on the coldest panel |
+| `--pk-gull` | `#EAF4FF` | Ice-white: the main button, hold ring and tagline. Never warm, because heat belongs to the truth |
+| `--pk-gull-hover` | `#FFFFFF` | Main button hover |
+| `--pk-gull-trykk` | `#C9DAF2` | Main button pressed |
+| `--pk-gull-lys` | `#22346A` | The board's leader: a brighter cold plate |
+| `--pk-segl` | `#7FD3FF` | Cold cyan: the truth's words away from the reveal («Sant», the goal line). Heat stays on 13 |
+| `--pk-segl-lys` | `#15305A` | Faint cyan wash |
+| `--pk-asur` | `#9FE8DA` | Game master, GM fake, focus ring: a cold mint, told apart by the dashed line |
+| `--pk-paa-gull` | `#0E1530` | Navy text on the ice-white button |
+| `--pk-paa-eik` | `#EAF4FF` | Text on eik |
+| `--tb-kort` | `#1A2752` | The cold card: every claim on 11 and every lie on 13 |
+| `--tb-kort-kant` | `#5F7FC2` | The cold card's edge and its tally track |
+| `--tb-fiolett` | `#5B2A86` | Heat, step 1 of 5: the coolest warmth, the outer rim of a voter's print |
+| `--tb-magenta` | `#B8327A` | Heat, step 2 |
+| `--tb-oransje` | `#F06B2A` | Heat, step 3: the core of a voter's print |
+| `--tb-gul` | `#FFC83D` | Heat, step 4: the truth's edge and glow |
+| `--tb-hvitglod` | `#FFF7E6` | Heat, step 5, white-hot: the truth's core on 13, and nothing else in the look |
+| `--tb-glod-blekk` | `#160E1E` | Dark ink on the white-hot truth, and the halo that keeps a crest legible on it |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | Rosa | `#FF9C9C` | helt |
+| 2 | Grønn | `#8EE59B` | kløvd |
+| 3 | Lilla | `#C9A7FF` | delt |
+| 4 | Sand | `#FFD27A` | skrådelt |
+| 5 | Akva | `#7FDDE8` | skråkløvd |
+| 6 | Rosé | `#FF9FD6` | kvadrert |
+| 7 | Lime | `#D4E57A` | sparre |
+| 8 | Skifer | `#B8C4D6` | ginnet |
+
+Display: **Atkinson Hyperlegible** — No new face. Atkinson at 700 for titles, the word and the truth: the plain readout of an instrument, crisp light on dark across a table. Body: **Atkinson Hyperlegible** — The interface; 400 and 700.
+
+Radius: plate 6 px · button 6 px · chip 999 px. Stroke: hair 2 px · gold 2 px.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#0E1530` | `gull` `#EAF4FF` | 16.16 | 4.5 | ✓ |
+| `paaGull` `#0E1530` | `gullHover` `#FFFFFF` | 17.97 | 4.5 | ✓ |
+| `paaGull` `#0E1530` | `gullTrykk` `#C9DAF2` | 12.66 | 4.5 | ✓ |
+| `paaEik` `#EAF4FF` | `eik` `#080D20` | 17.34 | 4.5 | ✓ |
+| `paaEik` `#EAF4FF` | `eik2` `#131C3E` | 14.95 | 4.5 | ✓ |
+| `eikDempet` `#93A6CC` | `eik` `#080D20` | 7.87 | 4.5 | ✓ |
+| `eikDempet` `#93A6CC` | `eik2` `#131C3E` | 6.78 | 4.5 | ✓ |
+| `gull` `#EAF4FF` | `eik` `#080D20` | 17.34 | 4.5 | ✓ |
+| `blekk` `#EAF4FF` | `papir` `#0E1530` | 16.16 | 4.5 | ✓ |
+| `blekk` `#EAF4FF` | `papirLys` `#172248` | 13.90 | 4.5 | ✓ |
+| `blekk` `#EAF4FF` | `papirLinje` `#2A3A6A` | 9.88 | 4.5 | ✓ |
+| `blekk` `#EAF4FF` | `gullLys` `#22346A` | 10.68 | 4.5 | ✓ |
+| `blekk` `#EAF4FF` | `seglLys` `#15305A` | 11.78 | 4.5 | ✓ |
+| `blekk2` `#A9BCDD` | `papir` `#0E1530` | 9.35 | 4.5 | ✓ |
+| `blekk2` `#A9BCDD` | `papirLys` `#172248` | 8.04 | 4.5 | ✓ |
+| `blekk2` `#A9BCDD` | `gullLys` `#22346A` | 6.18 | 4.5 | ✓ |
+| `segl` `#7FD3FF` | `papir` `#0E1530` | 10.84 | 4.5 | ✓ |
+| `segl` `#7FD3FF` | `papirLys` `#172248` | 9.32 | 4.5 | ✓ |
+| `segl` `#7FD3FF` | `seglLys` `#15305A` | 7.90 | 4.5 | ✓ |
+| `segl` `#7FD3FF` | `gullLys` `#22346A` | 7.17 | 4.5 | ✓ |
+| `asur` `#9FE8DA` | `papir` `#0E1530` | 12.86 | 4.5 | ✓ |
+| `asur` `#9FE8DA` | `papirLys` `#172248` | 11.06 | 4.5 | ✓ |
+| `papirLys` `#172248` | `player1` `#FF9C9C` | 7.72 | 4.5 | ✓ |
+| `papirLys` `#172248` | `player2` `#8EE59B` | 10.18 | 4.5 | ✓ |
+| `papirLys` `#172248` | `player3` `#C9A7FF` | 7.69 | 4.5 | ✓ |
+| `papirLys` `#172248` | `player4` `#FFD27A` | 10.86 | 4.5 | ✓ |
+| `papirLys` `#172248` | `player5` `#7FDDE8` | 9.87 | 4.5 | ✓ |
+| `papirLys` `#172248` | `player6` `#FF9FD6` | 8.23 | 4.5 | ✓ |
+| `papirLys` `#172248` | `player7` `#D4E57A` | 11.25 | 4.5 | ✓ |
+| `papirLys` `#172248` | `player8` `#B8C4D6` | 8.76 | 4.5 | ✓ |
+| `blekk` `#EAF4FF` | `kort` `#1A2752` | 12.97 | 4.5 | ✓ |
+| `blekk2` `#A9BCDD` | `kort` `#1A2752` | 7.50 | 4.5 | ✓ |
+| `glodBlekk` `#160E1E` | `hvitglod` `#FFF7E6` | 17.66 | 4.5 | ✓ |
+| `glodBlekk` `#160E1E` | `gul` `#FFC83D` | 12.17 | 4.5 | ✓ |
+| `kortKant` `#5F7FC2` | `kort` `#1A2752` | 3.64 | 3 | ✓ |
+| `kortKant` `#5F7FC2` | `papir` `#0E1530` | 4.54 | 3 | ✓ |
+| `hvitglod` `#FFF7E6` | `papir` `#0E1530` | 16.86 | 3 | ✓ |
+
+Non-text: gull on papir measures 16.16:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+Two beats, both on 13. The heat-up: the truth warms through the ramp, violet, magenta, orange, yellow, to white-hot, and starts to glow. The prints: a warm halo comes up behind each voter's crest on a lie. Nothing else in the look moves. Reduced Motion: the truth is simply white-hot and the prints are simply there.
+
+| Beat | Values | Note |
+|---|---|---|
+| `gloding` | duration 760ms, ease cubic-bezier(0.45, 0, 0.25, 1) | The truth heats through the five steps of the ramp after it has risen; its type turns dark as it passes orange (13) |
+| `avtrykk` | duration 420ms, ease cubic-bezier(0.22, 1, 0.36, 1) | A voter's warm print swells in behind their crest on a lie, after the lie's verdict lands (13) |

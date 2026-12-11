@@ -1,0 +1,110 @@
+/* look-tampen.css — Tampen brenner / Getting Warmer, a look on Protokoll's structure
+ * (.design/looks/spec.md §Tampen brenner).
+ *
+ * «Kaldt … varmt … tampen brenner!», the hot-and-cold game every child plays, and "you're getting
+ * warmer". Everyone at the table is hunting for the truth, so the game is seen through a thermal
+ * camera. Everything starts cold: a navy page, cold blue cards, ice-white type. On the reveal the
+ * truth heats up through the ramp until it burns white-hot and the camera locks on to it. The lies
+ * stay cold, except for a small warm print behind the crest of each player whose hand chose them.
+ * No new face: Atkinson throughout. The room is the same room seen in heat (looks/tampen.js).
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="tampen"]; Protokoll's own rules
+ *   still apply underneath, with this look's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --tb-*.
+ * - Heat (--tb-fiolett … --tb-hvitglod) appears in two places only: the truth on 13 and the voters'
+ *   prints on a revealed lie. The ballot (11) is every claim on the same cold card.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+@property --tb-kjerne { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --tb-kant { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --tb-rand { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --tb-skrift { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+/* ---- the cold field: the page as a thermal image of an empty room, a faint bloom of slightly less cold */
+[data-skin="protokoll"][data-look="tampen"] body {
+  background: radial-gradient(ellipse 120% 70% at 50% 18%, var(--pk-papir-lys), transparent 70%) fixed, var(--pk-papir);
+}
+/* the minutes' ruled margin would read as a stray light line on the cold page */
+[data-skin="protokoll"][data-look="tampen"] #app { background: none; }
+
+/* ---- 11 and 12: every claim the same cold card ------------------------------------------------ */
+[data-skin="protokoll"][data-look="tampen"] .pk-tallyrow { background: var(--tb-kort); border-color: var(--tb-kort-kant); }
+[data-skin="protokoll"][data-look="tampen"] .pk-ballot:not(.own) { background: var(--tb-kort); border-color: var(--tb-kort-kant); }
+[data-skin="protokoll"][data-look="tampen"] .pk-ballot:not(.own) .pk-box { background: var(--pk-papir); }
+[data-skin="protokoll"][data-look="tampen"] .pk-tallyrow .pk-bar { background: var(--tb-kort-kant); }
+
+/* ---- 13: the lies stay cold ------------------------------------------------------------------ */
+[data-skin="protokoll"][data-look="tampen"] .pk-ent:is(.bluff, .decoy) { isolation: isolate; background: var(--tb-kort); }
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.bluff { border-color: var(--tb-kort-kant); }
+[data-skin="protokoll"][data-look="tampen"] .pk-ent:is(.bluff, .decoy) .pk-bar { background: var(--tb-kort-kant); }
+/* …except where a hand chose one: a warm print behind each voter's crest */
+[data-skin="protokoll"][data-look="tampen"] .pk-ent:is(.bluff, .decoy) .pk-vtoks .dot.pk-tok { position: relative; }
+[data-skin="protokoll"][data-look="tampen"] .pk-ent:is(.bluff, .decoy) .pk-vtoks .dot.pk-tok::before {
+  content: ""; position: absolute; inset: -10px -12px; z-index: -1; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tb-gul) 0%, var(--tb-oransje) 38%, var(--tb-magenta) 62%, color-mix(in srgb, var(--tb-fiolett) 70%, transparent) 82%, transparent 100%);
+}
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.enter:is(.bluff, .decoy) .pk-vtoks .dot.pk-tok::before {
+  animation: tb-avtrykk var(--tb-motion-avtrykk-duration) var(--tb-motion-avtrykk-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes tb-avtrykk { from { opacity: 0; transform: scale(.4); } }
+
+/* ---- 13: the truth heats up to white-hot, and the camera locks on to it ---------------------- */
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth {
+  --tb-kjerne: var(--tb-hvitglod); --tb-kant: var(--tb-gul); --tb-rand: var(--tb-oransje); --tb-skrift: var(--tb-glod-blekk);
+  background: radial-gradient(120% 150% at 50% 40%, var(--tb-kjerne) 34%, var(--tb-kant) 74%, var(--tb-rand) 100%);
+  border: var(--pk-stroke-hair) solid var(--tb-rand); padding-right: 14px;
+  box-shadow: 0 0 30px 3px color-mix(in srgb, var(--tb-magenta) 55%, transparent);
+}
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth :is(.pk-ltr, .pk-ent-txt, .pk-meta, .pk-verdict, .pk-num, .pk-vlabel) { color: var(--tb-skrift); }
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth .pk-ent-txt { font-weight: 700; }
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth .pk-bar { background: color-mix(in srgb, var(--tb-glod-blekk) 18%, transparent); }
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth .pk-bar i { background: var(--tb-skrift); }
+/* a light crest keeps its edge on white-hot: a dark halo, one pixel round */
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth .dot.pk-tok > svg {
+  filter: drop-shadow(1px 0 0 var(--tb-glod-blekk)) drop-shadow(-1px 0 0 var(--tb-glod-blekk)) drop-shadow(0 1px 0 var(--tb-glod-blekk)) drop-shadow(0 -1px 0 var(--tb-glod-blekk));
+}
+/* the viewfinder's four corners, just outside the card */
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth::after {
+  content: ""; position: absolute; inset: -7px; pointer-events: none;
+  --tb-l: 14px; --tb-w: var(--pk-stroke-hair);
+  background:
+    linear-gradient(var(--pk-blekk), var(--pk-blekk)) left top / var(--tb-l) var(--tb-w),
+    linear-gradient(var(--pk-blekk), var(--pk-blekk)) left top / var(--tb-w) var(--tb-l),
+    linear-gradient(var(--pk-blekk), var(--pk-blekk)) right top / var(--tb-l) var(--tb-w),
+    linear-gradient(var(--pk-blekk), var(--pk-blekk)) right top / var(--tb-w) var(--tb-l),
+    linear-gradient(var(--pk-blekk), var(--pk-blekk)) left bottom / var(--tb-l) var(--tb-w),
+    linear-gradient(var(--pk-blekk), var(--pk-blekk)) left bottom / var(--tb-w) var(--tb-l),
+    linear-gradient(var(--pk-blekk), var(--pk-blekk)) right bottom / var(--tb-l) var(--tb-w),
+    linear-gradient(var(--pk-blekk), var(--pk-blekk)) right bottom / var(--tb-w) var(--tb-l);
+  background-repeat: no-repeat;
+}
+/* the heat-up: cold card → violet → magenta → orange → yellow → white-hot, after Protokoll's rise */
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth.enter {
+  animation:
+    pk-rise var(--pk-motion-strykningen-duration) var(--pk-motion-strykningen-ease) backwards,
+    tb-gloding var(--tb-motion-gloding-duration) var(--tb-motion-gloding-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="tampen"] .pk-ent.truth.enter::after {
+  animation: tb-sikte calc(var(--tb-motion-gloding-duration) * 0.4) var(--tb-motion-avtrykk-ease) calc(var(--pk-motion-strykningen-duration) + var(--tb-motion-gloding-duration) * 0.6) backwards;
+}
+@keyframes tb-gloding {
+  0% { --tb-kjerne: var(--tb-kort); --tb-kant: var(--tb-kort); --tb-rand: var(--tb-kort-kant); --tb-skrift: var(--pk-blekk); box-shadow: none; }
+  20% { --tb-kjerne: var(--tb-fiolett); --tb-kant: var(--tb-kort); --tb-rand: var(--tb-kort); }
+  40% { --tb-kjerne: var(--tb-magenta); --tb-kant: var(--tb-fiolett); --tb-rand: var(--tb-kort); }
+  58% { --tb-skrift: var(--pk-blekk); }
+  60% { --tb-kjerne: var(--tb-oransje); --tb-kant: var(--tb-magenta); --tb-rand: var(--tb-fiolett); --tb-skrift: var(--tb-glod-blekk); }
+  80% { --tb-kjerne: var(--tb-gul); --tb-kant: var(--tb-oransje); --tb-rand: var(--tb-magenta); }
+}
+@keyframes tb-sikte { from { opacity: 0; transform: scale(1.08); } }
+
+/* ---- 14: the board, figures in tabular columns ------------------------------------------------ */
+[data-skin="protokoll"][data-look="tampen"] :is(.scoreline b, .t3-ctotal) { font-variant-numeric: tabular-nums; }
+
+/* ---- Reduced Motion: the truth is simply white-hot, the prints simply there ------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="tampen"] .pk-ent.enter:is(.bluff, .decoy) .pk-vtoks .dot.pk-tok::before { animation: none; }
+  [data-skin="protokoll"][data-look="tampen"] .pk-ent.truth.enter,
+  [data-skin="protokoll"][data-look="tampen"] .pk-ent.truth.enter::after { animation: none; }
+}

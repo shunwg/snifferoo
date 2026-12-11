@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 14);
+  assert.equal(LK_STYLES.length, 15);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -56,6 +56,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinHull, "Holes");
   assert.equal(STR.nb.skinMaska, "Maska");
   assert.equal(STR.en.skinMaska, "Straight Face");
+  assert.equal(STR.nb.skinTampen, "Tampen brenner");
+  assert.equal(STR.en.skinTampen, "Getting Warmer");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -590,4 +592,58 @@ test("Maska: every claim keeps the same straight face; only your own winks; only
   const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\)::after \{ animation: none; \}/, "Reduced Motion: the cracked mouth is simply set");
   assert.match(rm, /\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the truth's face is simply still");
+});
+
+test("Tampen brenner: every claim the same cold card; heat only on the truth and the voters' prints on a lie", () => {
+  const sk = TOKENS.skins.tampen;
+  assert.equal(sk.meta.ownPrefix, "tb");
+  assert.match(sk.type.display.cssStack, /^'Atkinson Hyperlegible'/);
+  assert.match(sk.type.body.cssStack, /^'Atkinson Hyperlegible'/);
+  assert.ok(!existsSync(new URL("../vendor/look-tampen-fonts.css", import.meta.url)), "Tampen brenner ships no font file");
+  // the dark type on the white-hot truth holds 4.5:1 over every heat step it can sit on in its end state
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const k of ["hvitglod", "gul", "oransje"]) assert.ok(ratio(sk.own.glodBlekk, sk.own[k]) >= 4.5, `dark type on ${k}`);
+  const css = readFileSync(lookCss("tampen"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }))
+    .filter((r) => !r.sels.every((x) => /^(from|to|\d+%)$/.test(x)));
+  const bare = (s) => s.replace(/\[data-[^\]]+\]\s*/g, "");
+  const HEAT = /--tb-(fiolett|magenta|oransje|gul|hvitglod|kjerne|kant|rand)\b|tb-gloding |tb-avtrykk /;
+  // 11 and 12: a ballot or a tally row leans on the row and its box only; never heat, never a position
+  for (const r of rules) for (const s of r.sels.filter((x) => /pk-ballot|pk-tallyrow/.test(x))) {
+    assert.doesNotMatch(s, /nth-|first-|last-|only-/, `a ballot varies by position: ${s}`);
+    const rest = bare(s).replace(/\.pk-ballot|\.pk-tallyrow|:not\(\.own\)|\.pk-box|\.pk-bar|\s/g, "");
+    assert.equal(rest, "", `ballot selector leans on more than the row: ${s}`);
+    assert.doesNotMatch(r.body, HEAT, `a ballot rule carries heat: ${s}`);
+  }
+  const card = rules.find((r) => r.sels.some((s) => bare(s) === ".pk-ballot:not(.own)"));
+  assert.match(card.body, /background: var\(--tb-kort\); border-color: var\(--tb-kort-kant\)/, "every claim the same cold card");
+  // heat lives in two places: the truth (and its arrival), and the print behind a voter's crest on a lie
+  const PLACES = [".pk-ent.truth", ".pk-ent.truth.enter", ".pk-ent:is(.bluff, .decoy) .pk-vtoks .dot.pk-tok::before", ".pk-ent.enter:is(.bluff, .decoy) .pk-vtoks .dot.pk-tok::before"];
+  const hot = rules.filter((r) => HEAT.test(r.body));
+  assert.ok(hot.length >= 4, "the truth's heat, its heat-up, the print and its motion");
+  for (const r of hot) for (const s of r.sels) assert.ok(PLACES.includes(bare(s)), `heat outside the truth and the prints: ${s}`);
+  for (const kf of css.matchAll(/@keyframes (tb-[\w-]+)/g)) {
+    for (const r of rules.filter((x) => new RegExp(`\\b${kf[1]} `).test(x.body))) for (const s of r.sels) {
+      assert.ok(PLACES.includes(bare(s)) || bare(s) === ".pk-ent.truth.enter::after", `${kf[1]} runs outside the reveal: ${s}`);
+    }
+  }
+  // the print sits behind the crest, inside a lie that is its own layer, so it shows and never covers the crest
+  const print = rules.find((r) => r.sels.some((s) => bare(s) === PLACES[2]));
+  assert.match(print.body, /z-index: -1;/);
+  assert.match(css, /\.pk-ent:is\(\.bluff, \.decoy\) \{ isolation: isolate;/);
+  // the truth: white-hot core, dark type, no seal; its colours are registered so they can heat up
+  for (const k of ["kjerne", "kant", "rand"]) assert.match(css, new RegExp(`@property --tb-${k} \\{ syntax: '<color>'; inherits: false;`));
+  assert.match(css, /@property --tb-skrift \{ syntax: '<color>'; inherits: true;/, "the truth's type follows its heat");
+  const truth = rules.find((r) => r.sels.some((s) => bare(s) === ".pk-ent.truth") && /--tb-kjerne:/.test(r.body));
+  assert.match(truth.body, /--tb-kjerne: var\(--tb-hvitglod\);/);
+  assert.match(truth.body, /--tb-skrift: var\(--tb-glod-blekk\);/);
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+  // the heat-up starts from the cold card, so the truth looks like every other claim until it warms
+  const kf = css.match(/@keyframes tb-gloding \{([\s\S]*?)\n\}/)[1];
+  assert.match(kf, /0% \{ --tb-kjerne: var\(--tb-kort\); --tb-kant: var\(--tb-kort\);/);
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\) \.pk-vtoks \.dot\.pk-tok::before \{ animation: none; \}/, "Reduced Motion: the prints are simply there");
+  assert.match(rm, /\.pk-ent\.truth\.enter,[\s\S]*?\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the truth is simply white-hot");
 });
