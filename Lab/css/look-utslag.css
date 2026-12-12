@@ -115,6 +115,6 @@
 
 /* ---- Reduced Motion: still paper, every trace simply there --------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  [data-skin="protokoll"][data-look="utslag"] body::before,
+  [data-skin="protokoll"][data-look="utslag"] body:is([data-pk-screen="HOME"], [data-pk-screen="WAIT"], [data-pk-screen="VOTEWAIT"])::before,
   [data-skin="protokoll"][data-look="utslag"] .pk-ent.enter:is(.bluff, .decoy)::before { animation: none; }
 }

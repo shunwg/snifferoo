@@ -181,6 +181,23 @@ test("Nattmøte's stamp: every lie carries its word in both languages; the truth
   assert.match(UI, /\$\{isT \? "" : ` data-stamp="\$\{esc\(t\("stampLie"\)\)\}"`\}/);
 });
 
+test("Reduced Motion reaches every animated ::before/::after (base.css's `*` kill never matches a pseudo-element)", () => {
+  // so each look stops its own: the same selector with animation: none, or display: none as the end state
+  const split = (x) => x.split(/,(?![^()]*\))/).map((y) => y.trim().replace(/\s+/g, " ")).filter(Boolean);
+  const rules = (t) => [...t.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sels: split(m[1]), body: m[2] }));
+  // a stop written as `X :is(.a, .b)::after` covers `X .a::after` and `X .b::after`
+  const expand = (x) => { const m = x.match(/^(.*?)(:is\(([^()]*)\))(::(?:before|after))$/); return m ? [x, ...m[3].split(",").map((a) => m[1] + a.trim() + m[4])] : [x]; };
+  for (const n of BUILT) {
+    const css = readFileSync(lookCss(n), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const at = css.indexOf("@media (prefers-reduced-motion: reduce)");
+    const stops = new Set(rules(css.slice(at)).filter((r) => /animation: none|display: none/.test(r.body)).flatMap((r) => r.sels.flatMap(expand)));
+    for (const r of rules(css.slice(0, at))) {
+      if (!/animation:\s*(?!none\b)[\w-]/.test(r.body)) continue;
+      for (const s of r.sels.filter((x) => /::(before|after)$/.test(x))) assert.ok(stops.has(s), `${n}: ${s} still animates under Reduced Motion`);
+    }
+  }
+});
+
 test("each look reads only its own --<prefix>-* tokens that tokens.css or the look itself declares", () => {
   for (const n of BUILT) {
     const own = TOKENS.skins[n].meta.ownPrefix; const css = readFileSync(lookCss(n), "utf8");
@@ -299,7 +316,7 @@ test("Utslag's needle: a lie's trace spikes, the truth's lies flat, and no ballo
   assert.equal(feed.length, 1);
   assert.deepEqual([...feed[0].matchAll(/data-pk-screen="(\w+)"/g)].map((m) => m[1]).sort(), ["HOME", "VOTEWAIT", "WAIT"]);
   const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
-  assert.match(rm, /body::before/, "Reduced Motion: still paper");
+  assert.match(rm, /body:is\(\[data-pk-screen="HOME"\], \[data-pk-screen="WAIT"\], \[data-pk-screen="VOTEWAIT"\]\)::before,/, "Reduced Motion: still paper, on the same selector that feeds it");
   assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\)::before \{ animation: none; \}/, "Reduced Motion: the trace is simply there");
   // the truth carries no seal in this look: the flat line is the verdict
   assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
