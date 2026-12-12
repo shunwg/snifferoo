@@ -139,7 +139,13 @@
    name in that style's display face and its three colours (tokens.css
    --swatch-<style>-*, handed in as --sw1..3 and --swf on the button). Chosen is a
    heavier ink edge on a raised plate, not a fill, so the swatches stay readable. */
-.stylepick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+/* Two columns only while each can hold the widest name whole: «Snakkeboble» in its own face needs a 150 px
+   cell. Narrower (a 320 px phone, or 150 % browser zoom, which leaves about 240 px) it is one column, so no
+   name ever breaks mid-word. At 360 px and up the two columns are exactly as before. */
+.stylepick {
+  display: grid; gap: 8px; margin: 8px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(150px, calc((100% - 8px) / 2))), 1fr));
+}
 .stylebtn {
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px;
   min-width: 0; min-height: 68px; padding: 10px 12px; text-align: left; cursor: pointer;
