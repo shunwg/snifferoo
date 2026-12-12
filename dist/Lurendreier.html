@@ -2573,6 +2573,7 @@ html, body { overscroll-behavior-y: contain; }
     var(--pk-papir);
 }
 [data-skin="protokoll"][data-look="nattmote"] #app { background: none; }
+[data-skin="protokoll"][data-look="nattmote"] body[data-pk-screen="HOME"] .urne-stage { --pk-papir: var(--pk-eik-dempet); }
 [data-skin="protokoll"][data-look="nattmote"] body[data-pk-screen="HOME"] {
   background:
     radial-gradient(ellipse 120% 50% at 50% 34%, color-mix(in srgb, var(--pk-gull) 16%, transparent), transparent 70%),
@@ -3849,6 +3850,7 @@ html, body { overscroll-behavior-y: contain; }
   background: radial-gradient(ellipse 120% 70% at 50% 18%, var(--pk-papir-lys), transparent 70%) fixed, var(--pk-papir);
 }
 [data-skin="protokoll"][data-look="tampen"] #app { background: none; }
+[data-skin="protokoll"][data-look="tampen"] body[data-pk-screen="HOME"] .urne-stage { --pk-papir: var(--pk-blekk2); }
 
 [data-skin="protokoll"][data-look="tampen"] .pk-tallyrow { background: var(--tb-kort); border-color: var(--tb-kort-kant); }
 [data-skin="protokoll"][data-look="tampen"] .pk-ballot:not(.own) { background: var(--tb-kort); border-color: var(--tb-kort-kant); }

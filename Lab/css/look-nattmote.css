@@ -20,6 +20,8 @@
 }
 /* the minutes' ruled margin would read as a stray light line in the dark */
 [data-skin="protokoll"][data-look="nattmote"] #app { background: none; }
+/* 01: the Hairline ballot box draws its lines in --pk-papir over --pk-eik; the paper is night-dark here, so its lines would vanish: draw them in the dimmed ink, and the lamp-lit slip still leads */
+[data-skin="protokoll"][data-look="nattmote"] body[data-pk-screen="HOME"] .urne-stage { --pk-papir: var(--pk-eik-dempet); }
 [data-skin="protokoll"][data-look="nattmote"] body[data-pk-screen="HOME"] {
   background:
     radial-gradient(ellipse 120% 50% at 50% 34%, color-mix(in srgb, var(--pk-gull) 16%, transparent), transparent 70%),

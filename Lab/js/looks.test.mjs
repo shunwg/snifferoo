@@ -198,6 +198,21 @@ test("Reduced Motion reaches every animated ::before/::after (base.css's `*` kil
   }
 });
 
+test("01: the Home ballot box's lines hold 3:1 on Home's ground in every look", () => {
+  // the figure draws its lines in --pk-papir over --pk-eik (hairline.js); a dark look must hand it light lines
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const camel = (k) => k.replace(/-(\w)/g, (m, c) => c.toUpperCase());
+  for (const n of BUILT) {
+    const sk = TOKENS.skins[n]; const css = readFileSync(lookCss(n), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const tok = (pre, k) => (pre === "pk" ? sk.palette : sk.own)[camel(k)];
+    const over = (sel, role) => { const m = css.match(new RegExp(`body\\[data-pk-screen="HOME"\\]${sel} \\{[^}]*--pk-${role}: var\\(--([a-z]+)-([\\w-]+)\\)`)); return m && tok(m[1], m[2]); };
+    const ground = over("", "eik") || sk.palette.eik, line = over(" \\.urne-stage", "papir") || sk.palette.papir;
+    assert.ok(ratio(line, ground) >= 3, `${n}: the ballot box's lines ${line} on ${ground} are ${ratio(line, ground).toFixed(2)}:1`);
+  }
+});
+
 test("each look reads only its own --<prefix>-* tokens that tokens.css or the look itself declares", () => {
   for (const n of BUILT) {
     const own = TOKENS.skins[n].meta.ownPrefix; const css = readFileSync(lookCss(n), "utf8");

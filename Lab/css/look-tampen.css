@@ -27,6 +27,8 @@
 }
 /* the minutes' ruled margin would read as a stray light line on the cold page */
 [data-skin="protokoll"][data-look="tampen"] #app { background: none; }
+/* 01: the Hairline ballot box draws its lines in --pk-papir over --pk-eik; the paper is cold navy here, so its lines would vanish into the navy ground: draw them ice-blue */
+[data-skin="protokoll"][data-look="tampen"] body[data-pk-screen="HOME"] .urne-stage { --pk-papir: var(--pk-blekk2); }
 
 /* ---- 11 and 12: every claim the same cold card ------------------------------------------------ */
 [data-skin="protokoll"][data-look="tampen"] .pk-tallyrow { background: var(--tb-kort); border-color: var(--tb-kort-kant); }
