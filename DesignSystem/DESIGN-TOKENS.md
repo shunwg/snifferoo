@@ -1675,3 +1675,97 @@ Two beats, both on 13. The heat-up: the truth warms through the ramp, violet, ma
 |---|---|---|
 | `gloding` | duration 760ms, ease cubic-bezier(0.45, 0, 0.25, 1) | The truth heats through the five steps of the ramp after it has risen; its type turns dark as it passes orange (13) |
 | `avtrykk` | duration 420ms, ease cubic-bezier(0.22, 1, 0.36, 1) | A voter's warm print swells in behind their crest on a lie, after the lie's verdict lands (13) |
+
+## Look: Falsk / Off Key (`skins.falsk`, extends protokoll)
+
+Emitted as `:root[data-skin="protokoll"][data-look="falsk"]`; switched by `?skin=falsk` or the Stil control (screens 18, 19). Every protokoll rule still applies; this block re-declares each `--pk-` role and adds its own parts under `--fa-`. Source: .design/looks/spec.md §Falsk.
+
+> Norwegian packs the game into one musical pun. «Falsk» means both fake and out of tune; «det stemmer» means that's right, and a «stemme» is a vote, a voice and tuning. English has "rings true", "a false note" and "off key". So every claim is a note on a small staff. During the vote they all sit on the same line. On the reveal the lies go off key: one that fooled someone goes sharp, one nobody bought falls flat. The truth holds its pitch and gets the natural sign, in the one colour of the look, the green of a tuner that says in tune.
+
+| Token | Hex | Role |
+|---|---|---|
+| `--pk-papir` | `#F3ECDC` | Cream manuscript paper |
+| `--pk-papir-lys` | `#FBF7EC` | Plates and inputs: a fresh sheet |
+| `--pk-papir-linje` | `#DDD3BE` | Hairlines, sunken fills, disabled plates |
+| `--pk-blekk` | `#1A1714` | Engraving black: text, notes, accidentals, and the main button on the light page (redrawn in look-falsk.css) |
+| `--pk-blekk2` | `#554E45` | Secondary text |
+| `--pk-eik` | `#1A1714` | Piano black: home ground, secret card, handover |
+| `--pk-eik2` | `#2A2622` | Raised surface on piano black |
+| `--pk-eik-dempet` | `#B8AE9C` | Secondary text on piano black |
+| `--pk-gull` | `#F3ECDC` | Ivory: the accent on piano black (main button, hold ring, tagline), like the keys |
+| `--pk-gull-hover` | `#FBF7EC` | Accent hover |
+| `--pk-gull-trykk` | `#E2D9C4` | Accent pressed |
+| `--pk-gull-lys` | `#EAE0C8` | The board's leader: a deeper cream |
+| `--pk-segl` | `#1E6B45` | Tuner green: the truth's words («Sant», its tally), in tune |
+| `--pk-segl-lys` | `#E1EEDF` | Faint green wash behind the truth |
+| `--pk-asur` | `#2F4A8A` | Game master, GM fake, focus ring: a deep blue, told apart by the dashed line |
+| `--pk-paa-gull` | `#1A1714` | Text on gull |
+| `--pk-paa-eik` | `#F3ECDC` | Text on eik |
+| `--fa-note` | `#1A1714` | Every notehead, rest, sharp and flat: the same engraving black |
+| `--fa-linje` | `#8A8172` | The five lines of each card's staff |
+| `--fa-stemt` | `#1E6B45` | In tune: the truth's staff, its note and its natural sign on 13, and nothing else in the look |
+
+| Seat | Tincture | Hex | Partition |
+|---|---|---|---|
+| 1 | Rød | `#B42B22` | helt |
+| 2 | Blå | `#2D5DA8` | kløvd |
+| 3 | Lilla | `#7B3FA0` | delt |
+| 4 | Oker | `#8F5B00` | skrådelt |
+| 5 | Petrol | `#0F6E77` | skråkløvd |
+| 6 | Magenta | `#A3266A` | kvadrert |
+| 7 | Umbra | `#6B5B3E` | sparre |
+| 8 | Skifer | `#4F5B66` | ginnet |
+
+Display: **Gloock** — No new face. Protokoll's own serif, at 400, for titles, the word and the truth: the engraved title page of a score. Body: **Atkinson Hyperlegible** — The interface; 400 and 700.
+
+Radius: plate 3 px · button 3 px · chip 999 px. Stroke: hair 2 px · gold 2 px.
+
+### Contrast (WCAG 2.1: text 4.5:1, or the pair's own floor; a pair under its floor fails the build)
+
+| Foreground | Background | Ratio | Floor | Pass |
+|---|---|---|---|---|
+| `paaGull` `#1A1714` | `gull` `#F3ECDC` | 15.16 | 4.5 | ✓ |
+| `paaGull` `#1A1714` | `gullHover` `#FBF7EC` | 16.67 | 4.5 | ✓ |
+| `paaGull` `#1A1714` | `gullTrykk` `#E2D9C4` | 12.71 | 4.5 | ✓ |
+| `paaEik` `#F3ECDC` | `eik` `#1A1714` | 15.16 | 4.5 | ✓ |
+| `paaEik` `#F3ECDC` | `eik2` `#2A2622` | 12.76 | 4.5 | ✓ |
+| `eikDempet` `#B8AE9C` | `eik` `#1A1714` | 8.14 | 4.5 | ✓ |
+| `eikDempet` `#B8AE9C` | `eik2` `#2A2622` | 6.84 | 4.5 | ✓ |
+| `gull` `#F3ECDC` | `eik` `#1A1714` | 15.16 | 4.5 | ✓ |
+| `blekk` `#1A1714` | `papir` `#F3ECDC` | 15.16 | 4.5 | ✓ |
+| `blekk` `#1A1714` | `papirLys` `#FBF7EC` | 16.67 | 4.5 | ✓ |
+| `blekk` `#1A1714` | `papirLinje` `#DDD3BE` | 12.01 | 4.5 | ✓ |
+| `blekk` `#1A1714` | `gullLys` `#EAE0C8` | 13.59 | 4.5 | ✓ |
+| `blekk` `#1A1714` | `seglLys` `#E1EEDF` | 14.87 | 4.5 | ✓ |
+| `blekk2` `#554E45` | `papir` `#F3ECDC` | 6.96 | 4.5 | ✓ |
+| `blekk2` `#554E45` | `papirLys` `#FBF7EC` | 7.66 | 4.5 | ✓ |
+| `blekk2` `#554E45` | `gullLys` `#EAE0C8` | 6.24 | 4.5 | ✓ |
+| `blekk2` `#554E45` | `seglLys` `#E1EEDF` | 6.83 | 4.5 | ✓ |
+| `segl` `#1E6B45` | `papir` `#F3ECDC` | 5.50 | 4.5 | ✓ |
+| `segl` `#1E6B45` | `papirLys` `#FBF7EC` | 6.05 | 4.5 | ✓ |
+| `segl` `#1E6B45` | `seglLys` `#E1EEDF` | 5.39 | 4.5 | ✓ |
+| `segl` `#1E6B45` | `gullLys` `#EAE0C8` | 4.93 | 4.5 | ✓ |
+| `asur` `#2F4A8A` | `papir` `#F3ECDC` | 7.23 | 4.5 | ✓ |
+| `asur` `#2F4A8A` | `papirLys` `#FBF7EC` | 7.95 | 4.5 | ✓ |
+| `papirLys` `#FBF7EC` | `player1` `#B42B22` | 5.93 | 4.5 | ✓ |
+| `papirLys` `#FBF7EC` | `player2` `#2D5DA8` | 6.05 | 4.5 | ✓ |
+| `papirLys` `#FBF7EC` | `player3` `#7B3FA0` | 6.41 | 4.5 | ✓ |
+| `papirLys` `#FBF7EC` | `player4` `#8F5B00` | 5.35 | 4.5 | ✓ |
+| `papirLys` `#FBF7EC` | `player5` `#0F6E77` | 5.58 | 4.5 | ✓ |
+| `papirLys` `#FBF7EC` | `player6` `#A3266A` | 6.45 | 4.5 | ✓ |
+| `papirLys` `#FBF7EC` | `player7` `#6B5B3E` | 6.15 | 4.5 | ✓ |
+| `papirLys` `#FBF7EC` | `player8` `#4F5B66` | 6.49 | 4.5 | ✓ |
+| `note` `#1A1714` | `papirLys` `#FBF7EC` | 16.67 | 3 | ✓ |
+| `linje` `#8A8172` | `papirLys` `#FBF7EC` | 3.59 | 3 | ✓ |
+| `stemt` `#1E6B45` | `seglLys` `#E1EEDF` | 5.39 | 3 | ✓ |
+
+Non-text: gull on papir measures 1.00:1, so every gold surface on paper carries a 1.5 px blekk outline.
+
+### Motion
+
+One beat, on 13: the pitch bend. A lie's note slides off the line, up a step if it fooled someone and down a step if nobody bought it, and its sharp or flat appears. The truth's note holds the line with a short vibrato that settles, and its natural sign appears. Nothing else in the look moves. Reduced Motion: every note simply sits where it ends.
+
+| Beat | Values | Note |
+|---|---|---|
+| `bend` | duration 420ms, ease cubic-bezier(0.3, 0, 0.2, 1) | A lie's note slides half a staff space (3 px) off the middle line, after its verdict lands (13) |
+| `vibrato` | duration 640ms, ease ease-out | The truth's note wavers round the line, a little less each time, and settles on it (13) |

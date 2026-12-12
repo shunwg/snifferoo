@@ -981,6 +981,55 @@
   --tb-motion-avtrykk-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ---- look: falsk — opt-in, applied by <html data-skin="protokoll" data-look="falsk">. .design/looks/spec.md §Falsk ---- */
+:root[data-skin="protokoll"][data-look="falsk"] {
+  /* palette */
+  --pk-papir: #F3ECDC;
+  --pk-papir-lys: #FBF7EC;
+  --pk-papir-linje: #DDD3BE;
+  --pk-blekk: #1A1714;
+  --pk-blekk2: #554E45;
+  --pk-eik: #1A1714;
+  --pk-eik2: #2A2622;
+  --pk-eik-dempet: #B8AE9C;
+  --pk-gull: #F3ECDC;
+  --pk-gull-hover: #FBF7EC;
+  --pk-gull-trykk: #E2D9C4;
+  --pk-gull-lys: #EAE0C8;
+  --pk-segl: #1E6B45;
+  --pk-segl-lys: #E1EEDF;
+  --pk-asur: #2F4A8A;
+  --pk-paa-gull: #1A1714;
+  --pk-paa-eik: #F3ECDC;
+  /* own — the look's signature parts */
+  --fa-note: #1A1714;
+  --fa-linje: #8A8172;
+  --fa-stemt: #1E6B45;
+  /* player tinctures — override the base palette, reached through AVA */
+  --color-player-1: #B42B22;
+  --color-player-2: #2D5DA8;
+  --color-player-3: #7B3FA0;
+  --color-player-4: #8F5B00;
+  --color-player-5: #0F6E77;
+  --color-player-6: #A3266A;
+  --color-player-7: #6B5B3E;
+  --color-player-8: #4F5B66;
+  /* type */
+  --pk-font-display: 'Gloock', Georgia, 'Times New Roman', serif;
+  --pk-font-body: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  /* radius + stroke */
+  --pk-radius-plate: 3px;
+  --pk-radius-button: 3px;
+  --pk-radius-chip: 999px;
+  --pk-stroke-hair: 2px;
+  --pk-stroke-gold: 2px;
+  /* motion */
+  --fa-motion-bend-duration: 420ms;
+  --fa-motion-bend-ease: cubic-bezier(0.3, 0, 0.2, 1);
+  --fa-motion-vibrato-duration: 640ms;
+  --fa-motion-vibrato-ease: ease-out;
+}
+
 /* ---- style picker swatches (screens 18, 19) — meta.swatch of each skin, plus Klassisk ---- */
 :root {
   --swatch-classic-1: var(--color-bg);
@@ -1043,4 +1092,8 @@
   --swatch-tampen-2: #1A2752;
   --swatch-tampen-3: #FFC83D;
   --swatch-tampen-font: 'Atkinson Hyperlegible', 'Helvetica Neue', Arial, sans-serif;
+  --swatch-falsk-1: #F3ECDC;
+  --swatch-falsk-2: #1A1714;
+  --swatch-falsk-3: #1E6B45;
+  --swatch-falsk-font: 'Gloock', Georgia, 'Times New Roman', serif;
 }

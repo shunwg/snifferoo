@@ -1,0 +1,124 @@
+/* look-falsk.css — Falsk / Off Key, a look on Protokoll's structure (.design/looks/spec.md §Falsk).
+ *
+ * Norwegian packs the game into one musical pun. «Falsk» means both fake and out of tune; «det stemmer»
+ * means that's right, and a «stemme» is a vote, a voice and tuning. English has "rings true", "a false
+ * note", "off key". So every claim is a note on a small staff in its right margin. During the vote they
+ * all sit on the same line; your own claim shows a rest, because you sit this one out. On the reveal the
+ * lies go off key: one that fooled someone goes sharp (♯, a step up), one nobody bought falls flat (♭, a
+ * step down). The truth holds its pitch with a short vibrato and gets the natural sign (♮), in the look's
+ * one colour, the green of a tuner that says in tune. The signs' shapes carry the meaning without colour.
+ * No new face: Gloock (Protokoll's own serif) for titles and the truth, Atkinson for the interface. The
+ * room is a rehearsal room with manuscript pages on the walls and a piano-black table (looks/falsk.js).
+ *
+ * RULES OF THIS FILE
+ * - Every selector starts with [data-skin="protokoll"][data-look="falsk"]; Protokoll's own rules still
+ *   apply underneath, with this look's --pk-* values (tokens.css).
+ * - Colours, faces and timings only through var(): --pk-* (re-declared by the look) and --fa-*.
+ * - The ballot (11) and the live tally (12) show every claim with the same note on the same line; your own
+ *   shows a rest. Sharps, flats and naturals exist only on 13, and the green only on the truth.
+ * - The staff sits in a right margin the card keeps clear of text.
+ * - Each beat has a Reduced Motion end state at the foot of the file.
+ */
+[data-skin="protokoll"][data-look="falsk"] {
+  /* shapes only, no colour: the engraver's five signs, each drawn in its own small box */
+  --fa-ned: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 22'%3E%3Cellipse cx='5.6' cy='3.6' rx='3.6' ry='2.55' transform='rotate(-22 5.6 3.6)'/%3E%3Crect x='1.65' y='3.8' width='1.3' height='17.2'/%3E%3C/svg%3E");
+  --fa-opp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 22'%3E%3Cellipse cx='4.4' cy='18.4' rx='3.6' ry='2.55' transform='rotate(-22 4.4 18.4)'/%3E%3Crect x='7.05' y='1' width='1.3' height='17.2'/%3E%3C/svg%3E");
+  --fa-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 22'%3E%3Cpath d='M3.4 2 7 6.4 3.9 10.6 7.2 14.9Q3.2 13.3 3.6 16.6 3.9 18.9 6 20.4' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+  --fa-kryss: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 20'%3E%3Crect x='2' y='2.6' width='1.1' height='16'/%3E%3Crect x='4.9' y='1.6' width='1.1' height='16'/%3E%3Cpath d='M.6 7.9 7.4 6.2V8L.6 9.7ZM.6 12.4 7.4 10.7V12.5L.6 14.2Z'/%3E%3C/svg%3E");
+  --fa-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 20'%3E%3Crect x='1.4' y='1' width='1.1' height='17.8'/%3E%3Cpath d='M2.5 18.8C6.4 16.8 7.8 13.8 6 12.5 4.6 11.5 3.2 12.4 2.5 13.6V15.1C3.3 13.9 4.4 13.3 5 13.9 5.8 14.8 4.6 16.8 2.5 17.8Z'/%3E%3C/svg%3E");
+  --fa-oppl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 20'%3E%3Crect x='1.6' y='1.5' width='1.1' height='12.6'/%3E%3Crect x='5.3' y='6' width='1.1' height='12.6'/%3E%3Cpath d='M1.6 7.9 6.4 6.6V8.4L1.6 9.7ZM1.6 12.4 6.4 11.1V12.9L1.6 14.2Z'/%3E%3C/svg%3E");
+  /* the staff: five lines 6 px apart, in a 46 × 25 box at the card's right edge, centred */
+  --fa-stav: repeating-linear-gradient(to bottom, var(--fa-strek, var(--fa-linje)) 0 1px, transparent 1px 6px);
+}
+
+/* ---- the main button: black on the cream page; on piano black it is ivory (gull) -------------------- */
+[data-skin="protokoll"][data-look="falsk"] .btn:not(.secondary):not(.modebtn):not(:disabled),
+[data-skin="protokoll"][data-look="falsk"] .btn.gm:not(:disabled) {
+  background: var(--pk-blekk); color: var(--pk-papir-lys); border: var(--pk-stroke-gold) solid var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="falsk"] :is(body[data-pk-screen="HOME"], .handover, .card.secret) .btn:not(.secondary):not(.modebtn):not(:disabled) {
+  background: var(--pk-gull); color: var(--pk-paa-gull); border-color: var(--pk-gull);
+}
+/* green is the truth's alone, so the margin rule goes, and an error, a running-out clock and the goal line
+   stay black: a green error would read as all clear */
+[data-skin="protokoll"][data-look="falsk"] #app { background: none; }
+[data-skin="protokoll"][data-look="falsk"] .banner[style*="--color-timer-urgent"] {
+  background: var(--pk-papir-lys) !important; color: var(--pk-blekk); border-color: var(--pk-blekk);
+}
+[data-skin="protokoll"][data-look="falsk"] .clockwrap .clocknum.urgent { color: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="falsk"] .clockbar.urgent { --clockcol: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="falsk"] .siren { box-shadow: inset 0 0 90px 18px var(--pk-blekk); }
+[data-skin="protokoll"][data-look="falsk"] .t3-goaltxt { fill: var(--pk-blekk); }
+[data-skin="protokoll"][data-look="falsk"] .t3-goal { stroke: var(--pk-blekk); }
+
+/* ---- every claim gets a staff in its right margin, and one sign on it --------------------------------- */
+[data-skin="protokoll"][data-look="falsk"] :is(.pk-ballot, .pk-tallyrow) { position: relative; padding-right: 70px; }
+[data-skin="protokoll"][data-look="falsk"] .pk-ent { padding-right: 70px; }
+[data-skin="protokoll"][data-look="falsk"] :is(.pk-ballot:not(.own), .pk-tallyrow, .pk-ent:is(.bluff, .decoy)) {
+  background: var(--fa-stav) right 14px center / 46px 25px no-repeat, var(--pk-papir-lys);
+}
+/* the note (::after): its head on the middle line, the staff's third, stem down as an engraver sets it there;
+   --fa-hy is where the head (or a rest's middle) sits inside its 10 × 22 box */
+[data-skin="protokoll"][data-look="falsk"] :is(.pk-ballot, .pk-tallyrow, .pk-ent)::after {
+  content: ""; position: absolute; right: 22px; top: calc(50% - 0.5px - var(--fa-hy, 3.6px)); width: 10px; height: 22px; pointer-events: none;
+  background: var(--fa-tone, var(--fa-note));
+  -webkit-mask: var(--fa-hals, var(--fa-ned)) center / 10px 22px no-repeat; mask: var(--fa-hals, var(--fa-ned)) center / 10px 22px no-repeat;
+}
+/* your own claim: a rest on plain paper, because you sit this one out */
+[data-skin="protokoll"][data-look="falsk"] .pk-ballot.own {
+  background: var(--fa-stav) right 14px center / 46px 25px no-repeat, var(--pk-papir);
+}
+[data-skin="protokoll"][data-look="falsk"] .pk-ballot.own { --fa-hals: var(--fa-pause); --fa-hy: 11px; }
+
+/* ---- 13: the lies go off key; the sign (::before) sits just left of the note, at its new pitch ---------- */
+[data-skin="protokoll"][data-look="falsk"] .pk-ent::before {
+  content: ""; position: absolute; right: 34px; top: calc(50% - 0.5px - var(--fa-anker, 10px)); width: 8px; height: 20px; pointer-events: none;
+  background: var(--fa-tone, var(--fa-note));
+  -webkit-mask: var(--fa-tegn) center / 8px 20px no-repeat; mask: var(--fa-tegn) center / 8px 20px no-repeat;
+}
+/* it fooled someone: sharp, a step up */
+[data-skin="protokoll"][data-look="falsk"] .pk-ent:is(.bluff, .decoy):has(.pk-vtoks) { --fa-tegn: var(--fa-kryss); --fa-steg: -3px; }
+/* nobody bought it: it fell flat, a step down, below the middle line so its stem turns up; a flat's bowl,
+   not its middle, sits on the pitch */
+[data-skin="protokoll"][data-look="falsk"] .pk-ent:is(.bluff, .decoy):not(:has(.pk-vtoks)) { --fa-tegn: var(--fa-b); --fa-steg: 3px; --fa-anker: 15px; --fa-hals: var(--fa-opp); --fa-hy: 18.4px; }
+[data-skin="protokoll"][data-look="falsk"] .pk-ent:is(.bluff, .decoy)::after,
+[data-skin="protokoll"][data-look="falsk"] .pk-ent:is(.bluff, .decoy)::before { translate: 0 var(--fa-steg); }
+[data-skin="protokoll"][data-look="falsk"] .pk-ent.enter:is(.bluff, .decoy)::after {
+  animation: fa-bend var(--fa-motion-bend-duration) var(--fa-motion-bend-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="falsk"] .pk-ent.enter:is(.bluff, .decoy)::before {
+  animation: fa-tegn var(--fa-motion-bend-duration) var(--fa-motion-bend-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes fa-bend { from { translate: 0 0; } }
+@keyframes fa-tegn { from { translate: 0 0; opacity: 0; } }
+
+/* ---- 13: the truth holds its pitch, in tune: green staff, green note, the natural sign ------------------ */
+[data-skin="protokoll"][data-look="falsk"] .pk-ent.truth {
+  --fa-tegn: var(--fa-oppl); --fa-tone: var(--fa-stemt); --fa-strek: var(--fa-stemt);
+  background: var(--fa-stav) right 14px center / 46px 25px no-repeat, var(--pk-segl-lys);
+}
+[data-skin="protokoll"][data-look="falsk"] .pk-ent.truth .pk-seal { display: none; }
+[data-skin="protokoll"][data-look="falsk"] .pk-ent.truth.enter::after {
+  animation: fa-vibrato var(--fa-motion-vibrato-duration) var(--fa-motion-vibrato-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+[data-skin="protokoll"][data-look="falsk"] .pk-ent.truth.enter::before {
+  animation: fa-tegn var(--fa-motion-bend-duration) var(--fa-motion-bend-ease) var(--pk-motion-strykningen-duration) backwards;
+}
+@keyframes fa-vibrato {
+  0% { translate: 0 -2px; } 20% { translate: 0 1.6px; } 40% { translate: 0 -1.1px; } 60% { translate: 0 .7px; } 80% { translate: 0 -.3px; } 100% { translate: 0 0; }
+}
+
+/* ---- 16: the game ends on a final barline under the standings ----------------------------------------- */
+[data-skin="protokoll"][data-look="falsk"] :is(.scoreline b, .t3-ctotal) { font-variant-numeric: tabular-nums; }
+[data-skin="protokoll"][data-look="falsk"] .standings::after {
+  content: ""; display: block; height: 8px; margin-top: 6px;
+  background: linear-gradient(to bottom, var(--pk-blekk) 0 1.5px, transparent 1.5px 4px, var(--pk-blekk) 4px 8px);
+}
+
+/* ---- Reduced Motion: every note simply sits where it ends, every sign simply there --------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="protokoll"][data-look="falsk"] .pk-ent.enter:is(.bluff, .decoy)::after,
+  [data-skin="protokoll"][data-look="falsk"] .pk-ent.enter:is(.bluff, .decoy)::before { animation: none; }
+  [data-skin="protokoll"][data-look="falsk"] .pk-ent.truth.enter::after,
+  [data-skin="protokoll"][data-look="falsk"] .pk-ent.truth.enter::before { animation: none; }
+}

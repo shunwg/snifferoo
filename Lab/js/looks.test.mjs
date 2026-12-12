@@ -31,7 +31,7 @@ const topLevel = (list) => {
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
   assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
-  assert.equal(LK_STYLES.length, 15);
+  assert.equal(LK_STYLES.length, 16);
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -58,6 +58,8 @@ test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in
   assert.equal(STR.en.skinMaska, "Straight Face");
   assert.equal(STR.nb.skinTampen, "Tampen brenner");
   assert.equal(STR.en.skinTampen, "Getting Warmer");
+  assert.equal(STR.nb.skinFalsk, "Falsk");
+  assert.equal(STR.en.skinFalsk, "Off Key");
 });
 
 test("a style maps to two attributes on <html> and back again", () => {
@@ -646,4 +648,49 @@ test("Tampen brenner: every claim the same cold card; heat only on the truth and
   const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
   assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\) \.pk-vtoks \.dot\.pk-tok::before \{ animation: none; \}/, "Reduced Motion: the prints are simply there");
   assert.match(rm, /\.pk-ent\.truth\.enter,[\s\S]*?\.pk-ent\.truth\.enter::after \{ animation: none; \}/, "Reduced Motion: the truth is simply white-hot");
+});
+
+test("Falsk: every claim the same note on the same line; only your own rests; sharp only if it fooled someone, flat only if not; the truth in tune", () => {
+  const sk = TOKENS.skins.falsk;
+  assert.equal(sk.meta.ownPrefix, "fa");
+  assert.match(sk.type.display.cssStack, /^'Gloock'/);
+  assert.match(sk.type.body.cssStack, /^'Atkinson Hyperlegible'/);
+  assert.ok(!existsSync(new URL("../vendor/look-falsk-fonts.css", import.meta.url)), "Falsk ships no font file");
+  const css = readFileSync(lookCss("falsk"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...css.matchAll(/^\s*([^@{}\s][^{}]*)\{([^}]*)\}/gm)].map((m) => ({ sels: topLevel(m[1]), body: m[2] }))
+    .filter((r) => !r.sels.every((x) => /^(from|to|\d+%)$/.test(x)));
+  const bare = (s) => s.replace(/\[data-[^\]]+\]\s*/g, "");
+  const OFF = /var\(--fa-(kryss|b|oppl|stemt)\)|fa-(bend|tegn|vibrato) |--fa-steg/;
+  // 11 and 12: a ballot or a tally row reaches the staff only through these four rules; never a position, a pick or a sign
+  const BALLOT = [":is(.pk-ballot, .pk-tallyrow)", ":is(.pk-ballot:not(.own), .pk-tallyrow, .pk-ent:is(.bluff, .decoy))",
+    ":is(.pk-ballot, .pk-tallyrow, .pk-ent)::after", ".pk-ballot.own"];
+  for (const r of rules) for (const s of r.sels.filter((x) => /pk-ballot|pk-tallyrow/.test(x))) {
+    assert.ok(BALLOT.includes(bare(s)), `ballot selector leans on more than the row: ${s}`);
+    assert.doesNotMatch(r.body, OFF, `a ballot rule carries the reveal: ${s}`);
+  }
+  const note = rules.find((r) => r.sels.some((s) => bare(s) === BALLOT[2]));
+  assert.equal(note.body.match(/mask: var\(--fa-hals, var\(--fa-ned\)\) center/g)?.length, 2, "every claim starts as the same note, in both mask forms");
+  assert.match(note.body, /background: var\(--fa-tone, var\(--fa-note\)\)/, "in the same black");
+  assert.ok(rules.some((r) => r.sels.some((s) => bare(s) === ".pk-ballot.own") && /--fa-hals: var\(--fa-pause\)/.test(r.body)), "your own claim rests");
+  for (const r of rules.filter((x) => /--fa-pause\)/.test(x.body))) for (const s of r.sels) assert.equal(bare(s), ".pk-ballot.own", `a rest outside your own slip: ${s}`);
+  // 13: sharp only where someone bit, flat only where nobody did, the natural and the green only on the truth
+  const ONLY = [[/var\(--fa-kryss\)/, ".pk-ent:is(.bluff, .decoy):has(.pk-vtoks)"], [/var\(--fa-b\)/, ".pk-ent:is(.bluff, .decoy):not(:has(.pk-vtoks))"],
+    [/var\(--fa-oppl\)|var\(--fa-stemt\)/, ".pk-ent.truth"]];
+  for (const [re, place] of ONLY) {
+    const hits = rules.filter((x) => re.test(x.body));
+    assert.ok(hits.length > 0, `${re} is used`);
+    for (const r of hits) for (const s of r.sels) assert.equal(bare(s), place, `${re} outside ${place}: ${s}`);
+  }
+  for (const r of rules.filter((x) => /fa-(bend|tegn) /.test(x.body))) for (const s of r.sels) {
+    assert.match(bare(s), /^\.pk-ent\.enter:is\(\.bluff, \.decoy\)::(before|after)$|^\.pk-ent\.truth\.enter::before$/, `a bend outside the reveal: ${s}`);
+  }
+  for (const r of rules.filter((x) => /fa-vibrato /.test(x.body))) for (const s of r.sels) assert.equal(bare(s), ".pk-ent.truth.enter::after");
+  assert.match(css, /\.pk-ent\.truth \.pk-seal \{ display: none; \}/);
+  // green is the truth's alone: the look turns Protokoll's own green-on-anything-else to black ink
+  for (const s of ["#app { background: none; }", ".clockwrap .clocknum.urgent { color: var(--pk-blekk); }", ".clockbar.urgent { --clockcol: var(--pk-blekk); }",
+    ".t3-goal { stroke: var(--pk-blekk); }", ".t3-goaltxt { fill: var(--pk-blekk); }"]) assert.ok(css.includes(s), `still green: ${s}`);
+  assert.match(css, /\.banner\[style\*="--color-timer-urgent"\] \{\s*background: var\(--pk-papir-lys\) !important; color: var\(--pk-blekk\); border-color: var\(--pk-blekk\);/, "an error is not green");
+  const rm = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.match(rm, /\.pk-ent\.enter:is\(\.bluff, \.decoy\)::after,[\s\S]*?::before \{ animation: none; \}/, "Reduced Motion: the lies simply sit off key");
+  assert.match(rm, /\.pk-ent\.truth\.enter::after,[\s\S]*?\.pk-ent\.truth\.enter::before \{ animation: none; \}/, "Reduced Motion: the truth is simply in tune");
 });
