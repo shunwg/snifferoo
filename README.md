@@ -25,9 +25,10 @@ node Tools/serve-lab.mjs                 # http://localhost:8787/Lab/ — live r
 - **One screen in isolation:** `…/Lab/index.html?fixture=07`, or the gallery at `/Lab/gallery.html`
   (`Open Screen Gallery.cmd`). Every screen has a permanent number — say "endre 07".
 - **Rebuild the bundle** after any change under `Lab/`, `Resources/` or `DesignSystem/`:
-  `node Tools/build-standalone.mjs`
+  `node Tools/build-standalone.mjs` (it drops stylesheet comments on the way in, via `Tools/css-strip.mjs`, which
+  keeps strings, `url()` and `/*!` notices; the source files keep their comments and the font sheets are untouched)
 - **Re-snap screen PNGs** in the same commit that changes a screen: `node Tools/snap-screens.mjs`
-- **Re-render a look's room** (Protokoll's 3D room re-lit for Sendetid, Nattmøte, Rosetrykk, Hyttekveld, Høylytt, Kryssord, Napp or Hull, desaturated for Maska, redrawn as lines for Utslag, redrawn in clear line for Snakkeboble, or dithered to 1-bit for Svart på hvitt) after
+- **Re-render a look's room** (Protokoll's 3D room re-lit for Sendetid, Nattmøte, Rosetrykk, Hyttekveld, Høylytt, Kryssord, Napp, Hull or Falsk, desaturated for Maska, redrawn as lines for Utslag, redrawn in clear line for Snakkeboble, dithered to 1-bit for Svart på hvitt, or mapped to a thermal image for Tampen brenner) after
   changing its palette or `.design/table3d/looks/<name>.js`: `cd .design/table3d && NODE_PATH=$(npm root -g) node
   render-table3d.cjs --look <name>` (needs Playwright with Chromium; see the script header and
   `.design/looks/spec.md`)

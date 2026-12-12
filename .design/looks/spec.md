@@ -1,8 +1,8 @@
-# looks — ten opt-in styles on Protokoll's structure
+# looks — fourteen opt-in styles on Protokoll's structure
 
 Built 2026-12-09 from the four proposals on the themes page (Sendetid, Nattmøte, Rosetrykk, Hyttekveld), and
-2026-12-10 six more (Høylytt, Utslag, then Svart på hvitt and Kryssord, then Snakkeboble and Napp) that go the other
-way: instead of dressing the game in a world, each strips it to one idea that carries the meaning. Each is a **look**: Protokoll's markup, motion grammar and 3D scenes, with its own palette, faces, room
+2026-12-10 and -11 ten more (Høylytt and Utslag, Svart på hvitt and Kryssord, Snakkeboble and Napp, Hull and Maska,
+then Tampen brenner and Falsk) that go the other way: instead of dressing the game in a world, each strips it to one idea that carries the meaning. Each is a **look**: Protokoll's markup, motion grammar and 3D scenes, with its own palette, faces, room
 lighting and one CSS file of signature parts. Rules, engine, net and the board themes
 (Salongen/Fjellet/Verdensrommet) are untouched.
 
@@ -10,9 +10,9 @@ lighting and one CSS file of signature parts. Rules, engine, net and the board t
 
 | Layer | Where | What it does |
 |---|---|---|
-| Switch | `Lab/js/looks.js` (pure, `lk*`) | `LK_STYLES` = classic, protokoll and the ten looks. A look writes `<html data-skin="protokoll" data-look="<name>">`, so every Protokoll branch in `ui.js` (`skinOn()`) still renders. `?skin=<name>` and `PROFILE.skin` take the look's name |
-| Picker | 18 and 19, `skinPickHtml()` in `ui.js` | A two-column grid of twelve buttons (2 × 6), each with the style's name in its own display face and three token swatches; `aria-pressed`, focus-visible |
-| Tokens | `DesignSystem/tokens.json skins.<name>`, `meta.extends: "protokoll"` | The look re-declares every Protokoll palette role (`--pk-*`) and adds its own (`--st-*`, `--nm-*`, `--rt-*`, `--hk-*`, `--hl-*`, `--ut-*`, `--sh-*`, `--kr-*`, `--sb-*`, `--na-*`). A look may also name a third face for a part only it draws (`type.<role>` with a `cssStack`); it is emitted under the look's own prefix (`--kr-font-celle`), never as a `--pk-font-*`. `Tools/tokens-build.mjs` emits `:root[data-skin="protokoll"][data-look="<name>"]` and fails the build on any contrast pair under 4.5:1 |
+| Switch | `Lab/js/looks.js` (pure, `lk*`) | `LK_STYLES` = classic, protokoll and the fourteen looks. A look writes `<html data-skin="protokoll" data-look="<name>">`, so every Protokoll branch in `ui.js` (`skinOn()`) still renders. `?skin=<name>` and `PROFILE.skin` take the look's name |
+| Picker | 18 and 19, `skinPickHtml()` in `ui.js` | A grid of sixteen buttons (2 × 8; one column when a column could not hold «Snakkeboble» whole, below a 308 px grid), each with the style's name in its own display face and three token swatches; `aria-pressed`, focus-visible |
+| Tokens | `DesignSystem/tokens.json skins.<name>`, `meta.extends: "protokoll"` | The look re-declares every Protokoll palette role (`--pk-*`) and adds its own (`--st-*`, `--nm-*`, `--rt-*`, `--hk-*`, `--hl-*`, `--ut-*`, `--sh-*`, `--kr-*`, `--sb-*`, `--na-*`, `--hu-*`, `--ma-*`, `--tb-*`, `--fa-*`). A look may also name a third face for a part only it draws (`type.<role>` with a `cssStack`); it is emitted under the look's own prefix (`--kr-font-celle`), never as a `--pk-font-*`. `Tools/tokens-build.mjs` emits `:root[data-skin="protokoll"][data-look="<name>"]` and fails the build on any contrast pair under 4.5:1 |
 | Faces | `Lab/vendor/look-<name>-fonts.css` | OFL fonts as pinned static instances, subset to Latin + Latin-1 and the copy's punctuation, base64-inlined (`.design/looks/fonts-build.py`). ASSETS.md rows. A look may add no face and ride on what Protokoll already bundles (Napp: Atkinson only); then it has no font file, and the test checks nothing links one |
 | Signature | `Lab/css/look-<name>.css` | Tokens only (no literal colour, faces only through `var()`), every selector scoped to the look, a Reduced Motion end state for every beat. Pinned by `Lab/js/looks.test.mjs` |
 | Room | `Lab/media/table3d-<name>/{back,front,tavle-near}.webp` | `node render-table3d.cjs --look <name>` re-lights and re-tints the same room, camera and seats (`.design/table3d/looks/common.js` + `<name>.js`). The cast, the avatar kit and `table3d.json` stay shared. `lkRoom()` picks the folder |
@@ -67,6 +67,7 @@ a tile with a seam behind a total (Sendetid's split-flap). Their colours come fr
 | Extra | The pendant sways about 2° over the table view; faces take a half-blue shadow |
 | Room | One sodium lamp over a steel-grey table; the room falls away into blue dark; sconces off |
 | Reduced Motion | The pool simply rests on the truth, the stamp is simply there, the lamp is still |
+| 01 Home | The Hairline ballot box draws its lines in `--pk-papir`, which is night-dark here, so they vanished into the ground (1.07:1). On Home they are drawn in `eikDempet` instead (7.5:1), so the lamp-lit slip still leads (fixed 2026-12-11) |
 
 ## Rosetrykk
 
@@ -252,6 +253,49 @@ and gives one small nod. The interface itself keeps a poker face: greys only. Co
 | Room on 10/11/14 | Desaturated: grey walls and wainscot, grey paintings and brass, a grey table and score card (`looks/maska.js`), so the only colour in the room is the cast. Utslag and Svart på hvitt use the same "faces only in colour" device. The ballot-box sprite is a shared prop and keeps its wood |
 | Motion | Two beats: the crack (the mouth twitches twice between straight and cracked, then sets, and the blush fades in, 420 ms after the verdict lands) and the nod (300 ms). Reduced Motion: the end states |
 
+
+## Tampen brenner
+
+**Idea.** «Kaldt … varmt … tampen brenner!» is the hide-and-seek game every Norwegian child knows; English says
+"you're getting warmer". In this game everyone is hunting for the truth. So the interface is a thermal camera and
+everything starts cold. On the reveal the truth heats until it burns white-hot. The lies stay cold, except where a
+hand touched them: a voter leaves a small warm print on the lie they picked, as a real thermal camera shows.
+
+| Part | Choice |
+|---|---|
+| Palette | Cold page and cards in deep navy (`papir` #0E1530, `kort` #1A2752 with a `kortKant` #5F7FC2 edge), ice-white type and an ice-white main button. Heat is the one accent, an inferno ramp (`fiolett` → `magenta` → `oransje` → `gul` → `hvitglod`), reserved for the truth and the voters' prints (pinned by a test). Dark type on heat (`glodBlekk` #160E1E) holds 4.5:1 on `hvitglod`, `gul` and `oransje` (pinned). Eight light player tinctures |
+| Faces | No new face: Atkinson Hyperlegible for everything, 700 for titles, for crisp light-on-dark reading across a table. No font file (pinned) |
+| 11 vote | Every ballot is the same cold card. A test pins that no heat colour or heat motion reaches a ballot or a tally row and that no ballot rule varies by position |
+| 12 tally | Cold rows on the cold card |
+| 13 lies | They stay cold. Behind each voter's crest on a lie sits a small warm halo, the hand's print (`::before`, z-index −1 inside a lie that is its own layer, so it shows behind the crest and never over it). Heat is pinned to two places: the truth and these prints |
+| 13 truth | The card heats through the ramp to white-hot, its type turns dark at 60 %, a magenta glow grows, and viewfinder corners lock on (`::after`). The three colours are registered `@property` colours so they can heat; the heat-up starts from the cold card, so the truth looks like every other claim until it warms (pinned). The seal is dropped. Brightness against cold navy carries the meaning without hue |
+| 14 board | Cold rows, totals in tabular figures |
+| 01 Home | The Hairline ballot box draws its lines in `--pk-papir`, cold navy here, so on Home they are drawn in `blekk2`, ice-blue (10.0:1 on the ground) |
+| Room on 10/11/14 | The room render recoloured as a thermal image (`looks/tampen.js`): a greyscale render, blurred 1.2 px and mapped through a nine-stop luminance ramp in the `OG.drawImage` encode hook, so the lamp and sconces glow hot and the room sits in blues and violets. The cast is composited by the app and keeps its colour (house rule) |
+| Motion | Two beats: the heat-up (760 ms, after the verdict) with the viewfinder locking on at about 900 ms, and the prints warming in (420 ms). Reduced Motion: the end states |
+
+## Falsk
+
+**Idea.** Norwegian packs the game into one musical pun. «Falsk» is both fake and out of tune («synge falskt»).
+«Det stemmer» means that's right, and a «stemme» is a vote, a voice and the tuning of an instrument; screen 13
+already counts «1 stemme». English has "rings true", "a false note" and "off key". So every claim is a note: the
+truth is in tune and gets the natural sign ♮ (in Norwegian the «oppløsningstegn»); a lie that fooled someone went
+sharp ♯; a lie nobody bought fell flat ♭.
+
+| Part | Choice |
+|---|---|
+| Palette | Cream manuscript paper (`papir` #F3ECDC, cards `papirLys` #FBF7EC), engraving black (`note` #1A1714), grey staff lines (`linje` #8A8172). One accent, a tuner's green (`stemt` #1E6B45), reserved for the truth's staff, note and sign (pinned). Protokoll's own green-on-anything-else is turned to ink: the margin rule goes, and the error banner, urgent clock, siren and the room board's goal line are black, since a green error would read as all clear (pinned). Eight player inks |
+| Faces | No new face: Gloock (Protokoll's serif, an engraved title page) for titles and the word, Atkinson Hyperlegible for the interface. No font file (pinned) |
+| The staff | Five lines 6 px apart as a repeating gradient, in a 46 × 25 box in a 70 px right margin the text never enters. Note, rest and the three accidentals are SVG masks held in custom properties and chosen per state by selector; the note colour is a token |
+| 11 vote | Every ballot has the same staff with the same note on the middle line, stem down as an engraver sets it. Your own answer shows a quarter rest instead: you sit this one out. A test pins that `.own` is the only variant and that no sign, bend or green reaches a ballot or a tally row |
+| 12 tally | The same staff and note on every row |
+| 13 lies | With votes (`:has(.pk-vtoks)`): ♯, the note a half step up. Without votes: ♭, the note a step down with its stem turned up. Shape carries the meaning without colour. Both pinned to their selectors |
+| 13 truth | It holds its pitch with a short vibrato that settles, gets ♮, and its staff, note and sign turn green on a pale green card. The seal is dropped |
+| 14 board | Plain rows, totals in tabular figures |
+| 16 winner | The standings end on a final barline (a thin and a thick rule) |
+| Room on 10/11/14 | A warm rehearsal room (`looks/falsk.js`): cream plaster and wainscot under even warm light, two framed manuscript pages drawn on the painting canvases from the look's own tokens (staves, bar lines and notes, no text; a fixed seed), and a piano-black polished table with an ivory ring. The cast keeps its colour |
+| Motion | Two beats: the pitch bend (420 ms: the lie's note slides to its new pitch and the sign fades in) and the vibrato (640 ms, settling on the truth). Reduced Motion: end positions |
+
 ---
 
 ## Verification (2026-12-09)
@@ -325,3 +369,21 @@ and gives one small nod. The interface itself keeps a poker face: greys only. Co
 | Bundle | 2 039 KB of 2 048 (artifact build 2 029 KB); 9 KB left |
 | Not covered | WebKit: Hull's holes ship with the `-webkit-mask-composite` form but were only run in Chromium here |
 
+## Verification (2026-12-11, Tampen brenner and Falsk)
+
+| Check | Result |
+|---|---|
+| Fixtures 01–26 × 2 looks × nb/en at 360 px, Reduced Motion | 104 screens: no sideways scroll, no "undefined"/NaN, no console errors |
+| A one-phone game per look to the winner screen (`hotfast`) | 2 of 2 complete, zero errors |
+| 13 with a lie nobody bought, a lie with votes and the truth | Looked at in both looks |
+| Motion, seeked frame by frame | Tampen brenner: the truth runs cold card → violet → magenta → orange → white-hot, type turns dark at 60 %, the glow grows and the viewfinder locks on at about 900 ms; the prints warm in behind the crests. Falsk: an unbought lie's note slides down to its flat while the sign fades in; the truth's note wobbles and settles beside ♮. Reduced Motion: end states only |
+| Falsk: the staff against text | The deck's longest definition (nb 118, en 113 characters) at 100 % and 150 % text on 11, 12 and 13: no text reaches the staff |
+| Tampen brenner: dark type on heat | `glodBlekk` ≥ 4.5:1 on `hvitglod`, `gul` and `oransje`, pinned by a test |
+| Gates | 197 tests, tokens, rules sheet, deck, game feel, fake parity: all pass. Mutation-checked, each fails a test: Tampen brenner 10 of 10; Falsk 12 of 12 (a sharp on a ballot, a positional ballot, a sharp without votes, a flat where someone bit, green on a lie, the starting note changed in the `-webkit-` form, your own slip not resting, the seal kept, the vibrato on a lie, a green clock, a green error, Reduced Motion missing) |
+| The picker on 18 and 19 | Sixteen styles in 2 × 8 at 360 px and up, both languages. Below a 308 px grid (a 320 px phone, or 150 % browser zoom) it is one column: under the old rule six names broke mid-word there («Protokoll», «Hyttekveld», «Snakkeboble» …), now none do from 240 to 534 px. At 360 px 18 and 19 are pixel-identical before and after the change |
+| No collateral change: the other fourteen styles × 26 fixtures (nb, 360 px, Reduced Motion) against 5af94d1 | 364 pairs. 18 and 19 changed by height (+94 px: the picker's eighth row). 26 others differed; re-shot with a 4.5 s wait, 21 are pixel-identical (the cast or the live tally had not settled) and Protokoll's and Utslag's 14 differ by at most 2 of 255 (anti-aliasing). Utslag's 01, 10 and 12 differed because its paper grid kept feeding under Reduced Motion, a real bug from 2026-12-10: fixed in c85c2ed, and a new test now checks that every look's animated `::before`/`::after` is stopped by its Reduced Motion block, since base.css's `*` kill never reaches a pseudo-element |
+| The offline bundle from `file://` with the network blocked, fixtures 01, 10, 11, 13, 14 and 19 in both looks | The right look; Atkinson (and Gloock for Falsk) load from the file; zero errors, no broken images, no sideways scroll |
+| The unslop detector on both stylesheets | No deterministic slop found |
+| Bundle | 1 985 KB of 2 048 after the build began dropping stylesheet comments (03dcd48: 70 KB back, the 14 earlier styles pixel-identical on 01, 11, 13, 14 and 19 from `file://`) |
+| 01: the Home ballot box | Its lines are drawn in `--pk-papir`, so on the two looks whose paper is near the ground's colour, Tampen brenner (new) and Nattmøte (since 2026-12-09), it was invisible at 1.07:1. Each now sets a Home-only line colour (10.0:1 and 7.5:1), and a new test resolves every look's figure colours and requires 3:1 against Home's ground |
+| Not covered | WebKit: Falsk's masks ship with the `-webkit-mask` form and Tampen brenner's heat-up relies on `@property` colour interpolation (Safari 16.4+); both were run in Chromium only here |
