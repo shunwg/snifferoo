@@ -1,6 +1,7 @@
 // looks.js — the styles a player can pick under «Stil» (screens 18, 19).
 //
-// Klassisk is the absence of any attribute. Protokoll is <html data-skin="protokoll">.
+// Klassisk is the absence of any attribute (and no longer the default: LK_DEFAULT below).
+// Protokoll is <html data-skin="protokoll">.
 // The looks (2026-12-09 and -10, .design/looks/spec.md) are Protokoll's structure with
 // other values: <html data-skin="protokoll" data-look="nattmote">. data-skin stays
 // "protokoll", so every Protokoll branch in ui.js keeps rendering, and the look only
@@ -11,10 +12,16 @@
 // Top-level names carry the lk* prefix (the standalone bundle shares one scope).
 
 export const LK_LOOKS = ["nattmote", "hyttekveld", "sendetid", "rosetrykk", "hoylytt", "utslag", "svarthvitt", "kryssord", "snakkeboble", "napp", "hull", "maska", "tampen", "falsk"];
-export const LK_STYLES = ["classic", "protokoll", ...LK_LOOKS];
+/** What a new player sees, and what any player sees until they pick under «Stil». Høylytt since
+ *  2026-12-13 (DESIGN §10), when Shun asked for a coloured, animated style as the normal one;
+ *  Klassisk, the greyscale system of DESIGN §2, stays one pick away. Only a pick is stored, so
+ *  changing this moves everyone who never chose and no one who did. */
+export const LK_DEFAULT = "hoylytt";
+/** The order of the picker on 18 and 19: the default first, then Klassisk, Protokoll and the looks. */
+export const LK_STYLES = [LK_DEFAULT, "classic", "protokoll", ...LK_LOOKS.filter((l) => l !== LK_DEFAULT)];
 
-/** Any input → a style that exists. Unknown or missing means Klassisk. */
-export const lkValid = (name) => (LK_STYLES.includes(name) ? name : "classic");
+/** Any input → a style that exists. Unknown or missing means the default. */
+export const lkValid = (name) => (LK_STYLES.includes(name) ? name : LK_DEFAULT);
 
 /** The two attributes a style sets on <html>; null means "remove it". */
 export function lkAttrs(name) {

@@ -16,6 +16,9 @@
 
 ### Color — MONOCHROME, LIGHT (redesigned 2026-07-28)
 
+**Since 2026-12-13 this section describes Klassisk:** one style in the picker, and no longer the default.
+A new player now gets Høylytt (§10). Everything below still holds wherever Klassisk is chosen.
+
 **Inverted 2026-07-28b.** The page is white and the cards are the dark plane —
 black and white interchanged, so the app reads predominantly white. This was NOT
 a mechanical luminance flip: that inverts values but not ROLES. "Hairline" and
@@ -218,3 +221,24 @@ Rules: max one exclamation mark per screen. Buttons say what they do ("Neste run
 
 ## 9. Accessibility floor (non-negotiable)
 Dynamic Type through XL without truncation · VoiceOver labels everything, including board state ("Anne hopper to felt, leder på felt 9") and live tick-ins ("Kåre er klar") · contrast ≥ 4.5:1 on every theme background (snapshot-test all three) · Reduced Motion: hops → slides, pops/bobs → crossfades · nothing conveyed by color alone · GM dashboard fully operable with Switch Control · waiting states never strand VoiceOver users silently.
+
+## 10. Styles (amended 2026-12-13)
+Sixteen styles in two tiers, picked under «Stil» on 18 and 19:
+- **Klassisk** is the greyscale system of §2.
+- **Protokoll** restyles the same 26 screens as a council's minutes.
+- **The fourteen looks** each build on Protokoll's structure and change its clothes.
+
+**The default is Høylytt.** A new player sees it, and so does any player who has never picked.
+- The monochrome default dated from 2026-07-28. Shun asked on 2026-12-13 for a coloured, animated style to be the normal one, and this reverses that default.
+- Klassisk stays one pick away.
+- Only an explicit pick is stored (`PROFILE.skin`), so a player who chose a style keeps it.
+- The constant is `LK_DEFAULT` in `Lab/js/looks.js`. A stored name that no longer exists falls back to it.
+
+**What every look must hold:**
+- It `extends: "protokoll"` in `tokens.json` and ships one CSS file that reads only tokens.
+- Nothing on the vote leaks which option is true.
+- Reduced Motion lands every beat as an end state.
+- It has a name in both nb and en.
+- A font arrives only with an `ASSETS.md` licence row.
+
+The full contract per look is in `.design/looks/spec.md`. This section settles the «DESIGN amendment: pending» status on the look rows in `Lab/DIVERGENCE.md`.

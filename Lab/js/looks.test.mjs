@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { STR } from "./state.js";
-import { LK_LOOKS, LK_STYLES, LK_ROOMS, lkValid, lkAttrs, lkFromAttrs, lkLabelKey, lkRoom } from "./looks.js";
+import { LK_DEFAULT, LK_LOOKS, LK_STYLES, LK_ROOMS, lkValid, lkAttrs, lkFromAttrs, lkLabelKey, lkRoom } from "./looks.js";
 import { t3Board, t3TallyLine } from "./table3d.js";
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -30,8 +30,9 @@ const topLevel = (list) => {
 };
 
 test("every style under «Stil» (Klassisk, Protokoll and the looks) is named in bokmål and English", () => {
-  assert.deepEqual(LK_STYLES.slice(0, 2), ["classic", "protokoll"]);
+  assert.deepEqual(LK_STYLES.slice(0, 3), [LK_DEFAULT, "classic", "protokoll"], "the default first, then Klassisk and Protokoll");
   assert.equal(LK_STYLES.length, 16);
+  assert.equal(new Set(LK_STYLES).size, 16, "no style is listed twice");
   for (const s of LK_STYLES) {
     for (const lang of ["nb", "en"]) {
       const v = STR[lang][lkLabelKey(s)];
@@ -70,10 +71,23 @@ test("a style maps to two attributes on <html> and back again", () => {
   assert.deepEqual(lkAttrs("classic"), { skin: null, look: null }, "Klassisk is the absence of both");
   assert.deepEqual(lkAttrs("protokoll"), { skin: "protokoll", look: null }, "Protokoll clears any look");
   assert.deepEqual(lkAttrs("nattmote"), { skin: "protokoll", look: "nattmote" }, "a look keeps data-skin=protokoll");
-  assert.equal(lkValid("vaporwave"), "classic", "an unknown style falls back to Klassisk");
-  assert.equal(lkValid(undefined), "classic");
+  assert.equal(lkValid("vaporwave"), LK_DEFAULT, "an unknown style falls back to the default");
+  assert.equal(lkValid(undefined), LK_DEFAULT);
+  assert.equal(lkValid("classic"), "classic", "Klassisk is still a style you can pick");
   assert.equal(lkFromAttrs(undefined, "nattmote"), "classic", "a stray data-look without the skin is not a look");
   assert.equal(lkFromAttrs("protokoll", "vaporwave"), "protokoll");
+});
+
+test("the default style is Høylytt (DESIGN §10): a built look with colour, motion, a room and both names", () => {
+  assert.equal(LK_DEFAULT, "hoylytt");
+  assert.ok(LK_LOOKS.includes(LK_DEFAULT) && BUILT.includes(LK_DEFAULT), "the default is a look whose CSS exists");
+  assert.ok(LK_ROOMS.includes(LK_DEFAULT), "the default has its own room");
+  assert.match(read(`../css/look-${LK_DEFAULT}.css`), /@keyframes|transition/, "the default moves");
+  for (const lang of ["nb", "en"]) assert.ok(STR[lang][lkLabelKey(LK_DEFAULT)], `${lang} names the default`);
+  // Boot: no pick means the default, never written back; a posed fixture shows the default too.
+  assert.match(UI, /skinSet\(bootFx \? LK_DEFAULT : \(PROFILE\.skin \?\? LK_DEFAULT\), \{ persist: false \}\)/,
+    "boot falls back to LK_DEFAULT for players and fixtures, and does not store it");
+  assert.doesNotMatch(UI, /PROFILE\.skin \?\? "classic"|bootFx \? "classic"/, "no boot path still defaults to Klassisk");
 });
 
 test("ui.js routes the style only through looks.js", () => {

@@ -12,7 +12,7 @@ import { pickFakes, safePool } from "./fakepool.js";
 import { play, setMuted, isMuted, audioUnlock } from "./audio.js";
 import { haptic, hapticsBindMute, hapticsCancel, wakeOn, wakeOff } from "./haptics.js";
 import { THEMES, nextTheme } from "./themes.js";
-import { LK_STYLES, lkValid, lkAttrs, lkFromAttrs, lkLabelKey, lkRoom } from "./looks.js";
+import { LK_DEFAULT, LK_STYLES, lkValid, lkAttrs, lkFromAttrs, lkLabelKey, lkRoom } from "./looks.js";
 import { STR, AVA, MINI_DECK, MINI_FAKES, esc, rnd, later, clearTimers, freshUi, newPid } from "./state.js";
 import {
   TIMERS, defaultTimers, clockDeadline, clockArm, clockClear, clockLeft, clockSeconds,
@@ -3106,13 +3106,15 @@ setMuted(!!PROFILE.muted);
 hapticsBindMute(isMuted);
 
 // The style, the same way: PROFILE.skin, and ?skin=<any of LK_STYLES> to set it.
-// A posed fixture never writes it back (the gallery is a still life) and
-// defaults to classic so snap-screens stays reproducible on any machine.
+// No pick means LK_DEFAULT (Høylytt since 2026-12-13, DESIGN §10), and the default is never
+// written back, so a later change of default reaches everyone who never chose. A posed fixture
+// never writes it either (the gallery is a still life) and always shows the default, so
+// snap-screens stays reproducible on any machine and the registry shows what ships.
 {
   const qs = new URLSearchParams(location.search);
   const want = qs.get("skin");
   if (SKINS.includes(want)) skinSet(want, { persist: !bootFx });
-  else skinSet(bootFx ? "classic" : (PROFILE.skin ?? "classic"), { persist: false });
+  else skinSet(bootFx ? LK_DEFAULT : (PROFILE.skin ?? LK_DEFAULT), { persist: false });
   // Fixtures are posed in bokmål; ?lang=en shows the same pose in English, so
   // both languages of a screen can be looked at, not just tested.
   if (bootFx && qs.get("lang") === "en") U.lang = "en";
